@@ -22,6 +22,7 @@ Thumbs.db
 # ===== Flutter (bổ sung, xem thêm mobile/.gitignore) =====
 mobile/build/
 mobile/.dart_tool/
+mobile/android/build/
 
 # ===== Firebase CLI =====
 firebase/.firebase/
@@ -29,3 +30,6 @@ firebase/*.log
 
 # Ảnh người dùng upload lúc chạy
 backend/src/CanteenApi/wwwroot/uploads/
+
+# ===== LaTeX báo cáo: PDF sinh ra khi build =====
+docs/report/latex/outputs/
