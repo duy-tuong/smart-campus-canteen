@@ -2,8 +2,8 @@
 #
 # Cach dung tu thu muc docs/report/:
 #   .\build.ps1                              # Mac dinh build latex\bao-cao.tex
-#   .\build.ps1 slide-bao-cao.tex            # Build slide bao cao
-#   .\build.ps1 bao-cao.tex slide-bao-cao.tex # Build ca bao cao va slide
+#
+# Slide bao cao la file PowerPoint: docs/slides/BaoCao_SmartCampusCanteen.pptx (tao bang docs/slides/build_slides.py).
 
 param(
     [Parameter(ValueFromRemainingArguments = $true)]

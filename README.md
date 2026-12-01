@@ -1,6 +1,10 @@
 # Smart Campus Canteen E-Menu
 
-Ứng dụng đặt món và quản lý menu căn-tin trường học. Đây là bài tập lớn môn Lập trình Ứng dụng cho Mobile (Flutter & Dart).
+Ứng dụng đặt món và quản lý menu căn-tin trường học. Đây là bài tập lớn môn Lập trình thiết bị di động (Flutter & Dart).
+
+**Nhóm thực hiện:** Nguyễn Duy Tường (0023414143), Đỗ Nguyễn Khiêm (0023414255) — lớp ĐHCNTT23A-CS, Trường Đại học Đồng Tháp. Giảng viên hướng dẫn: Đoàn Nhựt Trường.
+
+**Hồ sơ nộp bài** (báo cáo PDF, slide, APK, ảnh chụp màn hình): xem [docs/README.md](docs/README.md).
 
 Sinh viên xem thực đơn, đặt món trước và theo dõi trạng thái chế biến theo thời gian thực (Đã nhận → Đang nấu → Mời nhận món). Nhân viên căn-tin cập nhật trạng thái đơn và quản lý thực đơn.
 
@@ -76,7 +80,7 @@ sqlcmd -S localhost -E -C -I -d SmartCanteenDb -f 65001 -i backend/sql/constrain
 ├── backend/    ASP.NET Core Web API (SmartCanteen.slnx → src/CanteenApi)
 ├── firebase/   Security Rules cho Realtime Database (deploy bằng Firebase CLI)
 ├── scripts/    demo-reset.ps1: làm mới dữ liệu trước buổi demo
-└── docs/       Báo cáo, slide, sơ đồ, ảnh chụp màn hình
+└── docs/       Hồ sơ nộp bài: báo cáo (PDF + nguồn LaTeX), slide, APK, ảnh chụp màn hình
 ```
 
 ## Yêu cầu môi trường

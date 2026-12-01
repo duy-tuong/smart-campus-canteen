@@ -33,3 +33,11 @@ backend/src/CanteenApi/wwwroot/uploads/
 
 # ===== LaTeX báo cáo: PDF sinh ra khi build =====
 docs/report/latex/outputs/
+
+# Công cụ hỗ trợ AI (không thuộc bài nộp)
+.claude/
+skills-lock.json
+docs/report/PROMPT-BAO-CAO.md
+
+# File trung gian khi build LaTeX
+*.log

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Build ban LaTeX bao cao mon Lap trinh thiet bi di dong (bao cao va slide) va copy PDF vao outputs/.
+# Build ban LaTeX bao cao mon Lap trinh thiet bi di dong va copy PDF vao outputs/.
 # Dung latexmk de chi chay so luot xelatex/biber can thiet.
 # Chay lenh nay tu trong thu muc docs/report/latex/.
 #
 #   bash scripts/build.sh bao-cao.tex
-#   bash scripts/build.sh slide-bao-cao.tex
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
