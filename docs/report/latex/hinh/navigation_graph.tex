@@ -1,0 +1,162 @@
+\begin{tikzpicture}[
+  scale=0.86, transform shape,
+  gate/.style={draw=blue!80!black, thick, rounded corners=6pt, fill=blue!10, align=center, font=\fontsize{8.5pt}{10.5pt}\selectfont\bfseries, inner sep=4pt},
+  auth/.style={draw=orange!80!black, thick, rounded corners=4pt, fill=orange!10, align=center, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  student/.style={draw=green!70!black, thick, rounded corners=4pt, fill=green!10, align=center, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  staff/.style={draw=purple!80!black, thick, rounded corners=4pt, fill=purple!10, align=center, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  orderflow/.style={draw=orange!90!black, thick, rounded corners=4pt, fill=yellow!15, align=center, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  arrow/.style={draw, thick, -{Latex[scale=0.85]}},
+  darrow/.style={draw, thick, {Latex[scale=0.85]}-{Latex[scale=0.85]}},
+  lbl/.style={font=\fontsize{7pt}{8.5pt}\selectfont\itshape, fill=white, inner sep=1.5pt, rounded corners=2pt}
+]
+
+% ====================================================================
+% 1. CỬA NGÕ AUTH GATE
+% ====================================================================
+\node[gate, text width=7.2cm, minimum height=0.95cm] (authgate) at (0.0, 7.8) {
+  AuthGate (Root Navigation Controller)\\
+  \textnormal{\fontsize{7.5pt}{9pt}\selectfont StreamBuilder nghe \textit{authStateChanges()} \& \textit{AuthProvider}}
+};
+
+% ====================================================================
+% 2. KHU VỰC XÁC THỰC (BÊN TRÁI)
+% ====================================================================
+\node[auth, text width=3.4cm] (login) at (-5.6, 5.8) {
+  \textbf{LoginScreen}\\
+  Đăng nhập Email/Mật khẩu
+};
+
+\node[auth, text width=3.2cm] (register) at (-5.6, 4.3) {
+  \textbf{RegisterScreen}\\
+  Đăng ký tài khoản
+};
+
+\node[auth, text width=3.2cm] (forgot) at (-5.6, 3.0) {
+  \textbf{ForgotPasswordScreen}\\
+  Gửi email đặt lại MK
+};
+
+\node[auth, text width=3.2cm] (server_cfg) at (-5.6, 1.7) {
+  \textbf{ServerSettingsScreen}\\
+  Cấu hình IP máy chủ API
+};
+
+\draw[arrow] (authgate.west) -| node[lbl, above, pos=0.4] {Chưa đăng nhập} (login.north);
+\draw[darrow] (login.south) -- (register.north);
+\draw[arrow] (login.south) to[out=230, in=130] (forgot.north);
+\draw[arrow] (login.south) to[out=210, in=150] (server_cfg.north);
+
+% Hoàn tất hồ sơ
+\node[auth, fill=red!10, draw=red!70!black, text width=3.2cm] (complete_pf) at (-1.8, 5.8) {
+  \textbf{CompleteProfileScreen}\\
+  Điền MSSV, Tên (Mã 404)
+};
+\draw[arrow] (-1.8, 7.3) -- node[lbl, right, pos=0.4] {Thiếu hồ sơ} (complete_pf.north);
+
+% ====================================================================
+% 3. PHÂN HỆ SINH VIÊN (CUSTOMER FLOW - BÊN PHẢI)
+% ====================================================================
+\node[student, text width=7.6cm, minimum height=1.0cm] (home_shell) at (4.0, 5.8) {
+  \textbf{HomeShell (Sinh viên -- ResponsiveShell)}\\
+  \textit{BottomNavigationBar (Phone) / NavigationRail (Tablet)}
+};
+\draw[arrow] (authgate.east) -| node[lbl, above, pos=0.6] {Role: Student} (home_shell.north);
+
+% 4 Tabs chính của HomeShell (Đẩy xuống y=3.8 để tạo khoảng đệm thoáng)
+\node[student, fill=green!6, text width=2.1cm] (tab_menu) at (0.7, 3.8) {
+  \textbf{Tab 0: Thực đơn}\\
+  Danh mục, Lưới
+};
+\node[student, fill=green!6, text width=2.1cm] (tab_search) at (2.9, 3.8) {
+  \textbf{Tab 1: Tìm kiếm}\\
+  Lịch sử, Lọc giá
+};
+\node[student, fill=green!6, text width=2.1cm] (tab_cart) at (5.1, 3.8) {
+  \textbf{Tab 2: Giỏ hàng}\\
+  Badge số lượng
+};
+\node[student, fill=green!6, text width=2.1cm] (tab_profile) at (7.3, 3.8) {
+  \textbf{Tab 3: Hồ sơ}\\
+  Cá nhân, Yêu thích
+};
+
+\draw[arrow] (0.7, 5.3) -- (tab_menu.north);
+\draw[arrow] (2.9, 5.3) -- (tab_search.north);
+\draw[arrow] (5.1, 5.3) -- (tab_cart.north);
+\draw[arrow] (7.3, 5.3) -- (tab_profile.north);
+
+% Luồng Xem & Chi tiết món
+\node[student, text width=3.6cm] (food_detail) at (1.8, 2.3) {
+  \textbf{FoodDetailScreen}\\
+  Chọn Size, Topping, Ghi chú\\
+  $\rightarrow$ \textit{Thêm vào CartDao (SQLite)}
+};
+\draw[arrow] (tab_menu.south) -- ++(0, -0.3) -| (food_detail.140);
+\draw[arrow] (tab_search.south) -- ++(0, -0.3) -| (food_detail.40);
+
+% Luồng Đặt hàng & Thanh toán
+\node[orderflow, text width=3.4cm] (checkout) at (5.4, 2.3) {
+  \textbf{CheckoutScreen}\\
+  Áp Voucher, Chọn Tiền mặt/QR\\
+  Sinh \textit{Idempotency-Key} (UUIDv4)
+};
+\draw[arrow] (tab_cart.south) -- (checkout.north);
+
+\node[orderflow, text width=3.4cm] (payment) at (5.4, 0.9) {
+  \textbf{PaymentScreen (VietQR)}\\
+  Quét mã QR payOS, Bộ đếm 15p\\
+  \textit{Webhook auto-confirm}
+};
+\draw[arrow] (checkout.south) -- (payment.north);
+
+\node[orderflow, text width=3.4cm] (order_placed) at (5.4, -0.4) {
+  \textbf{OrderPlacedScreen}\\
+  Thông báo đặt món thành công
+};
+\draw[arrow] (payment.south) -- (order_placed.north);
+
+\node[orderflow, text width=3.6cm, fill=orange!20] (order_track) at (5.4, -1.8) {
+  \textbf{OrderScreen (Theo dõi đơn)}\\
+  Stream tiến trình 5 bước RTDB,\\
+  Rung thông báo khi món sẵn sàng
+};
+\draw[arrow] (order_placed.south) -- (order_track.north);
+
+\node[orderflow, text width=3.4cm] (review) at (5.4, -3.1) {
+  \textbf{ReviewOrderScreen}\\
+  Đánh giá sao \& Bình luận
+};
+\draw[arrow] (order_track.south) -- (review.north);
+
+% ====================================================================
+% 4. PHÂN HỆ NHÂN VIÊN & QUẢN TRỊ (STAFF / ADMIN FLOW - BÊN DƯỚI)
+% ====================================================================
+\node[staff, text width=6.8cm, minimum height=0.9cm] (staff_shell) at (-1.8, 0.4) {
+  \textbf{StaffShell (Nhân viên \& Quản trị viên)}\\
+  \textit{Giao diện tối ưu màn hình lớn / Tablet gắn tại quầy bếp}
+};
+\draw[arrow] (authgate.south) -- ++(0, -5.6) -| node[lbl, near end, above] {Role: Staff / Admin} (staff_shell.north);
+
+\node[staff, fill=purple!6, text width=3.3cm] (kanban) at (-3.7, -1.3) {
+  \textbf{KitchenKanbanScreen}\\
+  3 cột điều phối thời gian thực:\\
+  \textit{Chờ nấu $\rightarrow$ Nấu $\rightarrow$ Sẵn sàng}
+};
+
+\node[staff, fill=purple!6, text width=3.3cm] (menu_mgmt) at (0.1, -1.3) {
+  \textbf{MenuManagementScreen}\\
+  Bật/tắt trạng thái món,\\
+  chỉnh sửa giá, thêm món
+};
+
+\node[staff, fill=purple!6, text width=4.5cm] (admin_stats) at (-1.8, -2.9) {
+  \textbf{AdminDashboardScreen}\\
+  Báo cáo doanh thu, top món bán chạy\\
+  Trực quan hóa biểu đồ \textit{fl\_chart}
+};
+
+\draw[arrow] (staff_shell.south -| kanban.north) -- (kanban.north);
+\draw[arrow] (staff_shell.south -| menu_mgmt.north) -- (menu_mgmt.north);
+\draw[arrow] (staff_shell.south) -- (admin_stats.north);
+
+\end{tikzpicture}

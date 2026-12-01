@@ -1,0 +1,123 @@
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  layerframe/.style={draw=black!70, thick, rounded corners=6pt, fill=#1},
+  comp/.style={draw=black!80, thick, rounded corners=4pt, align=center, fill=white, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  arrow/.style={draw, thick, -{Latex[scale=0.8]}},
+  darrow/.style={draw, thick, {Latex[scale=0.8]}-{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7.5pt}{9.5pt}\selectfont\itshape, fill=white, inner sep=1.5pt, draw=black!30, rounded corners=2pt}
+]
+
+% ====================================================================
+% 1. TẦNG ỨNG DỤNG DI ĐỘNG (FLUTTER CLIENT LAYER)
+% ====================================================================
+\draw[layerframe=orange!6] (-7.6, 5.8) rectangle (7.6, 8.8);
+\node[font=\fontsize{9.5pt}{11.5pt}\selectfont\bfseries, text=orange!90!black] at (0, 8.4) {TẦNG ỨNG DỤNG DI ĐỘNG (FLUTTER CLIENT LAYER)};
+
+\node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (c_ui) at (-5.0, 6.9) {
+  \textbf{Giao diện người dùng (UI)}\\
+  Screens \& Reusable Widgets (M3)\\
+  \textit{Sinh viên, Bếp (Tablet), Admin}
+};
+
+\node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (c_state) at (0.0, 6.9) {
+  \textbf{Quản lý trạng thái}\\
+  Providers (\textit{ChangeNotifier})\\
+  \textit{AuthProvider, Menu, Cart, Orders}
+};
+
+\node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (c_local) at (5.0, 6.9) {
+  \textbf{Lưu trữ cục bộ \& Bảo mật}\\
+  CSDL SQLite (6 bảng ngoại tuyến)\\
+  \textit{flutter\_secure\_storage (Keystore)}
+};
+
+\draw[darrow] (c_ui.east) -- (c_state.west);
+\draw[darrow] (c_state.east) -- (c_local.west);
+
+% ====================================================================
+% 2. DỊCH VỤ ĐÁM MÂY & BÊN THỨ BA (BÊN TRÁI)
+% ====================================================================
+\draw[layerframe=blue!4] (-7.6, -0.1) rectangle (-1.2, 4.8);
+\node[font=\fontsize{9pt}{11pt}\selectfont\bfseries, text=blue!85!black] at (-4.4, 4.4) {DỊCH VỤ ĐÁM MÂY \& BÊN THỨ BA};
+
+\node[comp, fill=blue!10, text width=5.6cm, minimum height=0.95cm] (s_auth) at (-4.4, 3.4) {
+  \textbf{Firebase Authentication}\\
+  Xác thực danh tính, quản lý phiên,\\
+  phân quyền vai trò qua \textit{Custom Claims}
+};
+
+\node[comp, fill=blue!10, text width=5.6cm, minimum height=0.95cm] (s_rtdb) at (-4.4, 2.05) {
+  \textbf{Firebase Realtime Database}\\
+  Đường truyền thời gian thực (WebSocket),\\
+  đồng bộ đơn hàng hai chiều tức thì ($<$100ms)
+};
+
+\node[comp, fill=green!10, text width=5.6cm, minimum height=0.95cm] (s_payos) at (-4.4, 0.7) {
+  \textbf{Cổng thanh toán trực tuyến payOS}\\
+  Sinh mã VietQR chuyển khoản động NAPAS 247,\\
+  phát tín hiệu \textit{Webhook} xác nhận giao dịch
+};
+
+% ====================================================================
+% 3. MÁY CHỦ PHỤ TRỢ (BÊN PHẢI)
+% ====================================================================
+\draw[layerframe=purple!4] (1.2, -0.1) rectangle (7.6, 4.8);
+\node[font=\fontsize{9pt}{11pt}\selectfont\bfseries, text=purple!85!black] at (4.4, 4.4) {TẦNG MÁY CHỦ PHỤ TRỢ (BACKEND API)};
+
+\node[comp, fill=purple!10, text width=5.6cm, minimum height=0.95cm] (b_api) at (4.4, 3.4) {
+  \textbf{ASP.NET Core 10 Web API}\\
+  RESTful Controllers (\textit{Menu, Order, User})\\
+  Xác thực JWT Token, chuẩn hóa \textit{ProblemDetails}
+};
+
+\node[comp, fill=purple!10, text width=5.6cm, minimum height=0.95cm] (b_mw) at (4.4, 2.05) {
+  \textbf{Bộ xử lý nghiệp vụ \& Kiểm soát}\\
+  \textit{Idempotency-Key} chống trùng lặp đơn hàng,\\
+  Khóa lạc quan \textit{RowVersion} (HTTP 409)
+};
+
+\node[comp, fill=purple!10, text width=5.6cm, minimum height=0.95cm] (b_sdk) at (4.4, 0.7) {
+  \textbf{Tích hợp dịch vụ \& Kết nối}\\
+  payOS SDK (Webhook), Firebase Admin SDK,\\
+  Entity Framework Core 10 (ORM)
+};
+
+% ====================================================================
+% 4. CƠ SỞ DỮ LIỆU TẬP TRUNG (DƯỚI CÙNG)
+% ====================================================================
+\draw[layerframe=cyan!4] (-7.6, -2.8) rectangle (7.6, -1.0);
+\node[font=\fontsize{9pt}{11pt}\selectfont\bfseries, text=cyan!85!black] at (0, -1.35) {TẦNG DỮ LIỆU DOANH NGHIỆP (ENTERPRISE DATA LAYER)};
+
+\node[comp, fill=cyan!10, text width=14.2cm, minimum height=0.8cm] (db_sql) at (0.0, -2.1) {
+  \textbf{Hệ quản trị CSDL Microsoft SQL Server (14 bảng quan hệ)}\\
+  Lưu trữ dữ liệu tập trung: Thực đơn, Món ăn, Đơn hàng, Chi tiết món, Giao dịch thanh toán, Người dùng (ACID)
+};
+
+% ====================================================================
+% LIÊN KẾT GIỮA CÁC TẦNG (RÕ RÀNG, KHÔNG CHỒNG LẤN)
+% ====================================================================
+% 1. Client <-> Firebase Auth
+\draw[darrow] (-5.6, 5.8) -- (-5.6, 4.6);
+\node[lbl] at (-5.6, 5.2) {Xác thực \& ID Token};
+
+% 2. Client <-> Firebase RTDB
+\draw[darrow] (-3.2, 5.8) -- (-3.2, 4.6);
+\node[lbl] at (-3.2, 5.2) {WebSocket Stream};
+
+% 3. Client <-> Backend API
+\draw[darrow] (4.4, 5.8) -- (4.4, 4.6);
+\node[lbl] at (4.4, 5.2) {HTTPS / JSON (REST API)};
+
+% 4. Backend -> Firebase RTDB Sync
+\draw[arrow] (1.2, 2.05) -- (-1.2, 2.05);
+\node[lbl] at (0, 2.05) {Firebase Admin Sync};
+
+% 5. payOS Webhook -> Backend
+\draw[arrow] (-1.2, 0.7) -- (1.2, 0.7);
+\node[lbl] at (0, 0.7) {Webhook POST};
+
+% 6. Backend <-> Database
+\draw[darrow] (4.4, -0.1) -- (4.4, -1.0);
+\node[lbl] at (4.4, -0.55) {EF Core 10 (ACID)};
+
+\end{tikzpicture}

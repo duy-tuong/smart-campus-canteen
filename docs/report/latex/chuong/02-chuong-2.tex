@@ -1,13 +1,1593 @@
-\chapter{TODO tên chương 2}
+\chapter{Phân tích và thiết kế hệ thống}
 
-TODO
+Chương này trình bày toàn diện quá trình phân tích yêu cầu nghiệp vụ và thiết kế kiến trúc kỹ thuật cho hệ thống Smart Campus Canteen. Nội dung bao gồm việc xác định các tác nhân và đặc tả yêu cầu chức năng, phi chức năng; xây dựng sơ đồ Use Case; thiết kế kiến trúc phân tầng hệ thống và mô hình phân lớp ứng dụng di động; thiết kế chi tiết cơ sở dữ liệu trên máy chủ (SQL Server 14 bảng), bộ nhớ cục bộ (SQLite 6 bảng) và cây dữ liệu thời gian thực Firebase; mô hình hóa quy trình nghiệp vụ bằng biểu đồ trạng thái và các biểu đồ tuần tự trọng yếu; thiết kế hệ thống nhận diện giao diện thích ứng (Responsive Design System); và đặc tả kiến trúc giao tiếp dịch vụ web RESTful API.
 
-\section{TODO}
+\section{Phân tích yêu cầu hệ thống}
 
-\subsection{TODO}
+\subsection{Khảo sát bài toán và các tác nhân hệ thống}
 
-TODO
+Trong bối cảnh các trường đại học hiện đại với quy mô hàng chục nghìn sinh viên và cán bộ giảng viên (điển hình như Trường Đại học Đồng Tháp), khu vực căn-tin khuôn viên luôn là một trong những trung tâm dịch vụ có mật độ phục vụ cao nhất. Qua khảo sát thực tế quy trình vận hành dịch vụ ăn uống tại các khu căn-tin truyền thống, nhóm nghiên cứu đã ghi nhận nhiều điểm nghẽn nghiêm trọng vào các khung giờ cao điểm (giờ giải lao giữa ca học buổi sáng từ 9h00 đến 9h30 và giờ nghỉ trưa từ 11h00 đến 12h30):
+\begin{itemize}
+  \item \emph{Tập trung đông đúc và ùn tắc tại quầy gọi món:} Hàng trăm sinh viên cùng dồn về quầy phục vụ trong một khoảng thời gian ngắn. Việc xem thực đơn trên các bảng hiệu cố định hoặc hỏi trực tiếp nhân viên thu ngân dẫn đến tình trạng xếp hàng kéo dài, gây ức chế tâm lý cho người mua và mất trật tự không gian chung.
+  \item \emph{Nhầm lẫn thông tin ghi nhận đơn hàng và khẩu vị:} Phương thức gọi món truyền thống chủ yếu dựa vào truyền miệng hoặc ghi giấy tay. Trong môi trường ồn ào giờ cao điểm, nhân viên thu ngân và đầu bếp rất dễ ghi nhận sai sót số lượng, nhầm lẫn các yêu cầu khẩu vị cá nhân (ví dụ: ít ngọt, không cay, không đá) hoặc bỏ sót các tùy chọn món ăn kèm (topping).
+  \item \emph{Chậm trễ trong quá trình thanh toán và đối soát giao dịch:} Thanh toán tiền mặt đòi hỏi thời gian đếm tiền, đổi tiền lẻ và thối tiền, làm chậm đáng kể nhịp độ phục vụ. Trong khi đó, việc chuyển khoản ngân hàng thủ công yêu cầu nhân viên phải tạm dừng thao tác để kiểm tra ảnh chụp màn hình điện thoại của từng sinh viên, gây tắc nghẽn quầy thu ngân và tiềm ẩn rủi ro lừa đảo qua các hình ảnh chuyển khoản giả mạo.
+  \item \emph{Thiếu hụt hệ thống điều phối chế biến tại khu vực bếp:} Đầu bếp không có công cụ trực quan để theo dõi danh sách các món cần nấu theo trình tự ưu tiên thời gian. Đơn hàng mới và đơn hàng đang nấu lẫn lộn khiến thời gian chuẩn bị món bị kéo dài, một số đơn hàng bị bỏ quên hoặc chế biến sai thứ tự đặt.
+  \item \emph{Sinh viên thiếu thông tin giám sát tiến độ đơn hàng:} Sau khi thanh toán, sinh viên hoàn toàn không biết món ăn của mình đang ở giai đoạn nào (đã tiếp nhận, đang chế biến hay đã hoàn tất). Tình trạng này khiến sinh viên phải đứng chen chúc trước khu vực nhận món để chờ đợi gọi tên, gây cản trở lối đi và làm tăng nguy cơ nhận nhầm phần ăn của người khác.
+\end{itemize}
+
+Xuất phát từ các điểm nghẽn thực tiễn trên, mục tiêu của đề tài là xây dựng ứng dụng di động Smart Campus Canteen nhằm chuyển đổi số toàn diện quy trình cung ứng dịch vụ. Toàn bộ chu trình từ xem thực đơn, cá nhân hóa khẩu vị, thanh toán tự động đến theo dõi chế biến được số hóa trực tiếp trên thiết bị di động cá nhân của người dùng. Hệ thống định danh 3 tác nhân chính cùng tương tác thông qua một ứng dụng di động thống nhất:
+
+\textbf{1. Tác nhân Sinh viên (Khách hàng -- \textit{student}):}
+Là đối tượng người dùng có số lượng đông đảo nhất, trực tiếp sử dụng ứng dụng di động trên điện thoại thông minh cá nhân. Các nhu cầu và hành vi chính bao gồm:
+\begin{itemize}
+  \item Đăng ký tài khoản, đăng nhập hệ thống an toàn bằng thư điện tử và mật khẩu cá nhân; khôi phục mật khẩu khi có nhu cầu.
+  \item Khám phá thực đơn trực quan: duyệt danh mục món ăn lướt ngang hoặc dạng lưới, xem thông tin chi tiết hình ảnh, đơn giá và mô tả món ăn.
+  \item Tìm kiếm món ăn thông minh theo từ khóa kèm theo gợi ý lịch sử tìm kiếm lưu cục bộ; áp dụng bộ lọc nâng cao theo khoảng giá và danh mục.
+  \item Tùy biến khẩu vị và tùy chọn món (chọn kích cỡ, thêm topping, ghi chú đặc biệt cho nhà bếp); lưu danh sách các món ăn yêu thích cá nhân.
+  \item Quản lý giỏ hàng cục bộ: kiểm tra các món đã chọn, điều chỉnh số lượng, hệ thống tự động gộp các phần ăn có cùng cấu hình tùy chọn và bảo toàn dữ liệu giỏ hàng trên máy khi ứng dụng bị tắt đột ngột.
+  \item Thực hiện đặt món an toàn và thanh toán không tiền mặt: lựa chọn phương thức thanh toán tiền mặt tại quầy hoặc chuyển khoản tự động quét mã VietQR động qua cổng payOS, theo dõi đồng hồ đếm ngược giao dịch.
+  \item Giám sát tiến độ đơn hàng thời gian thực qua thanh tiến trình 5 giai đoạn được đồng bộ tức thì từ Firebase Realtime Database.
+  \item Tra cứu lịch sử đơn hàng và chi tiết các lần đặt món trước đó ngay cả khi thiết bị mất kết nối mạng Internet nhờ cơ chế lưu đệm SQLite.
+  \item Gửi điểm số đánh giá và nhận xét chất lượng món ăn sau khi hoàn tất đơn hàng.
+\end{itemize}
+
+\textbf{2. Tác nhân Nhân viên căn-tin (\textit{staff}):}
+Là nhân sự vận hành trực tiếp tại quầy và nhà bếp của căn-tin, sử dụng ứng dụng di động trên điện thoại thông minh hoặc máy tính bảng gắn tại khu vực chế biến:
+\begin{itemize}
+  \item Đăng nhập vào ứng dụng và được hệ thống tự động chuyển hướng sang giao diện Vận hành bếp (Kitchen Display / Kanban Board) dựa trên vai trò phân quyền.
+  \item Theo dõi trực tiếp các đơn hàng mới đổ về theo thời gian thực từ máy chủ thông qua kết nối WebSocket liên tục.
+  \item Điều phối quy trình nấu nướng thông qua bảng Kanban trực quan với thao tác chuyển trạng thái một chạm: chuyển từ ``Chờ chế biến'' sang ``Đang nấu'', và chuyển sang ``Sẵn sàng giao''.
+  \item Xem chi tiết danh sách từng món ăn cần chế biến, số lượng, topping đi kèm và ghi chú khẩu vị của khách hàng trên từng thẻ đơn hàng.
+  \item Xác nhận bàn giao món ăn chính xác cho sinh viên khi đối chiếu mã số đơn hàng tại quầy nhận.
+  \item Cập nhật nhanh trạng thái còn hàng hoặc tạm ngưng phục vụ đối với từng món ăn khi nguồn nguyên liệu tại bếp cạn kiệt.
+\end{itemize}
+
+\textbf{3. Tác nhân Quản trị viên (\textit{admin}):}
+Là người phụ trách quản lý toàn diện hoạt động kinh doanh của căn-tin, sử dụng ứng dụng di động để giám sát và điều hành mọi khía cạnh hệ thống:
+\begin{itemize}
+  \item Đăng nhập với quyền hạn cao nhất, có khả năng chuyển đổi linh hoạt giữa giao diện người dùng phổ thông và giao diện quản trị điều hành.
+  \item Quản trị thực đơn toàn diện: thêm danh mục mới, chỉnh sửa thông tin danh mục; thêm mới món ăn, cập nhật hình ảnh, mô tả, đơn giá và cấu hình trạng thái hiển thị.
+  \item Quản lý tài khoản người dùng: tra cứu danh sách người dùng trong hệ thống, cấp quyền vai trò (\textit{student}, \textit{staff}, \textit{admin}), khóa hoặc mở khóa các tài khoản có dấu hiệu vi phạm hoặc bất thường.
+  \item Theo dõi báo cáo thống kê doanh thu và hoạt động kinh doanh trực quan: xem tổng doanh thu theo ngày, tuần, tháng; tổng số lượng đơn hàng đã hoàn tất; danh sách món ăn bán chạy nhất. Toàn bộ số liệu được trực quan hóa bằng các biểu đồ vector chuyên nghiệp trên màn hình di động thông qua thư viện \textit{fl\_chart}.
+\end{itemize}
+
+\subsection{Đặc tả yêu cầu chức năng theo từng vai trò}
+
+Hệ thống Smart Campus Canteen được phân rã thành 9 nhóm chức năng cốt lõi (ký hiệu từ F1 đến F9). Các yêu cầu chức năng này được thiết kế hướng tới việc tối ưu hóa trải nghiệm tương tác trên thiết bị di động, đảm bảo tính liên kết chặt chẽ giữa ứng dụng Flutter và các dịch vụ nền tảng. Chi tiết đặc tả 9 nhóm chức năng được tổng hợp trong Bảng~\ref{tab:yeu_cau_chuc_nang}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}m{1.0cm}|>{\bfseries\raggedright\arraybackslash}m{3.6cm}|>{\centering\arraybackslash}m{2.0cm}|L|}
+\caption{Đặc tả 9 nhóm yêu cầu chức năng cốt lõi của hệ thống}\label{tab:yeu_cau_chuc_nang}\\
+\hline
+\textbf{Mã} & \textbf{Tên nhóm chức năng} & \textbf{Tác nhân} & \textbf{Mô tả chi tiết và ràng buộc nghiệp vụ} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:yeu_cau_chuc_nang})}} \\
+\hline
+\textbf{Mã} & \textbf{Tên nhóm chức năng} & \textbf{Tác nhân} & \textbf{Mô tả chi tiết và ràng buộc nghiệp vụ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+F1 & Nền tảng \& Cấu hình di động & Tất cả & Hỗ trợ chuyển đổi chủ đề Sáng/Tối (\textit{ThemeMode}); bố cục thích ứng đa màn hình điện thoại và máy tính bảng; màn hình cài đặt mạng cho phép cấu hình linh hoạt địa chỉ IP máy chủ API phục vụ kiểm thử thực tế. \\
+\hline
+F2 & Xác thực \& Phân quyền & Tất cả & Đăng ký tài khoản sinh viên bằng Email/Mật khẩu; đăng nhập xác thực qua Firebase Auth và JWT Token; phân giải vai trò (\textit{Custom Claims}) để tự động điều hướng giao diện; hỗ trợ gửi email đặt lại mật khẩu tiếng Việt; quản lý hồ sơ cá nhân và đổi mật khẩu. \\
+\hline
+F3 & Khám phá \& Tìm kiếm thực đơn & Sinh viên & Xem danh mục món ăn lướt ngang/dạng lưới; duyệt danh sách món ăn kèm đơn giá, hình ảnh, nhãn trạng thái còn hàng; tìm kiếm theo từ khóa kèm lưu trữ lịch sử SQLite; lọc theo danh mục, khoảng giá; đánh dấu và quản lý danh sách món yêu thích cá nhân lưu cục bộ. \\
+\hline
+F4 & Quản lý giỏ hàng cục bộ & Sinh viên & Thêm món vào giỏ kèm cấu hình tùy chọn/topping và ghi chú khẩu vị; tự động gộp số lượng đối với các món cùng tùy chọn; tăng/giảm số lượng hoặc xóa món; tự động tính tổng tiền; lưu trữ toàn bộ dữ liệu giỏ hàng bền vững trong SQLite theo mã người dùng. \\
+\hline
+F5 & Đặt hàng \& Thanh toán đa kênh & Sinh viên & Tạo đơn hàng với mã chống trùng lặp \textit{Idempotency-Key} (UUIDv4); lựa chọn thanh toán Tiền mặt hoặc Chuyển khoản VietQR; tích hợp payOS sinh mã QR động kèm thông tin chuyển khoản chuẩn xác và bộ đếm ngược 15 phút; tự động cập nhật khi nhận Webhook thanh toán thành công. \\
+\hline
+F6 & Giám sát đơn hàng thời gian thực & Sinh viên & Lắng nghe thay đổi trạng thái đơn hàng qua kết nối Stream Firebase Realtime Database; hiển thị thanh tiến trình 5 giai đoạn; phát thông báo khi món sẵn sàng; lưu trữ bộ nhớ đệm đơn hàng trong bảng SQLite \textit{cached\_orders} để xem ngoại tuyến khi mất sóng mạng. \\
+\hline
+F7 & Bảng điều phối bếp (Kanban) & Nhân viên bếp & Hiển thị danh sách đơn hàng chờ chế biến theo 3 cột Kanban (Chờ nấu, Đang nấu, Sẵn sàng); thao tác chuyển trạng thái đơn hàng 1 chạm; tự động đồng bộ tức thời lên Firebase; hiển thị chi tiết số lượng, topping và ghi chú khẩu vị; xác nhận giao món cho sinh viên. \\
+\hline
+F8 & Quản trị thực đơn \& Đánh giá & Khách hàng, Nhân viên, Admin & Sinh viên chấm điểm sao (1--5 sao) và gửi đánh giá nhận xét sau khi nhận món; Nhân viên cập nhật nhanh trạng thái bật/tắt còn hàng của món ăn; Quản trị viên thêm mới, chỉnh sửa thông tin món ăn, hình ảnh, đơn giá và quản lý cây danh mục thực đơn. \\
+\hline
+F9 & Báo cáo doanh thu \& Quản trị tài khoản & Quản trị viên & Theo dõi doanh thu tổng quan, số lượng đơn hàng và top món bán chạy theo ngày/tuần/tháng; hiển thị biểu đồ doanh thu trực quan trên di động bằng thư viện \textit{fl\_chart}; quản lý danh sách người dùng, cấp quyền vai trò và khóa/mở khóa tài khoản. \\
+\end{xltabular}
+}
+
+Để làm rõ thẩm quyền truy cập và thao tác đối với từng phân hệ trên ứng dụng di động, Bảng~\ref{tab:ma_tran_phan_quyen} trình bày ma trận phân quyền dựa trên vai trò (Role-Based Access Control -- RBAC) giữa Sinh viên, Nhân viên căn-tin và Quản trị viên.
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}m{2.3cm}|>{\centering\arraybackslash}m{2.3cm}|>{\centering\arraybackslash}m{2.5cm}|}
+\caption{Ma trận phân quyền chức năng theo vai trò người dùng (RBAC Matrix)}\label{tab:ma_tran_phan_quyen}\\
+\hline
+\textbf{Nhóm chức năng trên ứng dụng} & \textbf{Sinh viên} & \textbf{Nhân viên} & \textbf{Quản trị viên} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:ma_tran_phan_quyen})}} \\
+\hline
+\textbf{Nhóm chức năng trên ứng dụng} & \textbf{Sinh viên} & \textbf{Nhân viên} & \textbf{Quản trị viên} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+F1: Tùy biến giao diện \& Cấu hình mạng & Toàn quyền & Toàn quyền & Toàn quyền \\
+\hline
+F2: Đăng ký, đăng nhập \& Hồ sơ cá nhân & Toàn quyền & Đăng nhập, Hồ sơ & Đăng nhập, Hồ sơ \\
+\hline
+F3: Duyệt thực đơn, tìm kiếm \& Món yêu thích & Toàn quyền & Xem danh sách & Toàn quyền \\
+\hline
+F4: Quản lý giỏ hàng \& Tùy biến món ăn & Toàn quyền & Không & Không \\
+\hline
+F5: Tạo đơn hàng \& Thanh toán VietQR & Toàn quyền & Không & Không \\
+\hline
+F6: Theo dõi tiến độ đơn hàng thời gian thực & Đơn cá nhân & Xem tất cả & Xem tất cả \\
+\hline
+F7: Điều phối chế biến bếp (Bảng Kanban) & Không & Toàn quyền & Toàn quyền \\
+\hline
+F8.1: Đánh giá chất lượng món ăn & Toàn quyền & Xem đánh giá & Xem đánh giá \\
+\hline
+F8.2: Cập nhật trạng thái còn/hết món & Không & Toàn quyền & Toàn quyền \\
+\hline
+F8.3: Quản trị danh mục, thêm/sửa món ăn & Không & Không & Toàn quyền \\
+\hline
+F9.1: Báo cáo thống kê kinh doanh \& Biểu đồ & Không & Không & Toàn quyền \\
+\hline
+F9.2: Phân quyền \& Khóa tài khoản & Không & Không & Toàn quyền \\
+\end{xltabular}
+
+\subsection{Yêu cầu phi chức năng đặc thù cho ứng dụng di động}
+
+Khác với các ứng dụng web truyền thống chạy trên môi trường máy tính để bàn có tài nguyên phần cứng dồi dào và mạng dây ổn định, ứng dụng di động phải đối mặt trực tiếp với các giới hạn khắt khe về dung lượng pin, băng thông mạng chập chờn, kích thước màn hình nhỏ hẹp và sự biến thiên phần cứng giữa các dòng thiết bị. Do đó, các yêu cầu phi chức năng (Non-Functional Requirements) trong hệ thống Smart Campus Canteen được đặc tả tỉ mỉ nhằm bảo đảm trải nghiệm mượt mà, an toàn và bền bỉ:
+
+\textbf{1. Hiệu năng hiển thị và độ trễ giao diện (UI Latency \& 60 FPS Target):}
+\begin{itemize}
+  \item Ứng dụng phải duy trì tốc độ dựng khung hình ổn định ở mức 60 khung hình trên giây (FPS) trên toàn bộ các thiết bị thử nghiệm, tương ứng với ngân sách thời gian xử lý tối đa cho mỗi khung hình không vượt quá 16.6 mili-giây.
+  \item Mọi thao tác cuộn lướt danh sách thực đơn, chuyển đổi thẻ điều hướng và hiệu ứng chuyển động (animation) phải diễn ra trơn tru, không xảy ra hiện tượng giật khung hình (\textit{jank}).
+  \item Các tác vụ tốn nhiều thời gian tính toán như giải mã JSON dung lượng lớn, đọc ghi dữ liệu SQLite hàng loạt hoặc xử lý hình ảnh tuyệt đối không được thực thi trực tiếp trên luồng giao diện chính (\textit{UI Thread}) mà phải đẩy xuống nền thông qua cú pháp bất đồng bộ (\textit{async/await}) hoặc hàm \textit{compute()} trong Dart Isolate.
+  \item Áp dụng triệt để cơ chế dựng danh sách lười (\textit{ListView.builder}, \textit{GridView.builder}) để chỉ khởi tạo và hiển thị các widget nằm trong khung nhìn hiển thị (Viewport), giải phóng ngay các widget bị cuộn khuất nhằm tối ưu hóa bộ nhớ RAM.
+\end{itemize}
+
+\textbf{2. Hoạt động ngoại tuyến và suy giảm duyên dáng (Offline-First \& Graceful Degradation):}
+\begin{itemize}
+  \item Khu vực căn-tin trường học vào giờ cao điểm thường xảy ra hiện tượng suy hao cường độ sóng di động 4G/5G do mật độ người tập trung quá lớn, hoặc mạng Wi-Fi công cộng bị quá tải băng thông. Ứng dụng phải duy trì khả năng hoạt động ổn định trong điều kiện mất kết nối Internet hoàn toàn.
+  \item Triển khai chiến lược bộ nhớ đệm đa tầng thông qua 6 bảng cơ sở dữ liệu SQLite cục bộ trên thiết bị (\textit{categories}, \textit{dishes}, \textit{cart\_items}, \textit{favorites}, \textit{search\_history}, \textit{cached\_orders}). Khi mất mạng, sinh viên vẫn có thể mở ứng dụng để duyệt thực đơn đã lưu đệm, kiểm tra giỏ hàng và xem lại lịch sử các đơn hàng gần nhất.
+  \item Hệ thống hiển thị thanh thông báo trạng thái ngoại tuyến rõ ràng, thân thiện với người dùng và vô hiệu hóa các nút chức năng đòi hỏi kết nối mạng (như nút thanh toán trực tuyến) kèm hướng dẫn cụ thể thay vì gây sập ứng dụng (\textit{crash}) hoặc hiển thị màn hình trắng.
+\end{itemize}
+
+\textbf{3. Độ tin cậy và khả năng tự phục hồi kết nối (Resilience \& Auto-reconnection):}
+\begin{itemize}
+  \item Ứng dụng tích hợp bộ giám sát trạng thái mạng \textit{connectivity\_plus}, tự động phát hiện khi thiết bị kết nối lại Internet và âm thầm kích hoạt tiến trình làm mới dữ liệu nền.
+  \item Kết nối lắng nghe dữ liệu thời gian thực từ Firebase Realtime Database có khả năng tự động thiết lập lại phiên WebSocket ngay khi khôi phục đường truyền mà không cần người dùng phải tắt ứng dụng đi bật lại.
+  \item Xử lý sự cố mạng khi tạo đơn hàng: Áp dụng cơ chế sinh khóa chống trùng lặp \textit{Idempotency-Key} ngẫu nhiên (UUIDv4) gửi kèm trong tiêu đề HTTP. Nếu đường truyền mạng bị ngắt quãng khiến gói tin phản hồi từ máy chủ bị thất lạc và người dùng thực hiện bấm nút đặt hàng lại, máy chủ sẽ nhận diện cùng một mã chống trùng lặp và trả về đơn hàng đã tạo trước đó, loại bỏ hoàn toàn nguy cơ sinh đôi đơn hàng hoặc trừ tiền lặp lại.
+\end{itemize}
+
+\textbf{4. An toàn và bảo mật dữ liệu trên thiết bị di động (Mobile Data Security):}
+\begin{itemize}
+  \item Toàn bộ các giao tiếp mạng giữa ứng dụng di động và máy chủ phụ trợ đều bắt buộc truyền tải qua giao thức mã hóa HTTPS với chuẩn TLS 1.3, ngăn chặn triệt để nguy cơ tấn công bắt gói tin trung gian (Man-in-the-Middle) trên mạng Wi-Fi công cộng của trường học.
+  \item Không lưu trữ mật khẩu thuần túy của người dùng trên bất kỳ bộ nhớ nào của thiết bị di động. Các dữ liệu xác thực phiên nhạy cảm như mã JWT và Firebase ID Token được mã hóa và bảo vệ trong vùng nhớ an toàn của hệ điều hành thông qua gói thư viện \textit{flutter\_secure\_storage} (sử dụng Android Keystore trên hệ điều hành Android và iOS Keychain trên nền tảng iOS).
+  \item Dữ liệu đầu vào trên tất cả các biểu mẫu (đăng nhập, đăng ký, số điện thoại, ghi chú món ăn) đều được kiểm tra tính hợp lệ chặt chẽ ở cả hai đầu: kiểm tra định dạng tức thì trên giao diện Flutter (\textit{Form Validator}) để nâng cao trải nghiệm, kết hợp xác thực lại toàn diện tại tầng API Gateway của máy chủ để phòng ngừa các hành vi làm giả dữ liệu.
+\end{itemize}
+
+\textbf{5. Tối ưu hóa tiêu hao pin và băng thông mạng (Battery \& Bandwidth Efficiency):}
+\begin{itemize}
+  \item Thay vì sử dụng cơ chế thăm dò định kỳ (\textit{polling}) liên tục gửi yêu cầu HTTP gây hao tốn năng lượng pin và lãng phí băng thông mạng di động, hệ thống sử dụng kiến trúc đẩy sự kiện (\textit{Push-based}) của Firebase Realtime Database. Máy khách chỉ tiêu thụ năng lượng khi máy chủ thực sự có dữ liệu trạng thái đơn hàng mới cần cập nhật.
+  \item Cơ chế giải phóng tài nguyên triệt để: Toàn bộ các bộ lắng nghe luồng sự kiện (\textit{StreamSubscription}) được quản lý vòng đời nghiêm ngặt; khi widget bị tháo gỡ khỏi cây giao diện (\textit{dispose()}), các luồng lắng nghe này lập tức bị hủy thông qua từ khóa \textit{yield*}, ngăn chặn tình trạng ứng dụng tiếp tục chạy ngầm làm sụt giảm thời lượng pin của thiết bị.
+  \item Tối ưu hóa truyền tải đồ họa: Sử dụng thư viện \textit{cached\_network\_image} để tự động lưu đệm hình ảnh món ăn vào bộ nhớ tạm của máy sau lần tải đầu tiên. Các lần xem thực đơn tiếp theo sẽ truy xuất ảnh trực tiếp từ bộ nhớ đệm cục bộ, giảm thiểu 80\% lưu lượng dữ liệu mạng di động 4G/5G cho sinh viên.
+\end{itemize}
+
+\textbf{6. Tính khả dụng và tương thích công thái học di động (Usability \& Ergonomics):}
+\begin{itemize}
+  \item Kích thước vùng cảm ứng tương tác tối thiểu: Toàn bộ các thành phần nút bấm, biểu tượng chọn món, nút tăng giảm số lượng trong giỏ hàng đều được thiết kế với kích thước vùng cảm ứng đạt chuẩn tối thiểu $48 \times 48\text{ dp}$ theo khuyến cáo công thái học của Google Material Design 3, giúp người dùng thao tác dễ dàng, chính xác bằng ngón tay cái khi đang cầm điện thoại di chuyển.
+  \item Khả năng tương thích màn hình: Ứng dụng tự động co giãn và bố trí lại không gian hiển thị linh hoạt trên các thiết bị có kích thước chiều ngang từ 360dp (điện thoại cỡ nhỏ) đến trên 768dp (máy tính bảng), bảo đảm các nhãn văn bản không bị cắt xén (\textit{overflow}) và tỷ lệ khung hình không bị méo mó.
+\end{itemize}
+
+\subsection{Sơ đồ Use Case tổng quát và phân rã chức năng}
+
+Dựa trên quá trình phân tích bài toán và đặc tả các yêu cầu chức năng, Hình~\ref{fig:usecase_tong_quat} biểu diễn Sơ đồ Use Case tổng quát của toàn bộ hệ thống Smart Campus Canteen. Sơ đồ mô tả rõ ràng mối quan hệ tương tác giữa 3 tác nhân chính (Sinh viên, Nhân viên căn-tin, Quản trị viên) với các ca sử dụng cốt lõi trên ứng dụng di động.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.82\textwidth}{!}{\input{hinh/usecase_tong_quat.tex}}
+\caption{Sơ đồ Use Case tổng quát của ứng dụng di động Smart Campus Canteen}\label{fig:usecase_tong_quat}
+\end{figure}
+
+Để làm rõ chi tiết tiền điều kiện, luồng xử lý và kết quả mong đợi của từng ca sử dụng, Bảng~\ref{tab:phan_ra_usecase} trình bày bảng phân rã đặc tả 9 Use Case trọng yếu tương ứng với các chức năng của hệ thống.
+
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}m{1.5cm}|>{\raggedright\arraybackslash}m{3.5cm}|>{\centering\arraybackslash}m{2.4cm}|L|}
+\caption{Bảng phân rã chi tiết các Use Case trọng yếu của hệ thống}\label{tab:phan_ra_usecase}\\
+\hline
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân chính} & \textbf{Tiền điều kiện và Kết quả mong đợi} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:phan_ra_usecase})}} \\
+\hline
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân chính} & \textbf{Tiền điều kiện và Kết quả mong đợi} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+UC01 & Xác thực \& Phân quyền & Sinh viên, Nhân viên, Admin & \textbf{Tiền điều kiện:} Người dùng mở ứng dụng và nhập thông tin tài khoản hợp lệ.\newline \textbf{Kết quả:} Hệ thống xác thực danh tính qua Firebase/JWT, giải mã vai trò và điều hướng chính xác vào màn hình chuyên biệt. \\
+\hline
+UC02 & Khám phá \& Tìm kiếm thực đơn & Sinh viên & \textbf{Tiền điều kiện:} Ứng dụng đã khởi tạo dữ liệu thực đơn từ máy chủ hoặc từ SQLite.\newline \textbf{Kết quả:} Danh sách món ăn được lọc/tìm kiếm thành công; từ khóa tìm kiếm được tự động lưu vào SQLite. \\
+\hline
+UC03 & Quản lý giỏ hàng cục bộ & Sinh viên & \textbf{Tiền điều kiện:} Người dùng chọn món và tùy biến topping/khẩu vị.\newline \textbf{Kết quả:} Món ăn được thêm hoặc cập nhật số lượng trong giỏ; dữ liệu giỏ hàng được ghi bền vững vào bảng \textit{cart\_items} của SQLite. \\
+\hline
+UC04 & Đặt món \& Thanh toán VietQR & Sinh viên & \textbf{Tiền điều kiện:} Giỏ hàng có ít nhất một món ăn; người dùng đã đăng nhập.\newline \textbf{Kết quả:} Đơn hàng được khởi tạo an toàn với \textit{Idempotency-Key}; mã VietQR động payOS hiển thị trên màn hình kèm bộ đếm ngược. \\
+\hline
+UC05 & Theo dõi tiến độ thời gian thực & Sinh viên & \textbf{Tiền điều kiện:} Đơn hàng đã được tạo thành công.\newline \textbf{Kết quả:} Màn hình cập nhật trạng thái đơn tức thì qua Firebase Realtime Database; phát thông báo khi món sẵn sàng nhận. \\
+\hline
+UC06 & Đánh giá chất lượng món ăn & Sinh viên & \textbf{Tiền điều kiện:} Đơn hàng có trạng thái ``Hoàn tất''.\newline \textbf{Kết quả:} Điểm số sao và nhận xét của sinh viên được lưu trữ lên máy chủ và hiển thị công khai trên thực đơn. \\
+\hline
+UC07 & Điều phối chế biến bếp (Kanban) & Nhân viên bếp & \textbf{Tiền điều kiện:} Nhân viên đăng nhập thành công với vai trò \textit{staff}.\newline \textbf{Kết quả:} Danh sách đơn hàng được sắp xếp theo 3 cột Kanban; trạng thái nấu được cập nhật 1 chạm và phát sóng lên Firebase. \\
+\hline
+UC08 & Quản trị thực đơn \& Món ăn & Quản trị viên, Nhân viên & \textbf{Tiền điều kiện:} Người dùng có quyền \textit{staff} (đổi trạng thái hết món) hoặc \textit{admin} (toàn quyền).\newline \textbf{Kết quả:} Thông tin món ăn, hình ảnh, đơn giá và danh mục được cập nhật tức thì trên toàn hệ thống. \\
+\hline
+UC09 & Báo cáo thống kê doanh thu & Quản trị viên & \textbf{Tiền điều kiện:} Đăng nhập thành công với vai trò \textit{admin}.\newline \textbf{Kết quả:} Số liệu doanh thu, số lượng đơn và biểu đồ xu hướng kinh doanh hiển thị trực quan trên màn hình di động qua \textit{fl\_chart}. \\
+\end{xltabular}
+
+\section{Thiết kế kiến trúc hệ thống}
+
+\subsection{Kiến trúc tổng thể hệ thống đa tầng}
+
+Để đáp ứng toàn diện các yêu cầu nghiệp vụ phức tạp trong môi trường căn-tin trường học hiện đại, hệ thống Smart Campus Canteen được thiết kế theo mô hình kiến trúc đa tầng lấy ứng dụng di động làm trung tâm phục vụ (\textit{Mobile-Centric Multi-tier Architecture}). Triết lý cốt lõi của kiến trúc này là phân tách rạch ròi trách nhiệm giữa các phân hệ (\textit{Separation of Concerns}), đảm bảo ứng dụng di động phía người dùng hoạt động nhẹ nhàng, mượt mà và an toàn, trong khi các dịch vụ điện toán đám mây và máy chủ phụ trợ chịu trách nhiệm xử lý các tác vụ tính toán nặng, giao dịch tài chính và đồng bộ dữ liệu thời gian thực.
+
+Sơ đồ kiến trúc tổng thể của hệ thống được minh họa chi tiết trong Hình~\ref{fig:kientruc_tong_the}, bao gồm 4 tầng thành phần có mối liên kết chặt chẽ:
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{hinh/kientruc_tong_the.tex}}
+\caption{Sơ đồ kiến trúc tổng thể đa tầng của hệ thống Smart Campus Canteen}\label{fig:kientruc_tong_the}
+\end{figure}
+
+\textbf{1. Tầng ứng dụng di động (Flutter Client Layer):}
+Là điểm tiếp xúc trực tiếp duy nhất của tất cả người dùng cuối với hệ thống, được đóng gói và phân phối dưới dạng ứng dụng di động gốc (\textit{Native Mobile App}) cho cả hai nền tảng Android và iOS. Tầng này bao gồm:
+\begin{itemize}
+  \item \emph{Hệ thống giao diện thích ứng (Adaptive UI):} Xây dựng theo ngôn ngữ thiết kế Google Material Design 3, tự động điều chỉnh linh hoạt giữa các chế độ hiển thị trên điện thoại thông minh cá nhân của sinh viên và màn hình máy tính bảng kích thước lớn đặt tại quầy bếp hoặc phòng quản trị.
+  \item \emph{Bộ quản lý trạng thái phản ứng (Reactive State Management):} Sử dụng thư viện \textit{Provider} với các lớp quản lý trạng thái chuyên biệt (\textit{ChangeNotifier}), cho phép giao diện tự động cập nhật ngay khi trạng thái dữ liệu nền thay đổi mà không cần tải lại toàn bộ màn hình.
+  \item \emph{Phân hệ lưu trữ cục bộ đa tầng:} Tích hợp cơ sở dữ liệu nhúng SQLite (6 bảng quan hệ) phục vụ lưu đệm thực đơn ngoại tuyến và bảo toàn giỏ hàng, kết hợp cùng phân vùng bộ nhớ an toàn \textit{flutter\_secure\_storage} để lưu trữ bảo mật các mã định danh phiên làm việc.
+\end{itemize}
+
+\textbf{2. Tầng dịch vụ đám mây và bên thứ ba (Cloud \& Third-party Services):}
+Đóng vai trò cầu nối trung gian hỗ trợ mở rộng năng lực phục vụ của hệ thống mà không tạo thêm gánh nặng tài nguyên lên máy chủ cục bộ:
+\begin{itemize}
+  \item \emph{Dịch vụ Firebase Authentication:} Đảm nhận vai trò nhà cung cấp định danh người dùng (Identity Provider -- IdP), quản lý toàn bộ chu trình đăng ký, xác thực mật khẩu an toàn và cấp phát mã \textit{Firebase ID Token}. Mã này chứa các thuộc tính mở rộng (\textit{Custom Claims}) nhằm định danh vai trò người dùng (\textit{student}, \textit{staff}, \textit{admin}) và được sử dụng để xác thực tất cả các yêu cầu gửi đến máy chủ phụ trợ.
+  \item \emph{Dịch vụ Firebase Realtime Database:} Đóng vai trò đường truyền thông điệp thời gian thực (Real-time Message Bus) hoạt động trên giao thức kết nối WebSocket liên tục. Dịch vụ này cho phép đồng bộ hai chiều tức thì: khi máy chủ hoặc nhân viên bếp cập nhật trạng thái đơn hàng, thông tin được đẩy trực tiếp (\textit{push}) về ứng dụng di động của sinh viên trong vòng chưa đầy 100 mili-giây mà không đòi hỏi thiết bị phải gửi yêu cầu thăm dò liên tục gây hao tổn pin.
+  \item \emph{Cổng thanh toán điện tử payOS:} Đảm nhận khâu trung gian thanh toán trực tuyến, cung cấp dịch vụ khởi tạo mã VietQR động theo tiêu chuẩn thanh toán chuyển khoản liên ngân hàng nhanh NAPAS 247. Khi giao dịch thanh toán thành công, hệ thống payOS sẽ phát tín hiệu gọi ngược (\textit{Webhook}) đến máy chủ backend để kích hoạt chu trình xử lý đơn hàng tự động.
+\end{itemize}
+
+\textbf{3. Tầng dịch vụ máy chủ phụ trợ (Backend Core Services):}
+Được xây dựng trên nền tảng công nghệ ASP.NET Core 10 Web API (.NET 10 LTS), chịu trách nhiệm thực thi các logic nghiệp vụ lõi, bảo đảm an toàn giao dịch và toàn vẹn dữ liệu:
+\begin{itemize}
+  \item Tiếp nhận và phân phối các yêu cầu từ ứng dụng di động thông qua hệ thống dịch vụ web chuẩn RESTful API, truyền tải dữ liệu ở định dạng chuẩn hóa JSON qua kênh mã hóa HTTPS (TLS 1.3).
+  \item \emph{Bộ trung gian chống trùng lặp đơn hàng (Idempotency Middleware):} Nhận diện tiêu đề HTTP \textit{Idempotency-Key} từ client để ngăn ngừa triệt để tình trạng tạo trùng đơn hàng khi mạng di động chập chờn hoặc người dùng bấm nút đặt hàng nhiều lần.
+  \item \emph{Bộ lọc kiểm soát khóa lạc quan (Concurrency Conflict Filter):} Sử dụng thuộc tính \textit{RowVersion} để phát hiện kịp thời các xung đột cập nhật dữ liệu đồng thời (ví dụ: hai sinh viên cùng đặt suất ăn cuối cùng), tự động trả về mã lỗi HTTP 409 Conflict kèm mô tả chuẩn hóa theo định dạng RFC 9457 \textit{ProblemDetails}.
+  \item Tích hợp bộ công cụ quản trị \textit{Firebase Admin SDK} để phát các sự kiện cập nhật đơn hàng sang Firebase Realtime Database ngay khi giao dịch được xác nhận.
+\end{itemize}
+
+\textbf{4. Tầng dữ liệu tập trung (Enterprise Database Layer):}
+Sử dụng hệ quản trị cơ sở dữ liệu quan hệ Microsoft SQL Server, cấu trúc thành 14 bảng quan hệ được thiết kế chuẩn hóa cao độ:
+\begin{itemize}
+  \item Lưu trữ bền vững toàn bộ dữ liệu nghiệp vụ của căn-tin: danh mục thực đơn, danh sách món ăn, tài khoản người dùng, đơn hàng, chi tiết các món gọi kèm (topping), lịch sử giao dịch thanh toán, mã giảm giá và các đánh giá nhận xét.
+  \item Đảm bảo tuyệt đối các đặc tính ACID (Atomicity, Consistency, Isolation, Durability) cho toàn bộ các giao dịch tài chính và quy trình đặt món.
+\end{itemize}
+
+\textbf{Nguyên lý luân chuyển luồng dữ liệu giữa các tầng (Data Flow Dynamics):}
+Quy trình trao đổi thông tin trong kiến trúc đa tầng diễn ra thông qua 4 luồng dữ liệu độc lập:
+\begin{itemize}
+  \item \emph{Luồng nghiệp vụ RESTful HTTPS (Client $\leftrightarrow$ Backend):} Ứng dụng di động gửi các yêu cầu nghiệp vụ (duyệt thực đơn, thêm món, đặt hàng, cập nhật hồ sơ) kèm mã Bearer Token. Máy chủ giải mã Token, kiểm tra quyền hạn, thực thi nghiệp vụ trên SQL Server và phản hồi dữ liệu về cho ứng dụng di động.
+  \item \emph{Luồng đồng bộ thời gian thực (Client $\leftrightarrow$ Firebase $\leftrightarrow$ Backend):} Ứng dụng di động đăng ký luồng lắng nghe (\textit{Stream}) tại nút đơn hàng tương ứng trên Firebase. Khi trạng thái đơn hàng thay đổi trên máy chủ hoặc qua thao tác của đầu bếp, sự kiện cập nhật lập tức được đẩy tức thì xuống ứng dụng di động qua kết nối WebSocket.
+  \item \emph{Luồng thanh toán tự động VietQR (Client $\rightarrow$ payOS $\rightarrow$ Backend):} Sinh viên chọn thanh toán chuyển khoản, ứng dụng gọi API tạo đơn và nhận về dữ liệu mã VietQR động từ payOS. Sinh viên mở ứng dụng ngân hàng quét mã QR; ngay khi tiền vào tài khoản căn-tin, payOS gửi Webhook POST về máy chủ. Máy chủ cập nhật trạng thái đơn thành công trong SQL Server và phát sóng sang Firebase để thông báo cho cả sinh viên lẫn quầy bếp.
+  \item \emph{Luồng lưu trữ ngoại tuyến (Client $\leftrightarrow$ SQLite):} Khi thiết bị mất sóng mạng, ứng dụng tự động chuyển hướng các truy vấn đọc dữ liệu sang 6 bảng SQLite cục bộ, bảo đảm người dùng vẫn có thể xem thực đơn và lịch sử đơn hàng mà không bị gián đoạn.
+\end{itemize}
+
+\subsection{Kiến trúc phân tầng ứng dụng di động Flutter}
+
+Để đảm bảo mã nguồn ứng dụng di động có khả năng mở rộng tốt, dễ bảo trì và tạo điều kiện thuận lợi cho việc viết kiểm thử tự động, toàn bộ kiến trúc phần mềm phía client được tổ chức theo mô hình phân tầng hướng đối tượng chặt chẽ (\textit{Layered Clean Architecture}). Mối quan hệ phụ thuộc giữa các tầng tuân thủ nghiêm ngặt nguyên tắc phụ thuộc xuôi một chiều (\textit{Unidirectional Dependency Flow}): các tầng phía trên phụ thuộc vào các tầng phía dưới, tuyệt đối không tồn tại sự phụ thuộc vòng (\textit{Circular Dependency}).
+
+Sơ đồ phân tầng kiến trúc bên trong ứng dụng Flutter được trình bày chi tiết trong Hình~\ref{fig:kientruc_flutter}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{hinh/kientruc_flutter.tex}}
+\caption{Sơ đồ kiến trúc phân tầng bên trong ứng dụng di động Flutter}\label{fig:kientruc_flutter}
+\end{figure}
+
+Ứng dụng di động được cấu trúc thành 4 tầng nghiệp vụ chuyên biệt:
+
+\textbf{1. Tầng Trình bày (Presentation Layer):}
+Là tầng cao nhất trong ứng dụng, chịu trách nhiệm kết xuất đồ họa giao diện người dùng, thu nhận các tương tác chạm vuốt và phản ánh trạng thái hệ thống:
+\begin{itemize}
+  \item \emph{Màn hình nghiệp vụ (Screens):} Tập hợp các giao diện hoàn chỉnh được tổ chức theo từng phân hệ chức năng riêng biệt: màn hình xác thực (\textit{LoginScreen}, \textit{RegisterScreen}, \textit{ForgotPasswordScreen}), màn hình khách hàng (\textit{MenuScreen}, \textit{CartScreen}, \textit{CheckoutScreen}, \textit{OrderTrackingScreen}), màn hình nhân viên (\textit{KitchenKanbanScreen}, \textit{FoodFormScreen}) và màn hình quản trị (\textit{AdminAnalyticsScreen}, \textit{UsersScreen}).
+  \item \emph{Thành phần giao diện tái sử dụng (Reusable Widgets):} Các khối giao diện nhỏ, độc lập được tinh chỉnh để tái sử dụng trên nhiều màn hình khác nhau như thẻ món ăn (\textit{DishCard}), thẻ đơn hàng Kanban (\textit{KanbanCard}), hộp thoại hiển thị mã thanh toán (\textit{VietQrDialog}), và các khung hiển thị trạng thái bất đồng bộ (\textit{AsyncValueView}, \textit{EmptyStateView}).
+  \item \emph{Bộ quản lý trạng thái (State Providers):} Được cài đặt bằng cách kế thừa lớp \textit{ChangeNotifier} của Flutter (\textit{AuthProvider}, \textit{MenuProvider}, \textit{CartProvider}, \textit{OrdersProvider}, \textit{SettingsProvider}). Các Provider này đóng vai trò cầu nối trung gian, tiếp nhận các sự kiện hành động từ giao diện, gọi xuống tầng dữ liệu bên dưới và kích hoạt phương thức \textit{notifyListeners()} để thông báo cho cây giao diện tự động vẽ lại các thành phần phụ thuộc.
+\end{itemize}
+
+\textbf{2. Tầng Nghiệp vụ và Thực thể (Domain \& Models Layer):}
+Đóng vai trò định nghĩa các cấu trúc dữ liệu thực thể trung tâm và chứa đựng các quy tắc nghiệp vụ độc lập với giao diện:
+\begin{itemize}
+  \item Chứa các lớp thực thể mô hình dữ liệu (Domain Entities) như \textit{Dish}, \textit{Category}, \textit{CartItem}, \textit{Order}, \textit{OrderItem}, \textit{UserProfile}, \textit{Voucher}. Các lớp này tự đóng gói logic chuyển đổi tuần tự hóa JSON hai chiều (\textit{fromJson} và \textit{toJson}) với cơ chế phòng thủ lỗi dữ liệu null (\textit{null-safety}).
+  \item Đóng gói các quy tắc tính toán nghiệp vụ phía client: thuật toán tính tổng giá trị đơn hàng, tự động so sánh và gộp số lượng đối với các món ăn có cùng mã định danh và cùng tùy chọn khẩu vị, logic kiểm tra tính hợp lệ của mã giảm giá (\textit{Voucher}), và tiện ích sinh khóa chống trùng lặp ngẫu nhiên \textit{Idempotency-Key} (chuỗi UUIDv4) phục vụ việc đặt đơn hàng an toàn.
+\end{itemize}
+
+\textbf{3. Tầng Truy cập dữ liệu (Data Access Layer):}
+Chịu trách nhiệm tương tác trực tiếp với các nguồn dữ liệu bên ngoài, phân tách thành 3 phân hệ rõ rệt:
+\begin{itemize}
+  \item \emph{Phân hệ dịch vụ mạng từ xa (\textit{data/remote}):} Trung tâm là lớp \textit{ApiClient} đóng gói thư viện HTTP client chuẩn. Lớp này tự động đính kèm mã xác thực JWT vào tiêu đề \textit{Authorization: Bearer}, xử lý lỗi kết nối mạng và chuyển đổi các mã lỗi trả về từ máy chủ sang ngoại lệ nghiệp vụ \textit{ApiException} chuẩn hóa. Các lớp API chuyên trách bao gồm \textit{MenuApi}, \textit{OrderApi}, \textit{StaffApi}, \textit{StatsApi}, \textit{UserApi}.
+  \item \emph{Phân hệ dịch vụ Firebase (\textit{data/firebase}):} Bao gồm \textit{AuthService} quản lý tương tác với Firebase Authentication và \textit{RealtimeService} quản lý luồng dữ liệu thời gian thực. Đặc biệt, \textit{RealtimeService} sử dụng hàm phát luồng \textit{async*} kết hợp từ khóa \textit{yield*}, đảm bảo khi người dùng rời khỏi màn hình theo dõi đơn hàng, bộ lắng nghe WebSocket sẽ tự động được giải phóng ngay lập tức, ngăn ngừa triệt để lỗi rò rỉ bộ nhớ.
+  \item \emph{Phân hệ lưu trữ cục bộ (\textit{data/local}):} Quản lý bởi lớp trợ giúp \textit{DatabaseHelper} cấu hình cơ sở dữ liệu SQLite cục bộ, cùng các đối tượng truy xuất dữ liệu chuyên trách (\textit{CartDao}, \textit{OrderDao}, \textit{SearchHistoryDao}). Phân hệ này đảm nhiệm các thao tác CRUD cục bộ, thực thi giao dịch an toàn (\textit{Transaction}) để bảo vệ dữ liệu giỏ hàng.
+\end{itemize}
+
+\textbf{4. Tầng Cốt lõi và Hạ tầng nền tảng (Core \& Infrastructure Layer):}
+Cung cấp các khối nền tảng dùng chung trong toàn bộ ứng dụng:
+\begin{itemize}
+  \item \emph{Cấu hình và Điều hướng (\textit{core/config}, \textit{core/routes}):} Quản lý cấu hình địa chỉ IP máy chủ API linh hoạt (\textit{AppConfig}) và bản đồ định tuyến tĩnh của ứng dụng (\textit{AppRoutes}).
+  \item \emph{Giao diện và Thích ứng (\textit{core/theme}, \textit{core/responsive}):} Quy định bảng màu chủ đạo (\textit{AppColors}), tập thông số thiết kế khoảng đệm (\textit{AppTokens}), bộ chủ đề Sáng/Tối (\textit{AppTheme}), và vỏ bọc thích ứng (\textit{ResponsiveShell}, \textit{Breakpoints}) tự động bố trí giao diện tùy theo bề ngang thiết bị.
+  \item \emph{Tiện ích và Dịch vụ thiết bị (\textit{core/utils}, \textit{data/device}):} Cung cấp các tiện ích định dạng tiền tệ (\textit{MoneyUtils}), định dạng thời gian Việt Nam (\textit{VnTime}), bộ kiểm tra dữ liệu biểu mẫu (\textit{Validators}), bộ khử rung phím gõ (\textit{Debouncer}) và lớp truy xuất bộ nhớ an toàn \textit{flutter\_secure\_storage} liên kết trực tiếp với Android Keystore / iOS Keychain.
+\end{itemize}
+
+\textbf{Tính độc lập và khả năng kiểm thử của kiến trúc:}
+Nhờ áp dụng nguyên lý tách biệt phụ thuộc và đảo ngược điều khiển (\textit{Inversion of Control}), tầng Trình bày không phụ thuộc trực tiếp vào các giao tiếp mạng hay cơ sở dữ liệu vật lý. Khi thực hiện kiểm thử tự động, toàn bộ các lớp dịch vụ dữ liệu có thể dễ dàng được thay thế bằng các đối tượng giả lập (\textit{Mock/Fake Services}) mà không cần sửa đổi mã nguồn giao diện. Đây chính là yếu tố then chốt giúp ứng dụng di động Smart Campus Canteen đạt tỷ lệ vượt qua 100\% trên toàn bộ 188 bài kiểm thử tự động (Unit Test và Widget Test).
+
+\subsection{Cấu trúc tổ chức thư mục mã nguồn ứng dụng}
+
+Dự án ứng dụng di động được tổ chức theo cấu trúc thư mục mô-đun hóa khoa học bên trong thư mục nguồn \textit{mobile/lib/}. Cấu trúc này phản ánh trực tiếp mô hình kiến trúc phân tầng đã thiết kế, giúp các lập trình viên dễ dàng định vị mã nguồn, thuận tiện cho việc bảo trì và cộng tác phát triển. 
+
+Sơ đồ phân cấp cấu trúc thư mục thực tế của dự án được thể hiện như sau:
+
+\begin{lstlisting}[language=bash, basicstyle=\footnotesize\ttfamily]
+mobile/lib/
+|-- core/                        # Tang cot loi va ha tang dung chung
+|   |-- config/                  # Cau hinh may chu (AppConfig)
+|   |-- responsive/              # Bo cuc thich ung (Breakpoints, ResponsiveShell)
+|   |-- routes/                  # Ban do dieu huong ung dung (AppRoutes)
+|   |-- theme/                   # He thong thiet ke (AppTheme, AppColors, AppTokens)
+|   |-- utils/                   # Tien ich (MoneyUtils, Validators, VnTime, Debouncer)
+|-- data/                        # Tang truy cap du lieu da nguon
+|   |-- device/                  # Dich vu thiet bi ngoai vi (ImageSourceService)
+|   |-- firebase/                # Dich vu dam may (AuthService, RealtimeService)
+|   |-- local/                   # CSDL cuc bo SQLite (DatabaseHelper, CartDao, OrderDao)
+|   |-- remote/                  # RESTful API client (ApiClient, ApiException, MenuApi,...)
+|-- models/                      # Tang thuc the nghiep vu (Dish, Order, CartItem, User,...)
+|-- providers/                   # Tang quan ly trang thai (Auth, Menu, Cart, Orders, Settings)
+|-- screens/                     # Giao dien man hinh theo tung phan he nghiep vu
+|   |-- admin/                   # Man hinh quan tri nguoi dung va he thong
+|   |-- auth/                    # Man hinh dang nhap, dang ky, quen mat khau, AuthGate
+|   |-- cart/                    # Man hinh gio hang va tuy chon mon an
+|   |-- checkout/                # Man hinh tao don, thanh toan VietQR payOS, chon voucher
+|   |-- home/                    # Vo boc dieu huong trang chu (HomeShell)
+|   |-- menu/                    # Man hinh thuc don, chi tiet mon, tim kiem, yeu thich
+|   |-- notifications/           # Man hinh thong bao he thong
+|   |-- orders/                  # Man hinh lich su don hang, chi tiet don, dat lai
+|   |-- profile/                 # Man hinh thong tin ca nhan, doi mat khau
+|   |-- reviews/                 # Man hinh danh gia chat luong mon an
+|   |-- staff/                   # Man hinh van hanh bep Kanban, quan ly mon, thong ke
+|-- widgets/                     # Cac thanh phan giao dien dung chung (FoodWidgets, StateViews)
+|-- app.dart                     # Khoi tao ung dung, cau hinh MaterialApp va Theme
+|-- app_providers.dart           # Dang ky danh sach MultiProvider toan cuc
+|-- firebase_options.dart        # Cau hinh xac thuc ket noi du an Firebase
+`-- main.dart                    # Diem khoi dau chuong trinh (Entry point)
+\end{lstlisting}
+
+Để làm rõ trách nhiệm cụ thể của từng gói mã nguồn trong dự án, Bảng~\ref{tab:cau_truc_thu_muc} mô tả chi tiết chức năng, trách nhiệm và danh sách các tệp mã nguồn then chốt bên trong thư mục \textit{lib/}.
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}m{3.6cm}|>{\raggedright\arraybackslash}m{4.5cm}|L|}
+\caption{Đặc tả chi tiết cấu trúc thư mục mã nguồn ứng dụng di động Flutter}\label{tab:cau_truc_thu_muc}\\
+\hline
+\textbf{Thư mục / Tệp} & \textbf{Trách nhiệm và Vai trò} & \textbf{Các tệp mã nguồn then chốt} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\textit{(Tiếp theo Bảng~\ref{tab:cau_truc_thu_muc})}} \\
+\hline
+\textbf{Thư mục / Tệp} & \textbf{Trách nhiệm và Vai trò} & \textbf{Các tệp mã nguồn then chốt} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\textit{core/} & Chứa toàn bộ các cấu hình hệ thống, bản đồ định tuyến, bảng màu chủ đề và các hàm tiện ích dùng chung trong toàn ứng dụng. & \textit{app\_config.dart}, \textit{breakpoints.dart}, \textit{responsive\_shell.dart}, \textit{app\_routes.dart}, \textit{app\_theme.dart}, \textit{app\_tokens.dart}, \textit{validators.dart}, \textit{money.dart}, \textit{vn\_time.dart}. \\
+\hline
+\textit{data/\allowbreak remote/} & Đóng gói HTTP REST client, xử lý gắn mã xác thực Bearer Token, chuẩn hóa lỗi máy chủ sang \textit{ApiException} và các lớp gọi API chuyên biệt. & \textit{api\_client.dart}, \textit{api\_exception.dart}, \textit{menu\_api.dart}, \textit{order\_api.dart}, \textit{staff\_api.dart}, \textit{stats\_api.dart}, \textit{user\_api.dart}. \\
+\hline
+\textit{data/\allowbreak firebase/} & Tương tác với hệ sinh thái Firebase: quản lý tài khoản xác thực và luồng dữ liệu thời gian thực đồng bộ đơn hàng. & \textit{auth\_service.dart}, \textit{realtime\_service.dart}. \\
+\hline
+\textit{data/\allowbreak local/} & Quản trị cơ sở dữ liệu SQLite cục bộ trên thiết bị di động, định nghĩa lược đồ 6 bảng và các đối tượng DAO truy xuất an toàn. & \textit{database\_helper.dart}, \textit{cart\_dao.dart}, \textit{order\_dao.dart}, \textit{search\_history\_dao.dart}. \\
+\hline
+\textit{models/} & Định nghĩa các lớp thực thể dữ liệu nghiệp vụ thuần túy, đóng gói logic tuần tự hóa JSON hai chiều và các quy tắc nghiệp vụ client. & \textit{food.dart}, \textit{category.dart}, \textit{cart\_item.dart}, \textit{order.dart}, \textit{checkout.dart}, \textit{voucher.dart}, \textit{admin\_user.dart}, \textit{enums.dart}. \\
+\hline
+\textit{providers/} & Quản lý trạng thái ứng dụng theo kiến trúc phản ứng với \textit{ChangeNotifier}, kết nối giữa giao diện và các dịch vụ truy cập dữ liệu. & \textit{auth\_provider.dart}, \textit{menu\_provider.dart}, \textit{cart\_provider.dart}, \textit{orders\_provider.dart}, \textit{settings\_provider.dart}. \\
+\hline
+\textit{screens/} & Chứa toàn bộ các màn hình giao diện người dùng, được phân chia theo từng cụm mô-đun nghiệp vụ cụ thể. & \textit{auth\_gate.dart}, \textit{login\_screen.dart}, \textit{menu\_screen.dart}, \textit{cart\_screen.dart}, \textit{checkout\_screen.dart}, \textit{order\_screen.dart}, \textit{order\_board\_screen.dart}. \\
+\hline
+\textit{widgets/} & Tập hợp các thành phần widget giao diện tái sử dụng, các khối hiển thị trạng thái tải dữ liệu, màn hình trống và lỗi kết nối. & \textit{dish\_card.dart}, \textit{food\_widgets.dart}, \textit{async\_value\_view.dart}, \textit{state\_views.dart}, \textit{common.dart}. \\
+\hline
+\textit{main.dart} & Điểm khởi đầu của ứng dụng, thiết lập cấu hình ràng buộc môi trường Flutter, khởi tạo Firebase và cơ sở dữ liệu SQLite. & Điểm nhập chương trình (\textit{main()}), chạy hàm \textit{runApp()}. \\
+\hline
+\textit{app.dart} & Cấu hình gốc của ứng dụng (\textit{MaterialApp}), thiết lập hệ thống định tuyến, ngôn ngữ hiển thị và bộ lắng nghe chủ đề Sáng/Tối. & Chứa widget \textit{SmartCanteenApp}, cấu hình \textit{MediaQuery} trợ năng. \\
+\hline
+\textit{app\_\allowbreak providers.dart} & Đăng ký danh sách các nhà cung cấp trạng thái toàn cục (\textit{MultiProvider}), quản lý mối quan hệ phụ thuộc giữa các Provider. & Chứa widget \textit{AppProviders} bọc toàn bộ cây ứng dụng. \\
+\end{xltabular}
+
+\section{Thiết kế cơ sở dữ liệu và lưu trữ}
+
+Nhằm đáp ứng toàn diện các tiêu chí khắt khe của một hệ thống ứng dụng di động phục vụ môi trường học đường với cường độ truy cập cao vào các khung giờ cao điểm, kiến trúc dữ liệu của Smart Campus Canteen được xây dựng theo mô hình lai ba tầng lưu trữ chuyên biệt (\textit{Hybrid Multi-tier Storage Architecture}):
+\begin{enumerate}
+  \item \textbf{Cơ sở dữ liệu tập trung phía máy chủ (Microsoft SQL Server):} Đóng vai trò là ``Nguồn chân lý duy nhất'' (\textit{Single Source of Truth}), chịu trách nhiệm quản lý toàn bộ các thực thể cốt lõi, bảo đảm tuyệt đối tính toàn vẹn giao dịch tài chính (chuẩn ACID), duy trì lịch sử đối soát hóa đơn kế toán và hỗ trợ phân tích thống kê doanh thu đa chiều.
+  \item \textbf{Cơ sở dữ liệu cục bộ phía thiết bị (SQLite -- Offline-First):} Được nhúng trực tiếp trong ứng dụng di động thông qua gói thư viện \textit{sqflite}, quản lý giỏ hàng, thực đơn đệm và lịch sử đơn hàng của người dùng. Tầng lưu trữ này giúp ứng dụng phản hồi mượt mà với độ trễ bằng 0, bảo đảm sinh viên vẫn có thể mở lại mã lấy món (\textit{Pickup Code}) và xem giỏ hàng ngay cả khi điện thoại bị mất kết nối mạng tại các góc khuất sóng trong căn tin.
+  \item \textbf{Cơ sở dữ liệu phân tán thời gian thực (Firebase Realtime Database):} Đóng vai trò là cầu nối truyền thông điệp phản ứng (\textit{Reactive Event Stream}), đồng bộ hóa trạng thái điều phối đơn hàng hai chiều giữa màn hình sinh viên và màn hình bảng bếp Kanban với độ trễ dưới 100ms thông qua giao thức WebSocket toàn song công.
+\end{enumerate}
+
+\subsection{Cơ sở dữ liệu quan hệ phía máy chủ (Microsoft SQL Server)}
+
+Cơ sở dữ liệu phía máy chủ được xây dựng theo phương pháp tiếp cận mã nguồn trước (\textit{Code-First}) kết hợp Entity Framework Core 10. Toàn bộ lược đồ bao gồm 14 thực thể bảng quan hệ được chuẩn hóa ở dạng chuẩn 3 (3NF), loại bỏ tối đa sự dư thừa dữ liệu và thiết lập các chỉ mục (\textit{Indexes}) tối ưu cho các truy vấn phổ biến.
+
+\subsubsection{Mô hình hóa thực thể quan hệ (ERD)}
+
+Sơ đồ thực thể liên kết tổng thể của cơ sở dữ liệu máy chủ được minh họa chi tiết trong Hình 2.4.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{hinh/erd_sql_server.tex}}
+  \caption{Sơ đồ thực thể liên kết (ERD) cơ sở dữ liệu SQL Server phía máy chủ}
+  \label{fig:erd_sql_server}
+\end{figure}
+
+Lược đồ cơ sở dữ liệu được phân chia thành 4 phân hệ liên kết mật thiết:
+\begin{itemize}
+  \item \emph{Phân hệ Thực đơn và Danh mục:} Gồm các bảng \textit{Categories}, \textit{Foods}, \textit{FoodOptionGroups} và \textit{FoodOptions}. Mối quan hệ phân cấp $1-N$ cho phép một món ăn có nhiều nhóm tùy chọn (ví dụ: nhóm kích cỡ, nhóm lượng đá, nhóm lượng đường) và mỗi nhóm chứa nhiều giá trị lựa chọn kèm đơn giá phụ thu riêng biệt.
+  \item \emph{Phân hệ Người dùng và Phân quyền:} Bảng \textit{Users} lưu trữ hồ sơ định danh duy nhất của người dùng, ánh xạ trực tiếp từ mã định danh \textit{Firebase UID} (chuỗi 128 ký tự). Vai trò người dùng (\textit{Student}, \textit{Staff}, \textit{Admin}) được lưu trữ trực tiếp để kiểm soát truy cập tầng nghiệp vụ.
+  \item \emph{Phân hệ Đơn hàng và Thanh toán:} Gồm các bảng \textit{Orders}, \textit{OrderItems}, \textit{OrderItemOptions}, \textit{OrderStatusHistory} và \textit{Payments}. Đây là trái tim của hệ thống xử lý giao dịch. Mỗi đơn hàng lưu lại một bản chụp (\textit{snapshot}) cố định về tên món ăn, đơn giá tại thời điểm đặt và danh sách tùy chọn topping kèm theo để không bị ảnh hưởng khi giá món ăn trên thực đơn biến động trong tương lai.
+  \item \emph{Phân hệ Khuyến mãi và Tương tác:} Gồm các bảng \textit{Vouchers}, \textit{Favorites}, \textit{Reviews} và \textit{Notifications}, phục vụ các chức năng nâng cao trải nghiệm khách hàng và tiếp thị số.
+\end{itemize}
+
+\subsubsection{Từ điển dữ liệu đặc tả các bảng then chốt}
+
+Chi tiết các trường dữ liệu, kiểu dữ liệu, khóa chính, khóa ngoại và các ràng buộc toàn vẹn (\textit{Check Constraints}) của các bảng nòng cốt được tổng hợp trong các Bảng 2.5, Bảng 2.6 và Bảng 2.7.
+
+\begin{xltabular}{\textwidth}{|l|l|c|L|}
+\caption{Đặc tả cấu trúc bảng Categories và Foods trong CSDL SQL Server} \label{tab:dict_menu} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|l|}{\textbf{1. Bảng Categories (Danh mục món ăn)}} \\
+\hline
+\textit{Id} & \textit{int} & PK & Khóa chính định danh tự tăng (\textit{Identity}). \\
+\hline
+\textit{Name} & \textit{nvarchar(100)} & -- & Tên danh mục món ăn (duy nhất trong các bản ghi chưa xóa). \\
+\hline
+\textit{Icon} & \textit{varchar(50)} & -- & Mã định danh biểu tượng Material 3 (ví dụ: \textit{fastfood}, \textit{local\_drink}). \\
+\hline
+\textit{SortOrder} & \textit{int} & -- & Thứ tự hiển thị ưu tiên trên thanh danh mục ứng dụng di động ($\ge 0$). \\
+\hline
+\textit{IsActive} & \textit{bit} & -- & Cờ trạng thái hiển thị trên ứng dụng (1 = Đang bán, 0 = Ẩn tạm thời). \\
+\hline
+\textit{IsDeleted} & \textit{bit} & -- & Cờ đánh dấu xóa mềm, phục vụ bảo toàn quan hệ đơn hàng cũ. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{2. Bảng Foods (Món ăn / Thức uống)}} \\
+\hline
+\textit{Id} & \textit{int} & PK & Khóa chính định danh món ăn tự tăng. \\
+\hline
+\textit{CategoryId} & \textit{int} & FK & Khóa ngoại tham chiếu \textit{Categories(Id)}, ngăn xóa khi có món (\textit{Restrict}). \\
+\hline
+\textit{Name} & \textit{nvarchar(150)} & -- & Tên món ăn, duy nhất trong cùng một danh mục (chưa bị xóa mềm). \\
+\hline
+\textit{Description} & \textit{nvarchar(500)} & -- & Mô tả chi tiết nguyên liệu, hương vị và thông tin định lượng suất ăn. \\
+\hline
+\textit{Price} & \textit{decimal(18,2)} & -- & Đơn giá bán chính thức của món ăn, ràng buộc kiểm tra \textit{Price} $> 0$. \\
+\hline
+\textit{ImageUrl} & \textit{varchar(500)} & -- & Đường dẫn lưu trữ hình ảnh món ăn chất lượng cao trên máy chủ. \\
+\hline
+\textit{PrepTimeMinutes} & \textit{int} & -- & Thời gian ước tính nhà bếp chuẩn bị món xong, phạm vi từ 0 đến 180 phút. \\
+\hline
+\textit{DailyLimit} & \textit{int} & -- & Giới hạn số lượng suất tối đa bán trong ngày (NULL = không giới hạn). \\
+\hline
+\textit{IsAvailable} & \textit{bit} & -- & Cờ báo tình trạng còn món hay tạm hết hàng trên giao diện di động. \\
+\hline
+\textit{AverageRating} & \textit{decimal(3,2)} & -- & Điểm đánh giá trung bình từ sinh viên, dao động từ 0.00 đến 5.00 sao. \\
+\hline
+\textit{RatingCount} & \textit{int} & -- & Tổng số lượt sinh viên đã tham gia đánh giá nhận xét về món ăn ($\ge 0$). \\
+\hline
+\textit{RowVersion} & \textit{rowversion} & -- & Chuỗi byte phiên bản dòng, kích hoạt khóa kiểm soát đồng thời lạc quan. \\
+\hline
+\textit{IsDeleted} & \textit{bit} & -- & Cờ xóa mềm, kết hợp bộ lọc truy vấn toàn cục \textit{HasQueryFilter}. \\
+\hline
+\textit{CreatedAt} & \textit{datetime2(3)} & -- & Mốc thời gian tạo lập bản ghi theo múi giờ chuẩn UTC. \\
+\hline
+\textit{UpdatedAt} & \textit{datetime2(3)} & -- & Mốc thời gian cập nhật bản ghi gần nhất theo múi giờ chuẩn UTC. \\
+\end{xltabular}
+
+\begin{xltabular}{\textwidth}{|l|l|c|L|}
+\caption{Đặc tả cấu trúc bảng Orders và OrderItems trong CSDL SQL Server} \label{tab:dict_orders} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|l|}{\textbf{1. Bảng Orders (Hóa đơn đặt món)}} \\
+\hline
+\textit{Id} & \textit{varchar(36)} & PK & Khóa chính chuỗi GUID (UUIDv4) đồng bộ nhất quán đa nền tảng. \\
+\hline
+\textit{UserId} & \textit{nvarchar(128)} & FK & Tham chiếu người đặt \textit{Users(Id)}, ngăn xóa người dùng khi đã có đơn. \\
+\hline
+\textit{VoucherId} & \textit{int} & FK & Tham chiếu mã giảm giá áp dụng \textit{Vouchers(Id)} (cho phép NULL). \\
+\hline
+\textit{PickupCode} & \textit{varchar(10)} & -- & Mã nhận món in trên hóa đơn (ví dụ: \textit{A-012}), duy nhất theo ngày. \\
+\hline
+\textit{PickupDate} & \textit{date} & -- & Ngày hẹn nhận món theo giờ địa phương Việt Nam (phân vùng chỉ mục). \\
+\hline
+\textit{Status} & \textit{varchar(20)} & -- & Trạng thái đơn (\textit{Pending, Confirmed, Cooking, Ready, Completed, Cancelled}). \\
+\hline
+\textit{PaymentMethod} & \textit{varchar(20)} & -- & Hình thức thanh toán lựa chọn: \textit{Cash} (Tiền mặt) hoặc \textit{VietQR} (payOS). \\
+\hline
+\textit{PaymentStatus} & \textit{varchar(20)} & -- & Trạng thái thanh toán: \textit{Pending, Paid, Refunded, Failed}. \\
+\hline
+\textit{Subtotal} & \textit{decimal(18,2)} & -- & Tổng tiền nguyên giá của các món ăn trong đơn, ràng buộc $> 0$. \\
+\hline
+\textit{DiscountAmount} & \textit{decimal(18,2)} & -- & Số tiền giảm giá được chiết khấu từ voucher ($0 \le \text{Discount} \le \text{Subtotal}$). \\
+\hline
+\textit{TotalAmount} & \textit{decimal(18,2)} & -- & Số tiền thực trả cuối cùng, ràng buộc toàn vẹn: $\text{Total} = \text{Subtotal} - \text{Discount}$. \\
+\hline
+\textit{ClientRequestId} & \textit{varchar(64)} & -- & Khóa bất biến \textit{Idempotency-Key} do mobile sinh ra chống tạo trùng đơn. \\
+\hline
+\textit{Note} & \textit{nvarchar(300)} & -- & Ghi chú riêng của sinh viên gửi tới nhà bếp khi chuẩn bị món. \\
+\hline
+\textit{CancelReason} & \textit{nvarchar(300)} & -- & Lý do hủy đơn (bắt buộc phải có khi trạng thái đơn là \textit{Cancelled}). \\
+\hline
+\textit{PaidAt} & \textit{datetime2(3)} & -- & Mốc thời gian ghi nhận thanh toán thành công qua cổng VietQR payOS. \\
+\hline
+\textit{RowVersion} & \textit{rowversion} & -- & Khóa kiểm soát đồng thời lạc quan ngăn chặn cập nhật trạng thái chồng lấn. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{2. Bảng OrderItems (Chi tiết từng món trong đơn)}} \\
+\hline
+\textit{Id} & \textit{int} & PK & Khóa chính tự tăng của dòng chi tiết đơn hàng. \\
+\hline
+\textit{OrderId} & \textit{varchar(36)} & FK & Tham chiếu \textit{Orders(Id)}, xóa dây chuyền khi hủy đơn nháp (\textit{Cascade}). \\
+\hline
+\textit{FoodId} & \textit{int} & FK & Tham chiếu \textit{Foods(Id)}, ngăn xóa món ăn khi đã nằm trong lịch sử đơn. \\
+\hline
+\textit{FoodName} & \textit{nvarchar(150)} & -- & Bản chụp tên món ăn tại thời điểm sinh viên tiến hành bấm đặt đơn. \\
+\hline
+\textit{UnitPrice} & \textit{decimal(18,2)} & -- & Đơn giá bán gốc của món ăn tại thời điểm thanh toán. \\
+\hline
+\textit{Quantity} & \textit{int} & -- & Số lượng suất đặt của món ăn này, ràng buộc kiểm tra $> 0$. \\
+\hline
+\textit{OptionsPrice} & \textit{decimal(18,2)} & -- & Tổng chi phí phụ thu phát sinh từ toàn bộ các tùy chọn topping đi kèm. \\
+\hline
+\textit{LineTotal} & \textit{decimal(18,2)} & -- & Thành tiền của dòng: $(\text{UnitPrice} + \text{OptionsPrice}) \times \text{Quantity}$. \\
+\hline
+\textit{Note} & \textit{nvarchar(200)} & -- & Ghi chú riêng biệt cho món (ví dụ: ``Ít cay, không tiêu''). \\
+\hline
+\end{xltabular}
+
+\begin{xltabular}{\textwidth}{|l|l|c|L|}
+\caption{Đặc tả cấu trúc bảng Payments và Vouchers trong CSDL SQL Server} \label{tab:dict_pay_voucher} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ràng buộc và Ý nghĩa nghiệp vụ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|l|}{\textbf{1. Bảng Payments (Giao dịch cổng thanh toán VietQR payOS)}} \\
+\hline
+\textit{Id} & \textit{int} & PK & Khóa chính tự tăng định danh phiên giao dịch thanh toán. \\
+\hline
+\textit{OrderId} & \textit{varchar(36)} & FK & Khóa ngoại tham chiếu tới đơn hàng \textit{Orders(Id)}. \\
+\hline
+\textit{PayOsOrderCode} & \textit{bigint} & -- & Mã định danh số nguyên duy nhất sinh ra cho payOS (\textit{orderCode} ngẫu nhiên). \\
+\hline
+\textit{Amount} & \textit{decimal(18,2)} & -- & Số tiền giao dịch thực tế gửi qua cổng thanh toán NAPAS 247. \\
+\hline
+\textit{Status} & \textit{varchar(20)} & -- & Trạng thái đối soát: \textit{Pending} (Chờ quét), \textit{Paid} (Thành công), \textit{Failed}. \\
+\hline
+\textit{TransactionId} & \textit{varchar(100)} & -- & Mã số bút toán tham chiếu ngân hàng do Webhook của payOS phản hồi. \\
+\hline
+\textit{WebhookPayload} & \textit{nvarchar(max)} & -- & Dữ liệu JSON gốc do payOS ký số gửi về máy chủ, phục vụ kiểm toán an ninh. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{2. Bảng Vouchers (Phiếu giảm giá và Khuyến mãi sinh viên)}} \\
+\hline
+\textit{Id} & \textit{int} & PK & Khóa chính tự tăng của danh mục phiếu ưu đãi. \\
+\hline
+\textit{Code} & \textit{varchar(30)} & -- & Chuỗi mã khuyến mãi sinh viên nhập trên app (ví dụ: \textit{CHAOTAN2026}), duy nhất. \\
+\hline
+\textit{DiscountPercent} & \textit{int} & -- & Tỷ lệ chiết khấu theo phần trăm giá trị đơn, phạm vi từ 1 đến 100\%. \\
+\hline
+\textit{MaxDiscountAmount} & \textit{decimal(18,2)} & -- & Hạn mức số tiền được giảm tối đa trên một hóa đơn (ví dụ: 20.000 VNĐ). \\
+\hline
+\textit{MinOrderAmount} & \textit{decimal(18,2)} & -- & Giá trị đơn hàng tối thiểu đủ điều kiện áp dụng mã giảm giá. \\
+\hline
+\textit{UsageLimit} & \textit{int} & -- & Tổng số lượt sử dụng tối đa của mã trên toàn hệ thống (NULL = vô hạn). \\
+\hline
+\textit{UsedCount} & \textit{int} & -- & Số lượt sinh viên đã áp dụng thành công mã này, ràng buộc $\le \text{UsageLimit}$. \\
+\hline
+\textit{StartDate} & \textit{datetime2(3)} & -- & Thời điểm bắt đầu có hiệu lực của mã khuyến mãi theo chuẩn UTC. \\
+\hline
+\textit{EndDate} & \textit{datetime2(3)} & -- & Thời điểm kết thúc hiệu lực sử dụng của mã khuyến mãi theo chuẩn UTC. \\
+\hline
+\textit{IsActive} & \textit{bit} & -- & Cờ quản trị viên kích hoạt hoặc tạm dừng áp dụng phiếu giảm giá. \\
+\hline
+\end{xltabular}
+
+\subsubsection{Cơ chế kiểm soát đồng thời lạc quan (Optimistic Concurrency Control)}
+
+Trong bối cảnh căn tin trường học vào giờ tan học trưa, hiện tượng hàng trăm sinh viên cùng lúc truy cập ứng dụng và cùng đặt mua một món ăn đặc biệt chỉ còn đúng một suất cuối cùng là kịch bản rất dễ xảy ra. Nếu hệ thống áp dụng kỹ thuật khóa bi quan (\textit{Pessimistic Locking}), hàng loạt truy vấn đọc của các sinh viên khác sẽ bị khóa cứng trên bảng dữ liệu (\textit{Blocking/Deadlock}), dẫn đến suy giảm nghiêm trọng thông lượng của máy chủ di động.
+
+Hệ thống Smart Campus Canteen lựa chọn giải pháp kiểm soát đồng thời lạc quan (\textit{Optimistic Concurrency Control -- OCC}) kết hợp thuộc tính \textit{RowVersion} kiểu chuỗi byte nhị phân (\textit{rowversion/timestamp}) trong SQL Server trên các bảng giao dịch trọng yếu:
+\begin{itemize}
+  \item \textbf{Cơ chế hoạt động:} Khi ứng dụng Flutter gửi yêu cầu tải thông tin thực đơn hoặc lấy dữ liệu đơn hàng, thuộc tính \textit{RowVersion} hiện tại của bản ghi được tuần tự hóa gửi kèm về máy khách.
+  \item \textbf{Xác thực phiên bản khi ghi dữ liệu:} Khi một yêu cầu cập nhật (như đặt món trừ hạn mức suất ăn hoặc nhân viên quầy tiếp nhận chế biến đơn hàng) được gửi lên máy chủ, câu lệnh SQL do Entity Framework Core sinh ra sẽ luôn kèm điều kiện đối soát phiên bản:
+  \begin{center}
+    \textit{UPDATE Foods SET DailyLimit = DailyLimit - 1 WHERE Id = @Id AND RowVersion = @OriginalRowVersion;}
+  \end{center}
+  \item \textbf{Xử lý xung đột (\textit{Conflict Resolution}):} Nếu có hai giao dịch đồng thời cùng cố gắng ghi đè lên một bản ghi, giao dịch đầu tiên hoàn tất sẽ khiến SQL Server tự động sinh một mã \textit{RowVersion} nhị phân mới. Giao dịch thứ hai khi kiểm tra mệnh đề \textit{WHERE} sẽ không tìm thấy dòng dữ liệu nào khớp với giá trị \textit{@OriginalRowVersion} cũ, dẫn đến số dòng bị tác động bằng 0 (\textit{Rows Affected = 0}). EF Core lập tức ném ngoại lệ \textit{DbUpdateConcurrencyException}.
+  \item \textbf{Phản hồi chuẩn hóa về thiết bị di động:} Bộ lọc toàn cục \textit{ConcurrencyExceptionFilter} của ASP.NET Core sẽ bắt lấy ngoại lệ này, tự động hoàn tác giao dịch (\textit{Rollback}) và phản hồi về ứng dụng di động mã lỗi HTTP \textit{409 Conflict} kèm mã nghiệp vụ \textit{CONCURRENCY\_CONFLICT} theo tiêu chuẩn RFC 9457 \textit{ProblemDetails}. Ứng dụng Flutter căn cứ mã lỗi này để hiển thị hộp thoại thông báo tức thì: \textit{``Món ăn vừa được đặt bởi người khác hoặc trạng thái đơn hàng đã thay đổi. Vui lòng làm mới giao diện!''}, bảo đảm dữ liệu tồn kho không bao giờ bị âm hoặc sai lệch.
+\end{itemize}
+
+\subsubsection{Cơ chế xóa mềm và chuẩn hóa múi giờ lưu trữ UTC}
+
+Nhằm duy trì tính toàn vẹn tuyệt đối cho dữ liệu kế toán và phân tích thống kê theo thời gian, hệ thống áp dụng hai nguyên tắc kỹ thuật cốt lõi:
+\begin{itemize}
+  \item \textbf{Cơ chế xóa mềm (\textit{Soft Delete}):} Các bảng như \textit{Categories}, \textit{Foods} không bao giờ bị xóa vật lý (\textit{DELETE FROM}) khỏi cơ sở dữ liệu khi người quản trị bấm nút xóa. Thay vào đó, trường \textit{IsDeleted} được cập nhật thành \textit{1}. Thông qua tính năng bộ lọc truy vấn toàn cục \textit{HasQueryFilter(e => !e.IsDeleted)} của EF Core, toàn bộ các truy vấn thông thường của sinh viên sẽ tự động loại bỏ các món ăn này mà không làm ảnh hưởng đến các hóa đơn cũ trong bảng \textit{Orders} vốn đang liên kết khóa ngoại với món ăn đó.
+  \item \textbf{Chuẩn hóa mốc thời gian lưu trữ UTC:} Toàn bộ các thuộc tính ngày giờ đều được lưu trữ theo kiểu dữ liệu \textit{datetime2(3)} trong SQL Server và được tự động cấu hình bộ chuyển đổi \textit{UtcDateTimeConverter}. Khi ghi xuống đĩa, mọi thời gian đều được đưa về múi giờ quốc tế chuẩn UTC. Khi tuần tự hóa sang JSON trả về điện thoại, chuỗi thời gian luôn có hậu tố \textit{``Z''} (ví dụ: \textit{``2026-11-29T11:30:00.000Z''}). Tại ứng dụng Flutter, lớp tiện ích \textit{VnTime} sẽ phân giải chuỗi này và chuyển đổi chính xác sang múi giờ Việt Nam (UTC+7), loại bỏ hoàn toàn các lỗi hiển thị lệch 7 tiếng giữa máy chủ và điện thoại.
+\end{itemize}
+
+\subsection{Cơ sở dữ liệu cục bộ phía thiết bị (SQLite -- Offline-First)}
+
+Trong điều kiện thực tế của khuôn viên trường học, căn tin thường là nơi tập trung đông người vào cùng một thời điểm, dẫn đến hiện tượng nghẽn sóng di động 4G/5G cục bộ hoặc sóng Wi-Fi suy giảm nghiêm trọng tại các góc sâu của nhà ăn. Để mang lại trải nghiệm người dùng liền mạch và không gián đoạn, ứng dụng di động Smart Campus Canteen được thiết kế theo tư duy **Ngoại tuyến ưu tiên (\textit{Offline-First Architecture})**, trong đó toàn bộ dữ liệu giao dịch tức thì của sinh viên được quản lý nội tại bằng cơ sở dữ liệu SQLite cục bộ.
+
+\subsubsection{Kiến trúc và Vòng đời CSDL cục bộ (DatabaseHelper)}
+
+Hệ thống sử dụng gói thư viện \textit{sqflite} kết hợp \textit{path\_provider} để tạo lập và vận hành tệp cơ sở dữ liệu \textit{canteen.db} được đặt bên trong thư mục tài liệu được bảo vệ của ứng dụng (\textit{Application Documents Directory}). 
+
+Vòng đời của cơ sở dữ liệu cục bộ được quản trị chặt chẽ thông qua lớp điều phối duy nhất \textit{DatabaseHelper} (\textit{database\_helper.dart}):
+\begin{itemize}
+  \item \textbf{Khởi tạo đơn thực thể (\textit{Singleton Pattern}):} Bảo đảm trong suốt vòng đời của ứng dụng, chỉ có duy nhất một kết nối CSDL được mở và dùng chung cho toàn bộ các đối tượng truy cập dữ liệu (DAO), triệt tiêu nguy cơ khóa tệp (\textit{Database Locked}) do xung đột đa luồng trên nền tảng di động.
+  \item \textbf{Kích hoạt toàn vẹn khóa ngoại (\textit{PRAGMA foreign\_keys}):} Ngay khi tệp CSDL được mở, cấu hình \textit{onConfigure} tự động thực thi câu lệnh \textit{PRAGMA foreign\_keys = ON;}. Điều này bảo đảm mọi ràng buộc xóa dây chuyền (\textit{ON DELETE CASCADE}) được thực thi nghiêm ngặt như trên một hệ quản trị CSDL máy chủ thực thụ.
+  \item \textbf{Khởi tạo nguyên tử thông qua \textit{Batch Transaction}:} Trong sự kiện \textit{onCreate}, toàn bộ các câu lệnh tạo bảng và đánh chỉ mục (\textit{Indexes}) được đưa vào một lô xử lý nguyên tử \textit{db.batch().commit(noResult: true)}. Nếu bất kỳ lệnh nào gặp sự cố, toàn bộ giao dịch sẽ được hoàn tác, ngăn ngừa hoàn toàn tình trạng tệp CSDL bị hỏng dở dang.
+\end{itemize}
+
+\subsubsection{Sơ đồ cấu trúc CSDL SQLite nội tại}
+
+Sơ đồ quan hệ thực thể giữa 6 bảng dữ liệu cục bộ trên ứng dụng di động được minh họa trong Hình 2.5.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{hinh/erd_sqlite.tex}}
+  \caption{Sơ đồ thực thể liên kết cơ sở dữ liệu cục bộ SQLite trên thiết bị di động}
+  \label{fig:erd_sqlite}
+\end{figure}
+
+\subsubsection{Đặc tả chi tiết các bảng SQLite cục bộ}
+
+Chi tiết các trường dữ liệu, kiểu dữ liệu, các ràng buộc toàn vẹn và cơ chế tối ưu của 6 bảng SQLite cục bộ được tổng hợp trong Bảng 2.8.
+
+\begin{xltabular}{\textwidth}{|l|l|c|L|}
+\caption{Đặc tả cấu trúc các bảng cơ sở dữ liệu cục bộ SQLite trên ứng dụng Flutter} \label{tab:dict_sqlite} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ý nghĩa nghiệp vụ và Ràng buộc toàn vẹn} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
+\hline
+\textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Khóa} & \textbf{Ý nghĩa nghiệp vụ và Ràng buộc toàn vẹn} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|l|}{\textbf{1. Bảng cart\_items (Giỏ hàng của sinh viên)}} \\
+\hline
+\textit{id} & \textit{INTEGER} & PK & Khóa chính tự tăng cục bộ (\textit{AUTOINCREMENT}). \\
+\hline
+\textit{user\_id} & \textit{TEXT} & -- & Mã định danh sinh viên, phục vụ phân lập dữ liệu đa người dùng. \\
+\hline
+\textit{food\_id} & \textit{INTEGER} & -- & Mã định danh món ăn được chọn từ thực đơn. \\
+\hline
+\textit{food\_name} & \textit{TEXT} & -- & Tên món ăn hiển thị tức thì trên thẻ giỏ hàng. \\
+\hline
+\textit{image\_url} & \textit{TEXT} & -- & Đường dẫn ảnh thu nhỏ hiển thị trong giỏ hàng. \\
+\hline
+\textit{unit\_price} & \textit{INTEGER} & -- & Đơn giá bán của món tại thời điểm thêm vào giỏ ($\ge 0$). \\
+\hline
+\textit{quantity} & \textit{INTEGER} & -- & Số lượng món đặt, ràng buộc kiểm tra \textit{CHECK (quantity BETWEEN 1 AND 50)}. \\
+\hline
+\textit{note} & \textit{TEXT} & -- & Ghi chú khẩu vị riêng (ví dụ: ``Ít cơm, nhiều sốt''). \\
+\hline
+\textit{options\_key} & \textit{TEXT} & -- & Chuỗi khóa định danh tổ hợp topping đã chọn, phục vụ thuật toán gộp món. \\
+\hline
+\textit{created\_at} & \textit{INTEGER} & -- & Mốc thời gian thêm món vào giỏ (định dạng Unix Timestamp mili-giây). \\
+\hline
+\multicolumn{4}{|l|}{\textit{Ràng buộc duy nhất:} \textit{UNIQUE (user\_id, food\_id, options\_key, note)}} \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{2. Bảng cart\_item\_options (Tùy chọn topping của món trong giỏ)}} \\
+\hline
+\textit{id} & \textit{INTEGER} & PK & Khóa chính tự tăng của mục tùy chọn topping. \\
+\hline
+\textit{cart\_item\_id} & \textit{INTEGER} & FK & Tham chiếu \textit{cart\_items(id)}, xóa dây chuyền \textit{ON DELETE CASCADE}. \\
+\hline
+\textit{option\_id} & \textit{INTEGER} & -- & Mã định danh tùy chọn từ máy chủ. \\
+\hline
+\textit{group\_name} & \textit{TEXT} & -- & Tên nhóm tùy chọn (ví dụ: ``Kích cỡ'', ``Topping thêm''). \\
+\hline
+\textit{option\_name} & \textit{TEXT} & -- & Tên mục tùy chọn đã chọn (ví dụ: ``Trân châu đen'', ``Size Lớn''). \\
+\hline
+\textit{extra\_price} & \textit{INTEGER} & -- & Đơn giá phụ thu của tùy chọn này, ràng buộc $\ge 0$. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{3. Bảng orders (Hóa đơn đã đặt được lưu đệm ngoại tuyến)}} \\
+\hline
+\textit{id} & \textit{TEXT} & PK & Chuỗi GUID định danh đơn hàng (trùng khớp với SQL Server và Firebase). \\
+\hline
+\textit{user\_id} & \textit{TEXT} & -- & Mã người dùng sở hữu hóa đơn, có chỉ mục \textit{idx\_orders\_user\_created}. \\
+\hline
+\textit{pickup\_code} & \textit{TEXT} & -- & Mã nhận món quan trọng nhất hiển thị lớn cho nhân viên bếp kiểm tra. \\
+\hline
+\textit{pickup\_date} & \textit{TEXT} & -- & Ngày lấy thức ăn được phân định rõ ràng. \\
+\hline
+\textit{status} & \textit{TEXT} & -- & Trạng thái hiện tại của đơn hàng (\textit{Pending, Cooking, Ready,...}). \\
+\hline
+\textit{payment\_method} & \textit{TEXT} & -- & Phương thức thanh toán (\textit{Cash} hoặc \textit{VietQR}). \\
+\hline
+\textit{payment\_status} & \textit{TEXT} & -- & Trạng thái thanh toán của hóa đơn (\textit{Pending, Paid,...}). \\
+\hline
+\textit{total\_amount} & \textit{INTEGER} & -- & Số tiền thanh toán cuối cùng của toàn bộ hóa đơn. \\
+\hline
+\textit{voucher\_code} & \textit{TEXT} & -- & Mã phiếu giảm giá được áp dụng trên đơn (nếu có). \\
+\hline
+\textit{note} & \textit{TEXT} & -- & Ghi chú gửi nhà bếp lưu kèm để sinh viên theo dõi. \\
+\hline
+\textit{cancel\_reason} & \textit{TEXT} & -- & Lý do từ chối hoặc hủy đơn do bếp phản hồi. \\
+\hline
+\textit{synced\_at} & \textit{INTEGER} & -- & Mốc thời gian đơn hàng được đồng bộ lần cuối từ máy chủ về máy. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{4. Bảng order\_items (Chi tiết món ăn trong hóa đơn lưu đệm)}} \\
+\hline
+\textit{id} & \textit{INTEGER} & PK & Khóa chính tự tăng định danh dòng chi tiết hóa đơn. \\
+\hline
+\textit{order\_id} & \textit{TEXT} & FK & Khóa ngoại tham chiếu \textit{orders(id)}, ràng buộc \textit{ON DELETE CASCADE}. \\
+\hline
+\textit{food\_name} & \textit{TEXT} & -- & Tên món ăn đã đặt lưu trữ nguyên vẹn để hiển thị ngoại tuyến. \\
+\hline
+\textit{unit\_price} & \textit{INTEGER} & -- & Đơn giá bán của món tại thời điểm đặt đơn. \\
+\hline
+\textit{quantity} & \textit{INTEGER} & -- & Số lượng suất ăn đặt trong dòng hóa đơn này. \\
+\hline
+\textit{line\_total} & \textit{INTEGER} & -- & Tổng tiền của dòng món ăn: $(\text{unit\_price} + \text{options\_price}) \times \text{quantity}$. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{5. Bảng order\_item\_options (Topping đi kèm của món trong hóa đơn lưu đệm)}} \\
+\hline
+\textit{id} & \textit{INTEGER} & PK & Khóa chính tự tăng của mục tùy chọn trong hóa đơn. \\
+\hline
+\textit{order\_item\_id} & \textit{INTEGER} & FK & Khóa ngoại tham chiếu \textit{order\_items(id)}, ràng buộc \textit{ON DELETE CASCADE}. \\
+\hline
+\textit{group\_name} & \textit{TEXT} & -- & Tên nhóm thuộc tính của tùy chọn đã lưu. \\
+\hline
+\textit{option\_name} & \textit{TEXT} & -- & Tên tùy chọn topping đã đặt (ví dụ: ``Thêm trứng ốp la''). \\
+\hline
+\textit{extra\_price} & \textit{INTEGER} & -- & Mức phụ thu chi phí của tùy chọn này. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{6. Bảng search\_history (Lịch sử các từ khóa tìm kiếm gần đây)}} \\
+\hline
+\textit{id} & \textit{INTEGER} & PK & Khóa chính tự tăng của dòng nhật ký tìm kiếm. \\
+\hline
+\textit{user\_id} & \textit{TEXT} & -- & Mã định danh sinh viên thực hiện thao tác tra cứu. \\
+\hline
+\textit{keyword} & \textit{TEXT} & -- & Từ khóa món ăn sinh viên đã nhập trên thanh tìm kiếm. \\
+\hline
+\textit{searched\_at} & \textit{INTEGER} & -- & Mốc thời gian tìm kiếm, phục vụ sắp xếp ưu tiên hiển thị từ khóa mới nhất. \\
+\hline
+\multicolumn{4}{|l|}{\textit{Ràng buộc duy nhất:} \textit{UNIQUE (user\_id, keyword)}} \\
+\hline
+\end{xltabular}
+
+\subsubsection{Cơ chế gộp món thông minh và bảo mật dữ liệu đa người dùng}
+
+Tầng lưu trữ di động SQLite được lập trình bổ trợ hai cơ chế nghiệp vụ đặc thù nhằm giải quyết trọn vẹn bài toán trải nghiệm người dùng:
+\begin{enumerate}
+  \item \textbf{Thuật toán gộp món thông minh (\textit{Cart Merging Logic}):} Khi sinh viên bấm thêm một món ăn vào giỏ hàng, ứng dụng không vội vàng tạo một bản ghi mới. Lớp \textit{CartDao} sẽ bóc tách toàn bộ mảng tùy chọn topping đã chọn, sắp xếp theo thứ tự mã số tăng dần và sinh ra chuỗi định danh \textit{options\_key} (ví dụ: \textit{``opt\_1\_opt\_5''}). 
+  Ràng buộc toàn vẹn \textit{UNIQUE (user\_id, food\_id, options\_key, note)} trên bảng \textit{cart\_items} sẽ bảo đảm:
+  \begin{itemize}
+    \item Nếu sinh viên chọn cùng món ăn, cùng cấu hình topping và cùng nội dung ghi chú, hệ thống sẽ tự động cập nhật tăng số lượng \textit{quantity = quantity + 1}.
+    \item Nếu sinh viên chọn cùng một món ăn nhưng có cấu hình topping khác nhau (ví dụ: một phần có thêm phô mai và một phần không thêm phô mai) hoặc ghi chú khác nhau (ví dụ: một phần không ớt và một phần nhiều ớt), hệ thống sẽ lưu thành hai dòng độc lập trong giỏ hàng.
+  \end{itemize}
+  \item \textbf{Phân lập dữ liệu đa người dùng (\textit{Multi-Tenant Data Isolation}):} Trong môi trường trường đại học, việc sinh viên mượn điện thoại của bạn bè để đăng nhập vào tài khoản cá nhân hoặc dùng chung thiết bị là rất phổ biến. Toàn bộ các bảng trong CSDL SQLite đều bắt buộc gắn chặt với cột \textit{user\_id}. Khi người dùng đăng xuất và một người dùng khác đăng nhập, toàn bộ câu lệnh truy vấn trong các lớp \textit{CartDao}, \textit{OrderDao} và \textit{SearchHistoryDao} đều có mệnh đề \textit{WHERE user\_id = ?}. Điều này loại bỏ triệt để nguy cơ người dùng sau nhìn thấy giỏ hàng hay thông tin hóa đơn của người dùng trước, bảo toàn tối đa quyền riêng tư trên thiết bị di động.
+\end{enumerate}
+
+\subsection{Cấu trúc cây dữ liệu thời gian thực Firebase và quy tắc bảo mật}
+
+Để giải quyết bài toán cốt lõi của đề tài là **đồng bộ tiến độ chuẩn bị món ăn tức thì giữa nhà bếp và sinh viên**, hệ thống ứng dụng công nghệ Firebase Realtime Database. Đây là cơ sở dữ liệu phi quan hệ (NoSQL) hoạt động dựa trên cấu trúc tài liệu JSON phân tán, duy trì kết nối WebSocket liên tục giữa máy chủ và các thiết bị di động.
+
+\subsubsection{Mô hình hóa cây dữ liệu thời gian thực phẳng (Flat JSON Tree)}
+
+Một sai lầm phổ biến khi thiết kế cơ sở dữ liệu Firebase Realtime Database là tư duy lồng ghép dữ liệu sâu (\textit{Deep Nesting}) -- lưu trữ toàn bộ thông tin chi tiết từng món ăn, danh sách topping và lịch sử trạng thái vào bên trong node của đơn hàng. Trong cơ chế hoạt động của Firebase, việc đăng ký lắng nghe (\textit{Event Listener}) tại một node cha sẽ tự động tải về toàn bộ cây dữ liệu con bên dưới. Nếu lồng ghép sâu, mỗi lần trạng thái đơn hàng thay đổi, toàn bộ danh sách món ăn chi tiết sẽ bị đẩy qua mạng, gây lãng phí nghiêm trọng dung lượng băng thông 4G của sinh viên và làm nóng máy, tiêu hao pin thiết bị.
+
+Để tối ưu hóa hiệu năng truyền tải, hệ thống Smart Campus Canteen áp dụng mô hình **Cây dữ liệu phẳng (\textit{Flat JSON Tree})** theo chuẩn khuyến nghị của Google Firebase. Cấu trúc cây dữ liệu thời gian thực tại nhánh điều phối \textit{/orders} được chuẩn hóa như sau:
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}{0.88\textwidth}
+\begin{lstlisting}[basicstyle=\fontsize{8pt}{10pt}\ttfamily, frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Cấu trúc cây JSON thời gian thực tại nhánh điều phối /orders}, label={lst:firebase_tree}]
+{
+  "orders": {
+    "f47ac10b-58cc-4372-a567-0e02b2c3d479": {
+      "orderCode": "A-012",
+      "pickupDate": "2026-11-29",
+      "status": "Cooking",
+      "paymentStatus": "Paid",
+      "studentId": "0023414143_DuyTuong",
+      "studentName": "Nguyen Duy Tuong",
+      "totalAmount": 45000,
+      "totalItems": 2,
+      "staffNote": "Dang xao them rau cai",
+      "cancelReason": null,
+      "updatedAt": 1764419400000
+    }
+  }
+}
+\end{lstlisting}
+  \end{minipage}
+\end{figure}
+
+Nhánh dữ liệu thời gian thực chỉ lưu trữ đúng 11 trường thông tin thuộc tính cốt lõi cần phục vụ điều phối và giám sát tức thì:
+\begin{itemize}
+  \item \textit{orderCode}: Mã nhận món ngắn gọn để hiển thị trực quan lên màn hình bảng bếp và thanh thông báo sinh viên.
+  \item \textit{status}: Giá trị trạng thái chu kỳ sống của đơn hàng, đóng vai trò kích hoạt chuyển cột trên bảng Kanban hoặc đổi màu tiến trình trên màn hình điện thoại sinh viên.
+  \item \textit{paymentStatus}: Trạng thái thanh toán VietQR payOS, kích hoạt thông báo ``Đã nhận tiền'' khi Webhook từ ngân hàng hoàn tất.
+  \item \textit{studentId}: Mã định danh sinh viên đặt đơn, phục vụ cơ chế lọc luồng sự kiện và thiết lập quy tắc an ninh phân quyền dữ liệu.
+  \item \textit{staffNote}: Dòng nhắn nhủ trực tiếp từ nhân viên quầy bếp gửi tới sinh viên (ví dụ: ``Đang nướng thêm cánh gà'').
+  \item \textit{updatedAt}: Mốc thời gian thay đổi trạng thái gần nhất dạng Unix Timestamp mili-giây, giúp ứng dụng nhận biết sự kiện mới và phát âm thanh thông báo rung trên điện thoại.
+\end{itemize}
+
+Thông tin chi tiết về từng món ăn, đơn giá gốc và tùy chọn topping đã được lưu trữ đệm đầy đủ trong CSDL SQLite nội tại của điện thoại. Khi trạng thái đơn hàng trên Firebase nhảy từ \textit{Confirmed} sang \textit{Cooking}, ứng dụng di động chỉ cần nhận được gói dữ liệu siêu nhẹ ($< 300\text{ bytes}$) qua luồng WebSocket để cập nhật giao diện mà hoàn toàn không phải gọi lại bất kỳ câu truy vấn HTTP nặng nề nào.
+
+\subsubsection{Đặc tả quy tắc bảo mật dữ liệu (Firebase Security Rules)}
+
+Do Firebase Realtime Database cho phép thiết bị di động kết nối trực tiếp từ client, việc thiết lập các quy tắc an ninh nghiêm ngặt là điều kiện tiên quyết để bảo vệ hệ thống khỏi các hành vi tấn công giả mạo hoặc thay đổi dữ liệu trái phép.
+
+Quy tắc bảo mật (\textit{Firebase Security Rules}) của hệ thống được cấu hình chi tiết trong tệp \textit{database.rules.json} như sau:
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}{0.92\textwidth}
+\begin{lstlisting}[basicstyle=\fontsize{8pt}{10pt}\ttfamily, frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Tệp cấu hình quy tắc bảo mật Firebase Security Rules}, label={lst:firebase_rules}]
+{
+  "rules": {
+    "orders": {
+      ".indexOn": ["studentId", "pickupDate", "status"],
+      "$orderId": {
+        // 1. Quyen Doc: Sinh vien chi doc don cua minh; Staff/Admin duoc doc toan bo
+        ".read": "auth != null && (
+          data.child('studentId').val() === auth.uid || 
+          auth.token.role === 'Staff' || 
+          auth.token.role === 'Admin'
+        )",
+
+        // 2. Quyen Ghi: Sinh vien KHONG duoc ghi tuy tien; Chi Staff/Admin hoac Backend hop le
+        ".write": "auth != null && (
+          auth.token.role === 'Staff' || 
+          auth.token.role === 'Admin'
+        )",
+
+        // 3. Ranh buoc hop le ve mat du lieu
+        ".validate": "newData.hasChildren(['status', 'studentId', 'updatedAt'])",
+        "status": {
+          ".validate": "newData.isString() && (
+            newData.val() === 'Pending' || 
+            newData.val() === 'Confirmed' || 
+            newData.val() === 'Cooking' || 
+            newData.val() === 'Ready' || 
+            newData.val() === 'Completed' || 
+            newData.val() === 'Cancelled'
+          )"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    }
+  }
+}
+\end{lstlisting}
+  \end{minipage}
+\end{figure}
+
+Ba tầng bảo vệ an ninh được thiết lập chặt chẽ trong quy tắc trên gồm:
+\begin{enumerate}
+  \item \textbf{Phân quyền truy cập đọc dữ liệu (\textit{.read}):} Hệ thống kiểm tra tính hợp lệ của mã Firebase ID Token thông qua biến ngữ cảnh \textit{auth != null}. Sinh viên chỉ có quyền lắng nghe luồng sự kiện tại các nút đơn hàng mà mã \textit{studentId} trùng khớp với định danh \textit{auth.uid} của chính mình. Nhân viên bếp (\textit{Staff}) và người quản trị (\textit{Admin}) có quyền đọc toàn bộ các đơn hàng để tổng hợp lên màn hình bảng điều phối Kanban.
+  \item \textbf{Khóa quyền ghi dữ liệu client (\textit{.write}):} Sinh viên bị tước bỏ hoàn toàn quyền ghi trực tiếp (\textit{.write = false}) lên các nút đơn hàng trong Firebase Realtime Database. Sinh viên không thể tự ý gửi lệnh đánh dấu đơn hàng của mình thành ``Đã nấu xong'' hay ``Đã nhận món''. Toàn bộ thao tác tạo đơn mới bắt buộc phải đi qua máy chủ ASP.NET Core API để kiểm tra tính toàn vẹn và ghi nhận vào SQL Server trước khi máy chủ sử dụng \textit{Firebase Admin SDK} đồng bộ sang Firebase. Nhân viên quầy bếp chỉ được phép cập nhật hai trường duy nhất là trạng thái chuẩn bị \textit{status} và ghi chú \textit{staffNote}.
+  \item \textbf{Ràng buộc tính toàn vẹn kiểu dữ liệu (\textit{.validate}):} Mọi gói tin ghi vào nhánh dữ liệu đều được kiểm tra nghiêm ngặt: trường \textit{status} bắt buộc phải là chuỗi văn bản và chỉ được phép nhận một trong sáu giá trị trạng thái chuẩn của máy trạng thái vòng đời đơn hàng. Trường \textit{updatedAt} bắt buộc phải là kiểu số nguyên biểu diễn mốc thời gian.
+\end{enumerate}
+
+
+\section{Mô hình hóa quy trình nghiệp vụ và biểu đồ động thái}
+
+Trong các hệ thống ứng dụng di động phân tán có sự tham gia của nhiều nhóm tác nhân đồng thời (Sinh viên, Đầu bếp, Quản lý quầy) kết hợp với các dịch vụ thanh toán trực tuyến và cơ sở dữ liệu thời gian thực, việc thiết kế mô hình hóa hành vi động (\textit{Dynamic Behavioral Modeling}) đóng vai trò then chốt. Mô hình hóa chính xác giúp bảo đảm toàn bộ các tiến trình nghiệp vụ diễn ra nhất quán, loại bỏ triệt để các trạng thái cạnh tranh dữ liệu (\textit{Race Conditions}), ngăn chặn lỗi tạo trùng đơn hàng khi mạng di động bị ngắt quãng, và đồng bộ hóa tức thì trạng thái giữa các màn hình ứng dụng mà không gây xung đột logic.
+
+\subsection{Biểu đồ máy trạng thái vòng đời đơn hàng}
+
+Trái tim của hệ thống quản lý gọi món Smart Campus Canteen là tiến trình vận động khép kín của đơn hàng, từ lúc sinh viên bắt đầu chọn món cho tới khi món ăn được trao tận tay tại quầy. Mọi thay đổi trạng thái của đơn hàng đều phải tuân thủ nghiêm ngặt các quy tắc chuyển dịch trạng thái hữu hạn (\textit{Finite State Machine -- FSM}).
+
+\subsubsection{Mô hình hóa các trạng thái nghiệp vụ cốt lõi}
+
+Vòng đời của một đơn hàng trong hệ thống trải qua 6 trạng thái nghiệp vụ chuẩn hóa:
+\begin{enumerate}
+  \item \textbf{Pending (Chờ xử lý / Chờ thanh toán):} Trạng thái khởi đầu ngay sau khi sinh viên bấm gửi đơn đặt hàng. Đối với hình thức thanh toán VietQR, đơn hàng ở trạng thái này để chờ tín hiệu xác nhận tiền vào từ ngân hàng. Đối với hình thức thanh toán tiền mặt tại quầy, đơn chờ nhân viên thu ngân tiếp nhận.
+  \item \textbf{Confirmed (Đã xác nhận):} Đơn hàng đã được thanh toán thành công hoặc được quầy chấp thuận. Hệ thống tự động sinh mã lấy món ngắn gọn (\textit{Pickup Code}, ví dụ \textit{A-012}) và chuyển đơn vào hàng đợi chế biến của nhà bếp.
+  \item \textbf{Cooking (Đang chế biến):} Đầu bếp tại khu vực bếp nhấn nút tiếp nhận chế biến đơn hàng trên màn hình bảng bếp Kanban. Món ăn đang được nấu trên chảo hoặc làm nóng.
+  \item \textbf{Ready (Đã sẵn sàng nhận món):} Đầu bếp hoàn tất món ăn, bày lên khay và nhấn nút sẵn sàng. Hệ thống lập tức phát tín hiệu âm thanh và thông báo nổi rung màn hình điện thoại sinh viên, mời sinh viên tiến về đúng quầy để nhận phần ăn.
+  \item \textbf{Completed (Đã hoàn tất):} Sinh viên đến quầy, xuất trình mã \textit{Pickup Code} trên điện thoại. Nhân viên đối chiếu, giao khay thức ăn và quét xác nhận hoàn tất. Đơn hàng kết thúc chu kỳ phục vụ và lưu trữ vào lịch sử.
+  \item \textbf{Cancelled (Đã bị hủy):} Đơn hàng bị chấm dứt trước khi hoàn tất do: sinh viên chủ động hủy khi đơn còn ở trạng thái \textit{Pending}, quá hạn thanh toán VietQR (15 phút), hoặc nhà bếp phát hiện hết nguyên liệu đột xuất.
+\end{enumerate}
+
+Sơ đồ máy trạng thái biểu diễn toàn diện vòng đời đơn hàng được minh họa trong Hình 2.6.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{hinh/statemachine_don_hang.tex}}
+  \caption{Biểu đồ máy trạng thái (State Machine) vòng đời đơn hàng}
+  \label{fig:statemachine_don_hang}
+\end{figure}
+
+\subsubsection{Quy tắc chuyển dịch trạng thái và điều kiện kích hoạt}
+
+Nhằm ngăn chặn hành vi gian lận hoặc lỗi phần mềm làm thay đổi trạng thái tùy tiện từ phía thiết bị di động, hệ thống thiết lập bảng ma trận kiểm soát chuyển dịch trạng thái tại tầng máy chủ và quy tắc an ninh Firebase. Chi tiết điều kiện kích hoạt (\textit{Triggers}) và quy tắc bảo vệ (\textit{Guards}) được tổng hợp trong Bảng 2.9.
+
+\begin{xltabular}{\textwidth}{|l|l|m{3.5cm}|L|}
+\caption{Ma trận kiểm soát chuyển dịch trạng thái đơn hàng} \label{tab:state_matrix} \\
+\hline
+\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra an toàn (\textit{Guards})} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
+\hline
+\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra an toàn (\textit{Guards})} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+[Bắt đầu] & \textit{Pending} & Sinh viên (Mobile App) & Giỏ hàng hợp lệ, đã qua kiểm tra khóa lạc quan \textit{RowVersion} số lượng món ăn. \\
+\hline
+\textit{Pending} & \textit{Confirmed} & Cổng payOS (Webhook) hoặc Nhân viên quầy & Nhận tín hiệu Webhook chuyển khoản thành công có chữ ký số hợp lệ hoặc nhân viên bấm xác nhận tiền mặt. \\
+\hline
+\textit{Pending} & \textit{Cancelled} & Hệ thống (Hết giờ) hoặc Sinh viên & Quá thời hạn 15 phút chưa quét mã QR hoặc sinh viên bấm nút Hủy đơn khi chưa thanh toán. \\
+\hline
+\textit{Confirmed} & \textit{Cooking} & Đầu bếp (Tablet Bếp) & Nhân viên bếp bấm ``Bắt đầu nấu'' trên thẻ đơn hàng tại bảng điều phối Kanban. \\
+\hline
+\textit{Confirmed} & \textit{Cancelled} & Quản trị / Đầu bếp & Bếp hết nguyên liệu đột xuất. Bắt buộc nhập trường \textit{CancelReason} và kích hoạt hoàn tiền tự động qua cổng payOS. \\
+\hline
+\textit{Cooking} & \textit{Ready} & Đầu bếp (Tablet Bếp) & Thức ăn nấu xong, bày lên khay. Bếp bấm ``Nấu xong'' $\rightarrow$ kích hoạt chuông gọi sinh viên. \\
+\hline
+\textit{Ready} & \textit{Completed} & Nhân viên giao nhận & Sinh viên xuất trình mã \textit{Pickup Code} trùng khớp trên màn hình di động $\rightarrow$ nhân viên bấm ``Đã giao món''. \\
+\hline
+\end{xltabular}
+
+Nguyên tắc bất biến của máy trạng thái là **tính xuôi chiều nghiêm ngặt (\textit{Strict Forward Flow})**:
+\begin{itemize}
+  \item Tuyệt đối không cho phép chuyển ngược trạng thái (ví dụ từ \textit{Ready} quay về \textit{Cooking}, hay từ \textit{Completed} quay về \textit{Confirmed}).
+  \item Khi đơn hàng đã chuyển sang trạng thái \textit{Cooking}, chức năng hủy đơn từ phía sinh viên bị khóa hoàn toàn nhằm bảo vệ nhà bếp không bị lãng phí nguyên vật liệu và công sức chế biến.
+\end{itemize}
+
+\subsection{Biểu đồ tuần tự: Xác thực đăng nhập và điều phối giao diện}
+
+Quy trình xác thực người dùng trong ứng dụng Smart Campus Canteen được xây dựng theo kiến trúc xác thực đa tầng kết hợp giữa Firebase Authentication và máy chủ ASP.NET Core API. Quy trình này bảo đảm vừa tận dụng được hạ tầng quản lý tài khoản bảo mật của Google, vừa duy trì quyền kiểm soát dữ liệu người dùng và phân quyền vai trò (\textit{Role-Based Access Control -- RBAC}) tại cơ sở dữ liệu SQL Server nội bộ.
+
+Sơ đồ tuần tự tương tác giữa người dùng, tầng giao diện ứng dụng, dịch vụ Firebase, máy chủ API và kho khóa an toàn trên thiết bị được thể hiện trong Hình 2.7.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.94\textwidth}{!}{\input{hinh/sequence_auth.tex}}
+  \caption{Biểu đồ tuần tự quy trình xác thực đăng nhập và điều phối giao diện (AuthGate)}
+  \label{fig:sequence_auth}
+\end{figure}
+
+Tiến trình xác thực và điều phối giao diện diễn ra theo 9 bước chặt chẽ:
+\begin{enumerate}
+  \item \textbf{Nhập thông tin xác thực:} Người dùng (Sinh viên hoặc Nhân viên) nhập địa chỉ thư điện tử (\textit{Email}) và mật khẩu trên giao diện \textit{LoginScreen}. Giao diện áp dụng bộ kiểm tra hợp lệ (\textit{Validators}) để bảo đảm email đúng định dạng và mật khẩu có độ dài tối thiểu 6 ký tự trước khi phát lệnh.
+  \item \textbf{Ủy thác xác thực danh tính:} Lớp dịch vụ \textit{AuthService} trên ứng dụng di động gửi yêu cầu \textit{signInWithEmailAndPassword()} trực tiếp tới máy chủ Firebase Authentication qua kênh truyền HTTPS bảo mật.
+  \item \textbf{Tiếp nhận mã thẻ ủy quyền:} Firebase Authentication đối soát thông tin, khởi tạo phiên làm việc và phản hồi về ứng dụng đối tượng \textit{UserCredential} chứa chuỗi mã định danh tạm thời \textit{Firebase ID Token} (chuẩn JWT có thời hạn 60 phút).
+  \item \textbf{Đồng bộ hồ sơ với máy chủ trung tâm:} Lớp \textit{ApiClient} tự động gắn mã \textit{ID Token} này vào tiêu đề HTTP \textit{Authorization: Bearer <token>} và gửi yêu cầu \textit{GET /api/users/me} lên máy chủ ASP.NET Core Web API.
+  \item \textbf{Xác minh chữ ký và phân giải vai trò:} Máy chủ Web API sử dụng thư viện \textit{Firebase Admin SDK} để giải mã và kiểm tra tính toàn vẹn của token, truy vấn bảng \textit{Users} trong SQL Server để lấy hồ sơ người dùng đầy đủ kèm vai trò thực tế (\textit{Role}: \textit{Student}, \textit{Staff} hoặc \textit{Admin}). Nếu người dùng chưa từng tồn tại trong SQL Server (lần đầu đăng nhập), máy chủ tự động khởi tạo bản ghi hồ sơ mới.
+  \item \textbf{Lưu trữ bảo mật trên thiết bị di động:} Ứng dụng di động tiếp nhận phản hồi \textit{UserProfile}, sử dụng gói thư viện \textit{flutter\_secure\_storage} để ghi mã token và hồ sơ người dùng vào vùng lưu trữ phần cứng an toàn (\textit{Android Keystore} trên hệ điều hành Android hoặc \textit{iOS Keychain} trên iOS).
+  \item \textbf{Phát tín hiệu trạng thái toàn cục:} Lớp quản lý trạng thái trung tâm \textit{AuthProvider} cập nhật trạng thái người dùng hiện tại và kích hoạt phương thức \textit{notifyListeners()}.
+  \item \textbf{Cổng điều phối động (\textit{AuthGate}):} Widget điều phối gốc \textit{AuthGate} lắng nghe sự kiện thay đổi từ \textit{AuthProvider}. Nhờ cơ chế phản ứng, \textit{AuthGate} tự động định tuyến giao diện mà không cần người dùng thao tác thêm:
+  \begin{itemize}
+    \item Nếu vai trò là \textbf{Student}: Điều hướng vào giao diện chính \textit{HomeScreen} hiển thị danh mục món ăn, giỏ hàng và danh sách hóa đơn cá nhân.
+    \item Nếu vai trò là \textbf{Staff}: Điều hướng trực tiếp vào màn hình điều phối nhà bếp \textit{KitchenKanbanScreen} dành cho máy tính bảng.
+    \item Nếu vai trò là \textbf{Admin}: Điều hướng vào bảng điều khiển quản trị thống kê doanh thu \textit{AdminDashboardScreen}.
+  \end{itemize}
+  \item \textbf{Khởi xuất giao diện người dùng:} Màn hình đích tương ứng được dựng xuất tức thì với dữ liệu đã được nạp sẵn, hoàn tất chu trình đăng nhập mượt mà.
+\end{enumerate}
+
+\subsection{Biểu đồ tuần tự: Quy trình đặt món an toàn và thanh toán VietQR}
+
+Quy trình thanh toán là giai đoạn nhạy cảm nhất của ứng dụng di động, đòi hỏi sự phối hợp chính xác giữa ứng dụng Flutter, máy chủ backend, cơ sở dữ liệu thời gian thực và cổng thanh toán quốc gia VietQR payOS. Mọi rủi ro về mạng di động chập chờn hay thanh toán trùng lặp đều phải được triệt tiêu hoàn toàn.
+
+Sơ đồ tuần tự tương tác trong tiến trình đặt hàng và thanh toán VietQR được minh họa trong Hình 2.8.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.94\textwidth}{!}{\input{hinh/sequence_order_payment.tex}}
+  \caption{Biểu đồ tuần tự quy trình đặt món an toàn và thanh toán VietQR qua cổng payOS}
+  \label{fig:sequence_order_payment}
+\end{figure}
+
+Chi tiết 13 bước trong quy trình đặt món và thanh toán an toàn:
+\begin{enumerate}
+  \item \textbf{Xác nhận giỏ hàng:} Tại màn hình \textit{CheckoutScreen}, sinh viên kiểm tra danh sách món, áp dụng mã phiếu giảm giá (Voucher), chọn hình thức nhận hàng và bấm nút \textit{``Thanh toán qua VietQR''}.
+  \item \textbf{Khởi tạo khóa chống trùng lặp (\textit{Idempotency-Key}):} Ứng dụng di động tự động sinh ra một chuỗi định danh duy nhất toàn cầu UUIDv4 (ví dụ \textit{a8f5c2d1-4b3e-...}) và gắn vào tiêu đề HTTP \textit{Idempotency-Key}. Yêu cầu \textit{POST /api/orders} được gửi lên máy chủ kèm thông tin giỏ hàng và mã voucher.
+  \item \textbf{Kiểm soát an toàn tại máy chủ:} Máy chủ API kiểm tra tiêu đề \textit{Idempotency-Key} trong bảng \textit{Orders}. Nếu phát hiện khóa này đã từng được xử lý trong vòng 24 giờ qua (do sinh viên vô tình bấm nút hai lần liên tiếp khi mạng chậm), máy chủ lập tức trả về kết quả của giao dịch cũ mà không tạo thêm đơn hàng mới. Nếu là yêu cầu mới, hệ thống kiểm tra tồn kho bằng khóa lạc quan \textit{RowVersion}, tính toán số tiền thực trả, lưu đơn hàng vào SQL Server với trạng thái \textit{Pending} và gọi API của cổng thanh toán payOS.
+  \item \textbf{Sinh liên kết thanh toán chuẩn NAPAS 247:} Cổng payOS xử lý thông tin giao dịch, sinh ra mã đơn hàng thanh toán duy nhất (\textit{payOsOrderCode}) và phản hồi về chuỗi dữ liệu mã QR chuẩn quốc gia VietQR kèm đường dẫn thanh toán.
+  \item \textbf{Phản hồi thông tin thanh toán về di động:} Máy chủ đóng gói thông tin đơn hàng, số tiền, mã nhận món và chuỗi VietQR gửi về ứng dụng di động.
+  \item \textbf{Hiển thị hộp thoại VietQR động:} Ứng dụng Flutter hiển thị hộp thoại \textit{VietQrDialog} vẽ trực tiếp mã phản hồi nhanh QR động lên màn hình điện thoại, đồng thời kích hoạt đồng hồ đếm ngược 15 phút.
+  \item \textbf{Mở kênh lắng nghe thời gian thực:} Đồng thời với việc hiển thị mã QR, ứng dụng di động đăng ký một luồng lắng nghe WebSocket (\textit{Realtime Stream}) tại nhánh đơn hàng \textit{/orders/\{orderId\}} trên Firebase Realtime Database.
+  \item \textbf{Thực hiện chuyển khoản ngân hàng:} Sinh viên mở ứng dụng ngân hàng di động cá nhân (như Vietcombank, MBBank, MoMo), quét mã VietQR trên màn hình và xác thực chuyển tiền. Tiền được chuyển tức thì qua mạng lưới liên ngân hàng NAPAS 247 vào tài khoản của căn tin.
+  \item \textbf{Phát tín hiệu Webhook tức thì:} Ngay khi tiền vào tài khoản căn tin, máy chủ payOS lập tức phát một yêu cầu \textit{POST} chứa thông báo thanh toán thành công kèm chữ ký số HMAC-SHA256 về địa chỉ Webhook của máy chủ Canteen API.
+  \item \textbf{Xác thực Webhook và cập nhật giao dịch:} Máy chủ Canteen API dùng khóa bí mật (\textit{Checksum Key}) để kiểm tra chữ ký HMAC-SHA256 của Webhook. Khi chữ ký hợp lệ, máy chủ mở giao dịch cơ sở dữ liệu, cập nhật bảng \textit{Orders} sang trạng thái \textit{PaymentStatus = Paid} và \textit{Status = Confirmed}, đồng thời ghi nhật ký vào bảng \textit{Payments}.
+  \item \textbf{Phát sóng đồng bộ sang Firebase:} Ngay trong tiến trình xử lý Webhook, máy chủ sử dụng \textit{Firebase Admin SDK} để phát sự kiện cập nhật giá trị \textit{status: Confirmed} và \textit{paymentStatus: Paid} sang Firebase Realtime Database.
+  \item \textbf{Nhận tín hiệu phản ứng qua WebSocket:} Do ứng dụng di động đang duy trì kết nối WebSocket tới Firebase, luồng dữ liệu phản ứng lập tức nhận được gói tin cập nhật trạng thái với độ trễ dưới 100ms mà không cần điện thoại phải gọi vòng lặp kiểm tra (\textit{Polling}).
+  \item \textbf{Tự động điều hướng và thông báo thành công:} Ứng dụng Flutter tự động đóng hộp thoại \textit{VietQrDialog}, phát âm thanh tinh-tinh xác nhận giao dịch thành công, rung nhẹ máy và tự động chuyển sinh viên sang màn hình theo dõi đơn hàng thời gian thực (\textit{OrderTrackingScreen}).
+\end{enumerate}
+
+\subsection{Biểu đồ tuần tự: Điều phối chế biến và đồng bộ đơn hàng thời gian thực}
+
+Giai đoạn điều phối chế biến là minh chứng rõ nét nhất cho hiệu quả của kiến trúc phân tán thời gian thực trong đề tài. Bằng việc kết nối trực tiếp bảng bếp điện tử Kanban và ứng dụng di động của sinh viên thông qua Firebase Realtime Database, hệ thống loại bỏ hoàn toàn tình trạng gọi loa inh ỏi tại quầy và giúp sinh viên chủ động tuyệt đối về thời gian nhận thức ăn.
+
+Sơ đồ tuần tự luồng điều phối chế biến và đồng bộ tiến độ thời gian thực được minh họa trong Hình 2.9.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.94\textwidth}{!}{\input{hinh/sequence_kitchen_sync.tex}}
+  \caption{Biểu đồ tuần tự luồng điều phối chế biến và đồng bộ trạng thái đơn hàng thời gian thực giữa quầy bếp và sinh viên}
+  \label{fig:sequence_kitchen_sync}
+\end{figure}
+
+Tiến trình điều phối và giao nhận món ăn diễn ra tuần tự qua các bước:
+\begin{enumerate}
+  \item \textbf{Xuất hiện đơn hàng mới trên bảng Kanban:} Thiết bị máy tính bảng tại nhà bếp chạy ứng dụng Flutter \textit{KitchenKanbanScreen} duy trì một bộ lắng nghe luồng tại node \textit{/orders}. Ngay khi sinh viên thanh toán thành công, thẻ đơn hàng mới tự động xuất hiện ở cột đầu tiên **``Chờ chế biến''** kèm âm báo ``Bíp'' nhỏ để thông báo cho đầu bếp.
+  \item \textbf{Tiếp nhận chế biến:} Đầu bếp quan sát danh sách các món ăn trong thẻ đơn hàng, nhấn nút \textit{``Bắt đầu nấu''}. Thẻ đơn hàng lập tức chuyển hiệu ứng sang cột **``Đang nấu''**.
+  \item \textbf{Cập nhật trạng thái lên Firebase:} Ứng dụng bảng bếp ghi trực tiếp giá trị cập nhật \textit{\{ status: 'Cooking', staffNote: 'Đang nấu' \}} lên nhánh đơn hàng trên Firebase Realtime Database.
+  \item \textbf{Đẩy thông điệp tức thì về thiết bị sinh viên:} Kênh WebSocket của Firebase phát thông điệp thay đổi trạng thái tới điện thoại của sinh viên đang mở màn hình \textit{OrderTrackingScreen}.
+  \item \textbf{Cập nhật thanh tiến trình trực quan:} Ứng dụng trên điện thoại sinh viên tự động đổi màu thanh chỉ số tiến trình (\textit{Progress Stepper}) sang bước 2 (Màu cam -- Đang chế biến), đồng thời hiển thị dòng nhắn nhủ từ quầy bếp. Sinh viên hoàn toàn yên tâm ngồi tại bàn học mà không phải đứng chen chúc trước cửa quầy.
+  \item \textbf{Hoàn tất chế biến món ăn:} Khi đầu bếp nấu xong toàn bộ các suất ăn trong đơn, bày biện gọn gàng vào khay và ghim phiếu mã lấy món, đầu bếp bấm nút \textit{``Nấu xong''} trên bảng Kanban.
+  \item \textbf{Cập nhật trạng thái sẵn sàng:} Bảng Kanban gửi bản tin cập nhật \textit{status: 'Ready'} lên Firebase.
+  \item \textbf{Phát tín hiệu mời nhận món:} Firebase đẩy sự kiện \textit{Ready} tức thì về ứng dụng di động của sinh viên.
+  \item \textbf{Kích hoạt chuông báo và rung thiết bị:} Ứng dụng Flutter trên điện thoại sinh viên lập tức kích hoạt bộ rung phần cứng (\textit{Haptic Feedback}), phát âm báo chuông reo sinh động và hiển thị một biểu ngữ thông báo nổi bật màu xanh lá cây: \textit{``Món ăn của bạn đã sẵn sàng! Mời bạn mang mã A-012 đến quầy số 2 để nhận món''}.
+  \item \textbf{Xuất trình mã lấy món tại quầy:} Sinh viên di chuyển đến quầy nhận thức ăn, xuất trình màn hình điện thoại đang hiển thị mã nhận món \textit{Pickup Code} cỡ lớn và mã vạch cho nhân viên quầy kiểm tra.
+  \item \textbf{Đối soát và bàn giao thức ăn:} Nhân viên giao nhận đối chiếu mã trên điện thoại với khay thức ăn, trao khay cho sinh viên và nhấn nút \textit{``Đã giao món''} trên thiết bị của quầy.
+  \item \textbf{Khép kín chu kỳ đơn hàng:} Ứng dụng quầy gửi lệnh cập nhật \textit{status: 'Completed'} lên Firebase và gọi API đồng bộ về cơ sở dữ liệu SQL Server máy chủ, hoàn tất giao dịch.
+  \item \textbf{Lưu đệm lịch sử ngoại tuyến:} Ứng dụng di động của sinh viên nhận tín hiệu hoàn tất, tự động đóng màn hình theo dõi và kích hoạt lớp \textit{OrderDao} ghi toàn bộ ảnh chụp hóa đơn vào cơ sở dữ liệu SQLite cục bộ trên máy, cho phép sinh viên xem lại chi tiết lịch sử ăn uống bất kỳ lúc nào ngay cả khi không có kết nối mạng Internet.
+\end{enumerate}
+
+
+\section{Thiết kế giao diện người dùng và trải nghiệm thích ứng}
+
+\subsection{Hệ thống quy chuẩn thiết kế (Design System \& Material 3)}
+
+Trong phát triển ứng dụng di động hiện đại, tính nhất quán về mặt thị giác và công thái học tương tác đóng vai trò quyết định đến trải nghiệm người dùng (UX). Nhằm đáp ứng đối tượng phục vụ đa dạng tại môi trường đại học (bao gồm sinh viên trẻ trung, năng động và nhân viên căn-tin thao tác trong môi trường bếp tất bật), hệ thống Smart Campus Canteen được xây dựng dựa trên nền tảng ngôn ngữ thiết kế \textit{Material Design 3} (M3) của Google, đồng thời mở rộng một hệ thống quy chuẩn thiết kế (\textit{Design System}) chuyên biệt được đóng gói trong thư mục \textit{mobile/lib/core/theme/}.
+
+\subsubsection{Triết lý màu sắc và bảng màu ngữ nghĩa}
+
+Hệ thống áp dụng nghiêm ngặt nguyên lý phối màu $60$--$30$--$10$ kinh điển trong thiết kế giao diện đồ họa, giúp dẫn dắt thị giác người dùng một cách tự nhiên và làm nổi bật hình ảnh món ăn:
+\begin{itemize}
+  \item \textbf{Màu nền trung tính ấm (60\% -- \textit{Neutral Warm Background}):} Thay vì sử dụng màu trắng tinh khiết (\textit{\#FFFFFF}) hoặc đen tuyệt đối (\textit{\#000000}) dễ gây mỏi mắt, hệ thống chọn tông màu trắng kem ấm (\textit{AppPalette.lightBackground = \#FFFBF7}) cho giao diện Sáng và tông đen ánh nâu trầm (\textit{AppPalette.darkBackground = \#14110F}) cho giao diện Tối. Gam màu nền ấm này mô phỏng không gian ẩm thực ấm cúng, đồng thời tạo độ tương phản dịu nhẹ giúp các khối thẻ món ăn (\textit{DishCard}) nổi bật tự nhiên.
+  \item \textbf{Màu văn bản và phân cấp thông tin (30\% -- \textit{Typography \& Structure}):} Sử dụng màu mực tối (\textit{AppPalette.lightInk = \#1F1A17}) trên nền sáng và màu mực sáng (\textit{AppPalette.darkInk = \#F5EFEA}) trên nền tối, đảm bảo tỷ lệ tương phản văn bản đạt chuẩn WCAG 2.2 AA ($> 4.5:1$).
+  \item \textbf{Màu cam thương hiệu (10\% -- \textit{Brand Accent}):} Sắc cam rực rỡ (\textit{AppPalette.brand = \#F57C00}) được sử dụng có chủ đích, chỉ dành riêng cho các thành phần kêu gọi hành động chính (Call-To-Action -- CTA) như nút ``Thêm vào giỏ hàng'', nút ``Xác nhận thanh toán'' và các huy hiệu (\textit{Badge}) số lượng. Về mặt tâm lý học thị giác, màu cam kích thích cảm giác ngon miệng và thúc đẩy quyết định đặt hàng nhanh chóng.
+\end{itemize}
+
+Để quản lý trạng thái động của đơn hàng và các chỉ số tài chính mà không phá vỡ cấu trúc \textit{ColorScheme} mặc định của Flutter, ứng dụng mở rộng lớp \textit{ThemeExtension<AppColors>}. Cơ chế này cho phép các widget truy xuất trực tiếp các màu sắc ngữ nghĩa thông qua \textit{context.appColors} với sự hỗ trợ tự động chuyển đổi giữa hai chủ đề Sáng (\textit{Light Mode}) và Tối (\textit{Dark Mode}).
+
+Chi tiết hệ thống quy chuẩn màu sắc, đo lường không gian và công thái học tương tác được tổng hợp trong Bảng~\ref{tab:design_tokens}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.2cm}|>{\raggedright\arraybackslash}m{3.8cm}|>{\centering\arraybackslash}m{2.4cm}|L|}
+\caption{Quy chuẩn hệ thống Design Tokens và màu sắc ngữ nghĩa của ứng dụng}\label{tab:design_tokens}\\
+\hline
+\textbf{Nhóm quy chuẩn} & \textbf{Tên Token mã nguồn} & \textbf{Giá trị / Mã màu} & \textbf{Mục đích sử dụng và ngữ nghĩa giao diện} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:design_tokens})}} \\
+\hline
+\textbf{Nhóm quy chuẩn} & \textbf{Tên Token mã nguồn} & \textbf{Giá trị / Mã màu} & \textbf{Mục đích sử dụng và ngữ nghĩa giao diện} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multirow{3}{3.2cm}{\textbf{Bảng màu chủ đạo (AppPalette)}} 
+& \textit{AppPalette.brand} & \textit{\#F57C00} & Cam thương hiệu; nút bấm chính (CTA), điểm nhấn thị giác. \\
+\cline{2-4}
+& \textit{lightBackground / Surface} & \textit{\#FFFBF7 / \#FFFFFF} & Nền kem ấm và bề mặt thẻ ở chế độ giao diện Sáng. \\
+\cline{2-4}
+& \textit{darkBackground / Surface} & \textit{\#14110F / \#1E1A17} & Nền đen ấm và bề mặt thẻ ở chế độ giao diện Tối. \\
+\hline
+
+\multirow{5}{3.2cm}{\textbf{Màu sắc ngữ nghĩa trạng thái đơn hàng (AppColors)}} 
+& \textit{received} & \textit{\#2563EB} (Xanh dương) & Đơn hàng đã được máy chủ tiếp nhận, tạo cảm giác an tâm. \\
+\cline{2-4}
+& \textit{cooking} & \textit{\#D97706} (Hổ phách) & Bếp đang chế biến; biểu thị trạng thái đang thực hiện, cần chờ. \\
+\cline{2-4}
+& \textit{ready} & \textit{\#16A34A} (Xanh lá) & Món ăn đã nấu xong, thông báo sinh viên đến nhận ngay. \\
+\cline{2-4}
+& \textit{completed} & \textit{\#64748B} (Xám xanh) & Đơn hàng đã kết thúc thành công, lưu vào lịch sử. \\
+\cline{2-4}
+& \textit{cancelled} & \textit{\#DC2626} (Đỏ cờ) & Đơn hàng bị hủy do hết nguyên liệu hoặc lỗi giao dịch. \\
+\hline
+
+\multirow{2}{3.2cm}{\textbf{Màu sắc nghiệp vụ bổ trợ}} 
+& \textit{price} & \textit{\#C2410C} (Cam đậm) & Hiển thị đơn giá món ăn rõ ràng, độ tương phản sắc nét. \\
+\cline{2-4}
+& \textit{rating} & \textit{\#F5A623} (Vàng cam) & Hiển thị các ngôi sao đánh giá chất lượng món ăn. \\
+\hline
+
+\multirow{4}{3.2cm}{\textbf{Lưới khoảng đệm (AppSpacing)}} 
+& \textit{xxs / xs} & $4\text{ dp} / 8\text{ dp}$ & Khoảng cách giữa icon và chữ; khoảng đệm bên trong chip. \\
+\cline{2-4}
+& \textit{sm / md} & $12\text{ dp} / 16\text{ dp}$ & Khoảng cách giữa các phần tử liên quan; lề ngang trang (\textit{page}). \\
+\cline{2-4}
+& \textit{lg / xl / xxl} & $24 / 32 / 48\text{ dp}$ & Khoảng cách phân tách các khối nội dung lớn và chân trang. \\
+\hline
+
+\multirow{2}{3.2cm}{\textbf{Quy chuẩn bo góc (AppRadius)}} 
+& \textit{sm / md} & $8\text{ dp} / 12\text{ dp}$ & Bo góc cho ô nhập liệu (\textit{TextField}) và nút bấm (\textit{Button}). \\
+\cline{2-4}
+& \textit{lg / xl} & $16\text{ dp} / 24\text{ dp}$ & Bo góc thẻ món ăn (\textit{Card}) và khung trượt đáy (\textit{BottomSheet}). \\
+\hline
+
+\multirow{2}{3.2cm}{\textbf{Công thái học di động}} 
+& \textit{kMinTapTarget} & $48\times 48\text{ dp}$ & Vùng chạm cảm ứng tối thiểu theo quy chuẩn tiếp cận di động. \\
+\cline{2-4}
+& \textit{AppDurations.\allowbreak normal} & $250\text{ ms}$ & Thời lượng vi chuyển động (\textit{micro-animation}) mượt mà. \\
+\end{xltabular}
+}
+
+\subsubsection{Quy chuẩn kiểu chữ và công thái học chạm (Touch Ergonomics)}
+
+Hệ thống sử dụng phông chữ không chân (\textit{Sans-serif}) chuẩn hệ thống \textit{Roboto} (trên nền tảng Android) và \textit{San Francisco} (trên nền tảng iOS) nhằm đảm bảo tốc độ nạp trang tức thì và khả năng hiển thị tiếng Việt có dấu hoàn hảo. Thang đo kiểu chữ được phân cấp thành 4 nhóm trọng yếu:
+\begin{itemize}
+  \item \textit{Headline / Title (20--24sp, Semi-bold):} Dành cho tiêu đề màn hình, tên món ăn trong trang chi tiết và mã số hiệu đơn hàng.
+  \item \textit{Subhead / Title Medium (16--18sp, Medium):} Dành cho tên danh mục thực đơn, tên món ăn trên danh sách và nhãn trạng thái đơn hàng.
+  \item \textit{Body Text (14sp, Regular):} Dành cho mô tả nguyên liệu, nội dung ghi chú và các điều khoản thanh toán.
+  \item \textit{Label / Caption (11--12sp, Medium/Regular):} Dành cho nhãn thời gian, số lượt đánh giá và văn bản phụ trợ trên thanh điều hướng.
+\end{itemize}
+
+Về công thái học chạm, toàn bộ các nút tương tác, biểu tượng bấm và ô chọn trên ứng dụng đều được bảo đảm diện tích kích hoạt tối thiểu đạt $48\times 48\text{ dp}$ thông qua hằng số \textit{kMinTapTarget = 48}. Bố cục trên điện thoại thông minh được thiết kế tuân thủ nghiêm ngặt nguyên lý ``Vùng ngón cái'' (\textit{Thumb Zone}), đặt các nút bấm quan trọng nhất (như thanh điều hướng đáy, nút thêm vào giỏ, nút tiến hành thanh toán) tập trung ở $1/3$ nửa dưới màn hình để người dùng dễ dàng thao tác bằng một tay khi đang di chuyển trong khuôn viên trường.
+
+\subsection{Chiến lược bố cục thích ứng đa kích thước màn hình (Responsive Design)}
+
+Một trong những yêu cầu đặc thù và phức tạp nhất của đề tài là ứng dụng di động không chỉ phục vụ sinh viên trên điện thoại cá nhân mà còn được triển khai trực tiếp trên các thiết bị máy tính bảng (\textit{Tablet}) kích thước lớn đặt cố định tại quầy thu ngân và khu vực bếp chế biến căn-tin. Do đó, hệ thống đã xây dựng kiến trúc bố cục thích ứng linh hoạt (\textit{Adaptive \& Responsive Layout}) thông qua các lớp quản lý \textit{Breakpoints} và \textit{ResponsiveShell}.
+
+\subsubsection{Xác lập ngưỡng điểm ngắt màn hình (Breakpoints)}
+
+Thay vì phụ thuộc vào kích thước phần cứng vật lý, ứng dụng phân loại không gian hiển thị dựa trên bề rộng khả dụng (\textit{Available Width}) được cung cấp từ widget \textit{LayoutBuilder} hoặc \textit{MediaQuery.sizeOf(context).width}, được chuẩn hóa trong lớp \textit{Breakpoints}:
+\begin{itemize}
+  \item \textbf{Cỡ màn hình Compact ($< 600\text{ dp}$):} Dành cho phần lớn điện thoại thông minh (iPhone, Samsung Galaxy, Xiaomi...) cầm dọc. Không gian hiển thị ưu tiên dạng cuộn 1 cột theo chiều dọc; danh mục món hiển thị dạng lướt ngang; lưới món ăn chia thành 2 cột; thanh điều hướng chính được đặt ở cạnh đáy màn hình (\textit{NavigationBar}) thuận tiện cho ngón tay cái.
+  \item \textbf{Cỡ màn hình Medium ($600\text{ dp} \le \text{Width} < 1024\text{ dp}$):} Dành cho điện thoại xoay ngang, màn hình gập (\textit{Foldable devices}) hoặc máy tính bảng loại nhỏ ($7$--$8$ inch). Bố cục chuyển đổi thanh điều hướng sang thanh ray bên trái dạng thu gọn (\textit{NavigationRail} chỉ hiển thị biểu tượng); lưới món ăn mở rộng thành 3 cột.
+  \item \textbf{Cỡ màn hình Expanded ($\ge 1024\text{ dp}$):} Dành cho máy tính bảng lớn ($10$--$12.9$ inch như iPad Pro, Galaxy Tab S) hoặc máy tính hỗ trợ màn hình cảm ứng đặt tại nhà bếp. Thanh điều hướng mở rộng đầy đủ có nhãn chữ (\textit{NavigationRail extended}); lưới thực đơn tự động mở rộng từ 4 đến 5 cột; giao diện bếp kích hoạt bố cục 3 cột Kanban song song (\textit{Chờ nấu -- Đang nấu -- Sẵn sàng}) hiển thị trực quan toàn bộ quy trình vận hành mà không cần chuyển màn hình.
+\end{itemize}
+
+Ma trận quy chuẩn hành vi thích ứng giao diện theo các điểm ngắt được mô tả chi tiết trong Bảng~\ref{tab:responsive_matrix}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.2cm}|>{\raggedright\arraybackslash}m{3.8cm}|>{\raggedright\arraybackslash}m{4.0cm}|L|}
+\caption{Ma trận hành vi thích ứng giao diện theo điểm ngắt màn hình}\label{tab:responsive_matrix}\\
+\hline
+\textbf{Thành phần giao diện} & \textbf{Compact ($< 600\text{ dp}$)} & \textbf{Medium ($600\text{ dp} \le \text{W} < 1024\text{ dp}$)} & \textbf{Expanded ($\ge 1024\text{ dp}$)} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:responsive_matrix})}} \\
+\hline
+\textbf{Thành phần giao diện} & \textbf{Compact ($< 600\text{ dp}$)} & \textbf{Medium ($600\text{ dp} \le \text{W} < 1024\text{ dp}$)} & \textbf{Expanded ($\ge 1024\text{ dp}$)} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+Thanh điều hướng chính & \textit{NavigationBar} đặt ở cạnh đáy, tối ưu ngón cái & \textit{NavigationRail} thu gọn bên trái, nhãn nằm dưới icon & \textit{NavigationRail} mở rộng có nhãn văn bản cạnh icon ($\text{Width} \ge 220\text{ dp}$) \\
+\hline
+Số cột lưới món ăn & $2$ cột (\textit{SliverGridDelegate}) & $3$ cột tự động tính toán & $4$ đến $5$ cột dàn ngang \\
+\hline
+Bảng điều phối bếp & Cuộn dọc phân trang hoặc chọn tab trạng thái & Lưới 2 cột thẻ đơn hàng & Bố cục 3 cột Kanban song song (\textit{Side-by-side}) \\
+\hline
+Khung biểu mẫu \& Chi tiết & Tràn toàn bộ bề rộng màn hình (padding $16\text{ dp}$) & Bọc trong \textit{MaxWidthBox} ($720\text{ dp}$), căn giữa trang & Bọc trong \textit{MaxWidthBox} ($720\text{ dp}$), căn giữa trang \\
+\hline
+Hộp thoại \& BottomSheet & \textit{ModalBottomSheet} trượt từ cạnh đáy lên & \textit{Dialog} nổi căn giữa màn hình & \textit{Dialog} nổi căn giữa màn hình \\
+\end{xltabular}
+}
+
+\subsubsection{Cấu trúc khung vỏ bọc thích ứng (ResponsiveShell)}
+
+Để hiện thực hóa ma trận thích ứng trên mã nguồn, ứng dụng xây dựng widget \textit{ResponsiveShell} làm khung bao ngoài cho toàn bộ các tab nghiệp vụ. Lớp vỏ bọc này sử dụng cơ chế \textit{IndexedStack} để chứa danh sách các trang con (\textit{pages}), đảm bảo giữ nguyên vẹn trạng thái dữ liệu và vị trí cuộn khi người dùng chuyển đổi qua lại giữa các tab:
+\begin{lstlisting}[basicstyle=\fontsize{8pt}{10pt}\ttfamily, frame=single, backgroundcolor=\color{gray!5}, breaklines=true]
+// Trich doan logic bo cuc thich ung trong ResponsiveShell.dart
+final size = ScreenSize.fromWidth(constraints.maxWidth);
+final body = IndexedStack(index: selectedIndex, children: pages);
+
+if (size.isCompact) {
+  return Scaffold(
+    body: body,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinations: [ for (final d in destinations) ... ],
+    ),
+  );
+}
+
+return Scaffold(
+  body: SafeArea(
+    child: Row(
+      children: [
+        NavigationRail(
+          selectedIndex: selectedIndex,
+          extended: size.isExpanded,
+          minExtendedWidth: 220,
+          destinations: [ for (final d in destinations) ... ],
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(child: body),
+      ],
+    ),
+  ),
+);
+\end{lstlisting}
+
+Bên cạnh đó, để giải quyết hiện tượng văn bản và các ô nhập liệu bị kéo dài quá mức trên màn hình máy tính bảng (gây mỏi mắt cho người đọc), ứng dụng áp dụng widget \textit{MaxWidthBox}. Widget này cưỡng bức giới hạn bề rộng nội dung tối đa không vượt quá $720\text{ dp}$ (\textit{Breakpoints.maxContentWidth}) và tự động căn giữa khung nhìn, mang lại bố cục cân đối và chỉn chu như các ứng dụng tiêu chuẩn quốc tế.
+
+\subsection{Sơ đồ luồng điều hướng màn hình theo vai trò (Navigation Graph)}
+
+Ứng dụng di động áp dụng cơ chế điều hướng phân cấp kết hợp giữa luồng điều hướng khai báo (\textit{Declarative Navigation}) tại cửa ngõ kiểm soát danh tính và luồng điều hướng mệnh lệnh (\textit{Imperative Named Routes}) khi di chuyển sâu vào các màn hình chi tiết. Sơ đồ tổng thể toàn bộ luồng điều hướng màn hình của hệ thống Smart Campus Canteen được mô hình hóa trong Hình~\ref{fig:navigation_graph}.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.94\textwidth}{!}{
+    \input{hinh/navigation_graph.tex}
+  }
+  \caption{Sơ đồ luồng điều hướng màn hình toàn hệ thống theo phân quyền vai trò}
+  \label{fig:navigation_graph}
+\end{figure}
+
+Hệ thống điều hướng được phân bổ thành 3 phân hệ tương tác độc lập:
+
+\subsubsection{Cửa ngõ xác thực và điều phối trung tâm (AuthGate)}
+
+Widget \textit{AuthGate} đóng vai trò là điểm vào gốc (\textit{Root Route - `/`}) của toàn bộ ứng dụng. Thay vì yêu cầu các màn hình con tự kiểm tra phiên làm việc, \textit{AuthGate} sử dụng \textit{StreamBuilder} lắng nghe trực tiếp luồng thay đổi trạng thái xác thực \textit{authStateChanges()} từ Firebase Authentication kết hợp với trạng thái hồ sơ trong \textit{AuthProvider}:
+\begin{enumerate}
+  \item \textbf{Khởi động và kiểm tra phiên (\textit{Splash}):} Hiển thị màn hình chờ đồng bộ token từ bộ nhớ bảo mật \textit{flutter\_secure\_storage}.
+  \item \textbf{Chưa xác thực (\textit{Unauthenticated}):} Chuyển hướng người dùng sang cụm màn hình xác thực gồm màn hình Đăng nhập (\textit{LoginScreen}), Đăng ký tài khoản (\textit{RegisterScreen}), Quên mật khẩu (\textit{ForgotPasswordScreen}) và Màn hình cấu hình IP máy chủ (\textit{ServerSettingsScreen}).
+  \item \textbf{Thiếu thông tin cá nhân (\textit{Needs Profile}):} Trường hợp tài khoản mới đăng nhập lần đầu qua mạng xã hội hoặc chưa có bản ghi trong CSDL máy chủ (nhận mã HTTP 404), hệ thống tự động giữ người dùng tại \textit{CompleteProfileScreen} để hoàn thiện Mã số sinh viên và Họ tên trước khi cấp quyền truy cập.
+  \item \textbf{Tài khoản bị khóa (\textit{Locked}):} Nếu tài khoản bị Quản trị viên vô hiệu hóa (HTTP 403), ứng dụng lập tức hiển thị màn hình thông báo khóa tài khoản kèm kênh liên hệ hỗ trợ.
+  \item \textbf{Phân luồng theo vai trò người dùng (\textit{Role Dispatching}):} Khi hồ sơ hợp lệ (\textit{AuthStatus.ready}), \textit{AuthGate} giải mã vai trò người dùng:
+    \begin{itemize}
+      \item Nếu là Sinh viên (\textit{Role: Student}): Điều hướng vào khung làm việc \textit{HomeShell}.
+      \item Nếu là Nhân viên hoặc Quản trị viên (\textit{Role: Staff / Admin}): Điều hướng thẳng vào khung điều hành \textit{StaffShell}.
+    \end{itemize}
+\end{enumerate}
+
+Đặc biệt, khi người dùng thực hiện thao tác đăng xuất (\textit{Sign Out}), cơ chế \textit{AuthGate} tự động đẩy toàn bộ các màn hình đang mở chồng lên nhau (như màn hình Đặt hàng, màn hình Theo dõi đơn) ra khỏi ngăn xếp (\textit{Navigation Stack}) và hủy bỏ mọi kết nối Stream lắng nghe dữ liệu Firebase nhằm giải phóng hoàn toàn bộ nhớ RAM và bảo mật dữ liệu.
+
+\subsubsection{Luồng hành trình trải nghiệm của Sinh viên (Customer Journey)}
+
+Khung làm việc của sinh viên (\textit{HomeShell}) cung cấp 4 tab điều hướng cố định:
+\begin{itemize}
+  \item \textbf{Tab Thực đơn (\textit{Menu}):} Hiển thị danh mục món dạng cuộn ngang và lưới món ăn. Khi chạm vào một món ăn, ứng dụng kích hoạt route \textit{`/food`} truyền mã món ăn để mở \textit{FoodDetailScreen}. Tại đây, sinh viên chọn kích cỡ, topping, ghi chú đặc biệt và bấm ``Thêm vào giỏ''. Dữ liệu được ghi bền vững vào CSDL SQLite thông qua \textit{CartDao}.
+  \item \textbf{Tab Tìm kiếm (\textit{Search}):} Cho phép nhập từ khóa tìm món, tự động gợi ý lịch sử tìm kiếm từ bảng SQLite \textit{search\_history} và lọc món ăn theo khoảng giá hoặc danh mục.
+  \item \textbf{Tab Giỏ hàng (\textit{Cart}):} Hiển thị danh sách các món đã chọn kèm huy hiệu số lượng trên biểu tượng tab (\textit{badgeCount}). Từ giỏ hàng, sinh viên bấm ``Tiến hành đặt hàng'' để điều hướng sang \textit{CheckoutScreen}.
+  \item \textbf{Tab Tài khoản (\textit{Profile}):} Xem thông tin cá nhân, chỉnh sửa hồ sơ (\textit{EditProfileScreen}), xem danh sách món ăn yêu thích (\textit{FavoritesScreen}) và lịch sử các đánh giá đã gửi (\textit{MyReviewsScreen}).
+\end{itemize}
+
+Từ màn hình thanh toán (\textit{CheckoutScreen}), quy trình hoàn tất đơn hàng diễn ra qua một chuỗi các màn hình chuyên biệt:
+\begin{enumerate}
+  \item \textbf{Thanh toán chuyển khoản (\textit{PaymentScreen}):} Được mở khi sinh viên chọn hình thức chuyển khoản VietQR. Màn hình hiển thị mã QR động payOS kèm đồng hồ đếm ngược giao dịch 15 phút.
+  \item \textbf{Đặt hàng thành công (\textit{OrderPlacedScreen}):} Sau khi thanh toán thành công (hoặc chọn thanh toán tiền mặt), màn hình chúc mừng xuất hiện hiển thị số hiệu đơn hàng nổi bật để nhận món tại quầy.
+  \item \textbf{Theo dõi đơn hàng thời gian thực (\textit{OrderScreen}):} Mở bằng route \textit{`/order`} kèm mã đơn hàng. Màn hình kết nối WebSocket với Firebase Realtime Database để cập nhật thanh tiến trình 5 bước. Khi trạng thái chuyển sang ``Sẵn sàng'', ứng dụng kích hoạt rung phản hồi (\textit{Haptic Feedback}) thông báo sinh viên đến nhận món.
+  \item \textbf{Đánh giá món ăn (\textit{ReviewOrderScreen}):} Sau khi hoàn tất nhận món, màn hình đánh giá cho phép sinh viên chấm điểm sao (1--5 sao) và để lại nhận xét chất lượng phục vụ cho từng món ăn trong đơn hàng.
+\end{enumerate}
+
+\subsubsection{Luồng vận hành của Nhân viên căn-tin và Quản trị viên (Staff \& Admin)}
+
+Khung làm việc \textit{StaffShell} được tối ưu hóa cho màn hình máy tính bảng đặt tại căn-tin:
+\begin{itemize}
+  \item \textbf{Bảng điều phối bếp Kanban (\textit{KitchenKanbanScreen}):} Là màn hình trọng tâm của nhân viên bếp, hiển thị các đơn hàng mới đổ về theo thời gian thực phân thành 3 cột trực quan (\textit{Chờ nấu -- Đang nấu -- Sẵn sàng}). Đầu bếp thực hiện chuyển trạng thái đơn hàng bằng một chạm, hệ thống tự động đồng bộ lên Firebase và máy chủ backend.
+  \item \textbf{Quản lý thực đơn (\textit{MenuManagementScreen}):} Nhân viên cập nhật nhanh trạng thái bật/tắt còn hàng của từng món ăn khi nguyên liệu cạn kiệt; Quản trị viên có thêm quyền chỉnh sửa giá bán, tải ảnh mới hoặc thêm món ăn mới vào hệ thống.
+  \item \textbf{Bảng điều khiển quản trị (\textit{AdminDashboardScreen}):} Dành riêng cho tài khoản Quản trị viên, hiển thị tổng hợp doanh thu theo ngày/tuần/tháng, số lượng đơn hoàn tất và danh sách món ăn bán chạy nhất. Số liệu được trực quan hóa bằng các biểu đồ đường và biểu đồ cột sống động thông qua thư viện \textit{fl\_chart}.
+\end{itemize}
+
+\section{Thiết kế giao diện lập trình ứng dụng (REST API)}
+
+Trong kiến trúc phân tầng của hệ thống Smart Campus Canteen, tầng máy chủ phụ trợ (\textit{ASP.NET Core 10 Web API}) đóng vai trò là trung tâm xử lý nghiệp vụ, điều phối giao dịch và kiểm soát toàn vẹn dữ liệu. Ứng dụng di động Flutter không tương tác trực tiếp với cơ sở dữ liệu SQL Server mà toàn bộ các thao tác truy vấn và biến đổi dữ liệu đều phải thông qua giao diện lập trình ứng dụng RESTful API (\textit{Representational State Transfer}).
+
+\subsection{Nguyên tắc thiết kế và chuẩn hóa định dạng yêu cầu/phản hồi}
+
+Nhằm đảm bảo tính tường minh, khả năng mở rộng lâu dài và khả năng chịu lỗi cao trong môi trường mạng di động chập chờn, toàn bộ hệ thống API được xây dựng tuân thủ nghiêm ngặt mô hình trưởng thành Richardson Cấp độ 2 (\textit{Richardson Maturity Model Level 2}) kết hợp cùng các tiêu chuẩn quốc tế về dịch vụ web.
+
+\subsubsection{Quy ước định tuyến, phương thức HTTP và biểu diễn dữ liệu}
+
+Hệ thống định tuyến API (\textit{API Routing}) được thiết kế nhất quán với tiền tố thống nhất \textit{`/api/{resources}`}. Các tài nguyên được định danh bằng danh từ số nhiều ở dạng chữ thường (như \textit{foods}, \textit{orders}, \textit{categories}, \textit{users}). Hệ thống sử dụng đúng ngữ nghĩa của các phương thức HTTP chuẩn:
+\begin{itemize}
+  \item \textbf{GET:} Truy vấn danh sách hoặc chi tiết tài nguyên. Thao tác này có tính chất an toàn (\textit{Safe}) và bất biến (\textit{Idempotent}), không làm thay đổi trạng thái hệ thống.
+  \item \textbf{POST:} Tạo mới một tài nguyên (ví dụ: tạo đơn hàng, tạo món ăn mới) hoặc kích hoạt một hành động nghiệp vụ chuyên biệt (như yêu cầu báo giá \textit{/quote}, đồng bộ thanh toán \textit{/sync}).
+  \item \textbf{PUT:} Cập nhật toàn diện một tài nguyên hiện có hoặc thay thế toàn bộ danh sách phụ thuộc (như thay thế nhóm tùy chọn món \textit{/option-groups}).
+  \item \textbf{PATCH:} Cập nhật cục bộ một phần trạng thái của tài nguyên (ví dụ: nhân viên bếp cập nhật trạng thái đơn hàng \textit{/status}).
+  \item \textbf{DELETE:} Xóa mềm (\textit{Soft Delete}) tài nguyên khỏi hệ thống bằng cách đánh dấu cờ \textit{IsDeleted = true}.
+\end{itemize}
+
+Về mặt định dạng dữ liệu, toàn bộ các yêu cầu (\textit{Request Body}) và phản hồi (\textit{Response Body}) đều sử dụng định dạng chuẩn JSON (\textit{application/json}). Các trường dữ liệu tuân thủ quy ước đặt tên \textit{camelCase} (chữ cái đầu viết thường). Mọi mốc thời gian đều được chuẩn hóa theo chuẩn quốc tế ISO 8601 tại múi giờ gốc UTC (\textit{Coordinated Universal Time}, định dạng \textit{yyyy-MM-ddTHH:mm:ss.fffZ}), ứng dụng di động phía client sẽ chịu trách nhiệm phân giải và hiển thị theo giờ địa phương Việt Nam (UTC+7).
+
+\subsubsection{Chuẩn hóa thông điệp lỗi theo đặc tả RFC 9457 (ProblemDetails)}
+
+Trong các ứng dụng di động thương mại, việc xử lý lỗi không thể chỉ dựa vào một chuỗi thông báo chung chung. Khi mạng gặp sự cố hoặc xảy ra vi phạm ràng buộc nghiệp vụ, ứng dụng Flutter cần một cấu trúc lỗi có tính máy đọc (\textit{Machine-readable}) cao để tự động phân nhánh giao diện và hiển thị hướng dẫn khắc phục chính xác cho người dùng.
+
+Hệ thống đã triển khai chuẩn hóa toàn diện định dạng phản hồi lỗi theo đặc tả RFC 9457 (kế thừa từ RFC 7807) với kiểu nội dung \textit{application/problem+json}. Thông qua lớp hỗ trợ \textit{Problems.cs} và middleware xử lý ngoại lệ toàn cục, mọi phản hồi lỗi từ máy chủ đều có cấu trúc trường thống nhất:
+\begin{lstlisting}[basicstyle=\fontsize{8pt}{10pt}\ttfamily, frame=single, backgroundcolor=\color{gray!5}, breaklines=true]
+// Cau truc phan hoi loi chuan RFC 9457 tra ve cho ung dung di dong
+{
+  "type": "https://httpstatuses.io/422",
+  "title": "Vi pham quy tac nghiep vu",
+  "status": 422,
+  "detail": "Mon an 'Com tam suon bi' hien da het suat phuc vu.",
+  "instance": "/api/orders",
+  "code": "ITEM_SOLD_OUT",
+  "traceId": "00-84a1e9483c651f42a19b8417dc4f2849-5b3a1a9e403d6594-01",
+  "items": [
+    { "foodId": 12, "foodName": "Com tam suon bi", "error": "ITEM_SOLD_OUT" }
+  ]
+}
+\end{lstlisting}
+
+Trong đó:
+\begin{itemize}
+  \item \textit{status}: Mã trạng thái HTTP chính thức phản ánh bản chất lỗi ở tầng giao thức.
+  \item \textit{title} \& \textit{detail}: Tiêu đề chuẩn hóa và thông điệp giải thích lỗi bằng tiếng Việt phục vụ hiển thị nhanh trên thanh thông báo (\textit{SnackBar}).
+  \item \textit{code}: Mã định danh lỗi nghiệp vụ bất biến (\textit{Business Error Code}) được định nghĩa trong lớp \textit{ErrorCodes.cs}. Ứng dụng Flutter căn cứ vào mã này để kích hoạt luồng xử lý tương ứng (ví dụ: mã \textit{CONCURRENCY\_CONFLICT} sẽ tự động tải lại dữ liệu mới nhất, mã \textit{VOUCHER\_EXPIRED} sẽ gỡ bỏ voucher khỏi giỏ hàng).
+  \item \textit{traceId}: Mã định danh vết phân tán theo chuẩn W3C TraceContext, giúp đội ngũ kỹ thuật dễ dàng tra soát nhật ký lỗi trên máy chủ khi sinh viên gửi yêu cầu khiếu nại.
+  \item Các trường mở rộng (\textit{Extensions}): Cung cấp ngữ cảnh chi tiết (ví dụ: mảng \textit{items} liệt kê chính xác các món ăn bị hết hàng hoặc không hợp lệ trong đơn).
+\end{itemize}
+
+Ma trận các mã trạng thái HTTP chuẩn và danh mục mã lỗi nghiệp vụ cốt lõi được tổng hợp trong Bảng~\ref{tab:http_error_codes}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}m{1.5cm}|>{\bfseries\raggedright\arraybackslash}m{3.3cm}|>{\raggedright\arraybackslash}m{4.3cm}|L|}
+\caption{Quy chuẩn mã trạng thái HTTP và mã lỗi nghiệp vụ cốt lõi (RFC 9457)}\label{tab:http_error_codes}\\
+\hline
+\textbf{Mã HTTP} & \textbf{Tên trạng thái} & \textbf{Mã lỗi nghiệp vụ (code)} & \textbf{Ngữ cảnh phát sinh và hướng xử lý trên Client} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:http_error_codes})}} \\
+\hline
+\textbf{Mã HTTP} & \textbf{Tên trạng thái} & \textbf{Mã lỗi nghiệp vụ (code)} & \textbf{Ngữ cảnh phát sinh và hướng xử lý trên Client} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+200 OK & Thành công & -- & Truy vấn dữ liệu thành công; hoặc yêu cầu tạo trùng nhận lại đơn cũ (\textit{Idempotency}). \\
+\hline
+201 Created & Khởi tạo thành công & -- & Tài nguyên mới đã được tạo; kèm header \textit{Location} trỏ đến URI của tài nguyên vừa tạo. \\
+\hline
+400 Bad Request & Yêu cầu sai cú pháp & \textit{VALIDATION\_ERROR} & Dữ liệu gửi lên sai định dạng (thiếu trường, email sai cấu trúc, số lượng món $\le 0$). \\
+\hline
+401 Unauthorized & Chưa xác thực & \textit{UNAUTHORIZED} & Header \textit{Authorization} thiếu hoặc ID Token Firebase đã hết hạn; client tự động làm mới token. \\
+\hline
+403 Forbidden & Không có quyền truy cập & \textit{FORBIDDEN /} \allowbreak \textit{ACCOUNT\_\allowbreak LOCKED} & Sinh viên cố gắng gọi API của bếp/admin; hoặc tài khoản người dùng đã bị khóa do vi phạm quy chế. \\
+\hline
+404 Not Found & Không tìm thấy tài nguyên & \textit{NOT\_FOUND /} \allowbreak \textit{PROFILE\_\allowbreak NOT\_\allowbreak FOUND} & Mã món ăn, đơn hàng không tồn tại; hoặc người dùng mới chưa hoàn tất thông tin hồ sơ cá nhân. \\
+\hline
+409 Conflict & Xung đột dữ liệu & \textit{CONCURRENCY\_\allowbreak CONFLICT /} \allowbreak \textit{FOOD\_\allowbreak NAME\_\allowbreak TAKEN} & Xung đột phiên bản \textit{RowVersion} khi hai nhân viên cùng sửa món; hoặc đặt trùng tên món trong danh mục. \\
+\hline
+422 Unprocessable & Vi phạm quy tắc nghiệp vụ & \textit{ORDER\_\allowbreak ITEMS\_\allowbreak INVALID /} \allowbreak \textit{ITEM\_\allowbreak SOLD\_\allowbreak OUT /} \allowbreak \textit{VOUCHER\_*} & Căn-tin đóng cửa; món ăn đã hết hàng; voucher hết hạn hoặc đơn chưa đạt giá trị tối thiểu. \\
+\hline
+500 Internal & Lỗi nội bộ máy chủ & \textit{INTERNAL\_ERROR} & Máy chủ gặp ngoại lệ không bắt được; ứng dụng hiển thị thông báo lỗi hệ thống kèm \textit{traceId}. \\
+\end{xltabular}
+}
+
+\subsubsection{Cơ chế kiểm soát giao dịch bất biến (Idempotency Control)}
+
+Trên mạng di động (3G/4G/Wi-Fi công cộng trường học), tình trạng rớt gói tin hoặc độ trễ mạng cao là nguyên nhân phổ biến khiến người dùng bấm nút ``Đặt món'' nhiều lần, hoặc ứng dụng tự động gửi lại yêu cầu khi chưa nhận được phản hồi từ máy chủ dù giao dịch đã được ghi nhận vào CSDL. Hiện tượng này nếu không được kiểm soát sẽ dẫn đến việc tạo ra hàng loạt đơn hàng trùng lặp, trừ tiền nhiều lần của sinh viên và làm hỗn loạn khu vực chế biến của căn-tin.
+
+Hệ thống giải quyết triệt để bài toán này bằng cơ chế kiểm soát giao dịch bất biến (\textit{Idempotency Control}):
+\begin{enumerate}
+  \item Trước khi gửi yêu cầu \textit{POST /api/orders}, ứng dụng Flutter sinh một chuỗi định danh duy nhất toàn cầu UUIDv4 (ví dụ: \textit{c4b8e21a-7b3f-4e12-892f-a18e24c5819d}) và đính kèm vào HTTP Header có tên \textit{Idempotency-Key}.
+  \item Tại tầng máy chủ, hệ thống lưu khóa này vào cột \textit{IdempotencyKey} (được đánh chỉ mục \textit{UNIQUE}) trong bảng \textit{Orders}.
+  \item Khi máy chủ tiếp nhận một yêu cầu có \textit{Idempotency-Key} đã tồn tại trong CSDL: Thay vì báo lỗi hoặc thực hiện tạo thêm một đơn hàng mới, hệ thống sẽ truy xuất ngay bản ghi đơn hàng đã tạo trước đó và phản hồi về cho client với mã HTTP 200 OK kèm dữ liệu chi tiết của đơn hàng cũ.
+  \item Nhờ cơ chế này, người dùng có bấm nút bao nhiêu lần hoặc kết nối mạng bị ngắt quãng giữa chừng thì hệ thống vẫn đảm bảo tính toàn vẹn tuyệt đối: chỉ một đơn hàng duy nhất được tạo ra.
+\end{enumerate}
+
+\subsubsection{Cơ chế phân trang chuẩn hóa (PagedResult)}
+
+Đối với các tài nguyên có số lượng bản ghi lớn và tăng trưởng liên tục theo thời gian (như danh sách món ăn, lịch sử đơn hàng, danh sách đánh giá), hệ thống không cho phép tải toàn bộ dữ liệu cùng lúc nhằm bảo vệ băng thông di động và giảm tải cho bộ nhớ RAM của thiết bị.
+
+Hệ thống áp dụng mô hình phân trang chuẩn hóa thông qua lớp \textit{PageQuery} và cấu trúc phản hồi \textit{PagedResult<T>}:
+\begin{itemize}
+  \item \textbf{Tham số truy vấn đầu vào (\textit{Query Parameters}):} 
+    \begin{itemize}
+      \item \textit{page}: Số thứ tự trang cần truy xuất (bắt đầu từ 1, mặc định $page = 1$).
+      \item \textit{pageSize}: Số lượng bản ghi trên một trang (mặc định $20$, giới hạn tối đa $MaxPageSize = 50$ để chống tấn công làm cạn kiệt tài nguyên máy chủ).
+    \end{itemize}
+  \item \textbf{Cấu trúc phản hồi đầu ra (\textit{PagedResult JSON}):} Bao gồm mảng dữ liệu \textit{items}, số trang hiện tại \textit{page}, kích thước trang \textit{pageSize}, tổng số bản ghi trong CSDL \textit{totalCount}, tổng số trang khả dụng \textit{totalPages} và cờ boolean \textit{hasNext} (giúp ứng dụng Flutter xác định có cần tiếp tục kích hoạt tải trang tiếp theo khi người dùng cuộn đến cuối màn hình hay không).
+\end{itemize}
+
+\subsection{Đặc tả các nhóm API cốt lõi}
+
+Toàn bộ hệ thống giao tiếp giữa ứng dụng Flutter và máy chủ backend được phân rã thành 5 nhóm API nghiệp vụ cốt lõi:
+
+\subsubsection{Nhóm API Xác thực và Quản lý Người dùng (Users \& Admin)}
+
+Chịu trách nhiệm đồng bộ trạng thái tài khoản giữa Firebase Authentication và CSDL SQL Server, quản lý hồ sơ sinh viên và phân quyền vai trò người dùng:
+\begin{itemize}
+  \item \textbf{GET /api/users/me:} Lấy thông tin hồ sơ của người dùng đang đăng nhập dựa trên ID Token được giải mã. Trả về mã số sinh viên, họ tên, email, số điện thoại, vai trò (\textit{Role}) và trạng thái kích hoạt tài khoản. Nếu người dùng chưa tồn tại trong SQL Server, máy chủ trả về HTTP 404 (\textit{PROFILE\_NOT\_FOUND}) để kích hoạt màn hình bổ sung hồ sơ.
+  \item \textbf{PUT /api/users/me:} Cập nhật thông tin cá nhân của người dùng. Cho phép bổ sung Mã số sinh viên (MSSV), cập nhật số điện thoại và họ tên. Hệ thống kiểm tra ràng buộc duy nhất của MSSV trong cơ sở dữ liệu.
+  \item \textbf{GET /api/admin/users:} Dành riêng cho Quản trị viên, hỗ trợ tìm kiếm tài khoản theo tên, email, MSSV; lọc theo vai trò và hỗ trợ phân trang \textit{PagedResult}.
+  \item \textbf{PATCH /api/admin/users/\{id\}/role:} Cấp quyền hoặc thay đổi vai trò tài khoản (\textit{student}, \textit{staff}, \textit{admin}). Khi thay đổi, máy chủ đồng thời gọi Firebase Admin SDK để cập nhật \textit{Custom Claims} trên Firebase Auth.
+  \item \textbf{PATCH /api/admin/users/\{id\}/status:} Khóa hoặc mở khóa tài khoản người dùng kèm theo lý do vi phạm.
+\end{itemize}
+
+\subsubsection{Nhóm API Quản lý Thực đơn và Món ăn (Menu \& Foods)}
+
+Cung cấp dữ liệu danh mục, món ăn, cấu hình tùy chọn và công cụ quản trị thực đơn:
+\begin{itemize}
+  \item \textbf{GET /api/categories:} Lấy danh sách toàn bộ danh mục món ăn (kèm số lượng món đang hoạt động trong từng danh mục) được sắp xếp theo thứ tự hiển thị ưu tiên.
+  \item \textbf{GET /api/foods:} Truy vấn danh sách món ăn phân trang. Hỗ trợ lọc theo mã danh mục (\textit{categoryId}), lọc theo khoảng giá (\textit{minPrice}, \textit{maxPrice}), tìm kiếm không dấu theo chuẩn đối chiếu tiếng Việt (\textit{SearchCollation}) và sắp xếp linh hoạt theo giá hoặc độ phổ biến.
+  \item \textbf{GET /api/foods/\{id\}:} Lấy chi tiết thông tin món ăn, bao gồm hình ảnh độ phân giải cao, mô tả nguyên liệu, chuỗi mã hóa phiên bản \textit{rowVersion} (phục vụ khóa lạc quan) và danh sách toàn bộ các nhóm tùy chọn (Size, Topping, Ghi chú) cùng bảng giá tùy chọn tương ứng.
+  \item \textbf{POST /api/foods:} (Staff/Admin) Thêm mới món ăn vào thực đơn kèm theo hình ảnh tải lên và cấu hình nhóm tùy chọn ban đầu.
+  \item \textbf{PUT /api/foods/\{id\}:} (Staff/Admin) Cập nhật thông tin món ăn. Bắt buộc client phải gửi kèm giá trị \textit{rowVersion} lấy từ lần đọc trước đó. Nếu dữ liệu trên máy chủ đã bị người khác thay đổi trước, hệ thống trả về mã lỗi HTTP 409 (\textit{CONCURRENCY\_CONFLICT}) nhằm bảo vệ tính nhất quán dữ liệu.
+  \item \textbf{PATCH /api/foods/\{id\}/availability:} (Staff) Bật hoặc tắt nhanh trạng thái còn hàng của món ăn với thao tác một chạm tại quầy bếp.
+\end{itemize}
+
+\subsubsection{Nhóm API Báo giá và Đặt hàng (Quote \& Orders)}
+
+Là phân hệ nghiệp vụ quan trọng nhất, xử lý tính toán tài chính và khởi tạo đơn hàng:
+\begin{itemize}
+  \item \textbf{POST /api/orders/quote:} Dịch vụ tính toán báo giá giỏ hàng tức thời. Ứng dụng client gửi lên danh sách các món dự kiến đặt kèm mã giảm giá (\textit{VoucherCode}). Máy chủ truy vấn trực tiếp đơn giá thời gian thực từ CSDL, kiểm tra trạng thái còn hàng, kiểm tra tính hợp lệ và hạn mức của voucher. API phản hồi bảng chi tiết thành tiền từng dòng, số tiền chiết khấu, tổng thanh toán cuối cùng và cờ boolean \textit{canOrder} mà không làm biến đổi dữ liệu hệ thống.
+  \item \textbf{POST /api/orders:} Tạo đơn hàng chính thức. Yêu cầu bắt buộc header \textit{Idempotency-Key}. Hệ thống mở giao dịch ACID, trừ số lượng tồn, ghi nhận lịch sử áp dụng voucher, khởi tạo trạng thái đơn hàng là \textit{Pending} (nếu thanh toán QR) hoặc \textit{Confirmed} (nếu thanh toán tiền mặt) và đồng bộ tức thời lên Firebase Realtime Database.
+  \item \textbf{GET /api/orders/me:} Sinh viên tra cứu danh sách các đơn hàng của chính mình, hỗ trợ phân loại theo đơn đang hoạt động (\textit{active}), đơn đã hoàn thành (\textit{completed}) hoặc đơn đã hủy (\textit{cancelled}).
+  \item \textbf{GET /api/orders/\{id\}:} Lấy thông tin chi tiết đầy đủ của một đơn hàng, bao gồm lịch sử các mốc thời gian chuyển dịch trạng thái, thông tin người đặt, chi tiết các món ăn kèm topping và trạng thái thanh toán.
+  \item \textbf{POST /api/orders/\{id\}/cancel:} Yêu cầu hủy đơn hàng. Sinh viên được phép hủy đơn khi trạng thái đang là \textit{Pending} (Chờ thanh toán). Nhân viên bếp được phép hủy khi đơn ở trạng thái \textit{Confirmed} hoặc \textit{Cooking} nếu phát sinh sự cố hết nguyên liệu tại quầy.
+\end{itemize}
+
+\subsubsection{Nhóm API Thanh toán và Cổng kết nối payOS (Payments)}
+
+Điều phối quy trình thanh toán số và xử lý phản hồi giao dịch tự động:
+\begin{itemize}
+  \item \textbf{POST /api/orders/\{id\}/payment/sync:} Được gọi khi sinh viên bấm nút ``Tôi đã chuyển khoản'' trên ứng dụng di động. Máy chủ sẽ chủ động gọi sang API đối tác payOS để kiểm tra giao dịch tương ứng với mã số đơn hàng, nếu tiền đã vào tài khoản sẽ lập tức cập nhật đơn hàng thành công mà không cần chờ Webhook.
+  \item \textbf{POST /api/orders/\{id\}/payment/confirm:} (Staff) Dành cho nhân viên thu ngân xác nhận đã nhận đủ tiền mặt tại quầy hoặc đối soát trực tiếp hình ảnh giao dịch của khách hàng.
+  \item \textbf{POST /api/payments/payos/webhook:} Điểm tiếp nhận Webhook bảo mật từ cổng thanh toán payOS. Hệ thống kiểm tra tính hợp lệ của chữ ký điện tử HMAC-SHA256, trích xuất mã đơn hàng, cập nhật trạng thái thanh toán thành công và đồng bộ sang Firebase Realtime Database để thông báo cho thiết bị di động của sinh viên trong thời gian thực ($< 100\text{ ms}$).
+\end{itemize}
+
+\subsubsection{Nhóm API Vận hành Bếp và Báo cáo Thống kê (Kitchen \& Stats)}
+
+Phục vụ bảng điều khiển Kanban của nhà bếp và báo cáo kinh doanh cho Quản trị viên:
+\begin{itemize}
+  \item \textbf{GET /api/orders:} Bảng tổng hợp đơn hàng dành cho nhân viên căn-tin. Hỗ trợ lọc theo ngày (mặc định là ngày hôm nay), lọc đồng thời nhiều trạng thái (\textit{?status=received\&status=cooking}), tìm kiếm nhanh theo mã nhận món 4 chữ số, họ tên hoặc MSSV của sinh viên.
+  \item \textbf{PATCH /api/orders/\{id\}/status:} Thao tác một chạm của đầu bếp trên bảng Kanban chuyển dịch trạng thái đơn hàng theo chu trình: \textit{received $\rightarrow$ cooking $\rightarrow$ ready $\rightarrow$ completed}. Máy chủ kiểm tra điều kiện chuyển dịch hợp lệ, ghi vết kiểm toán (\textit{Audit Trail}) và phát tín hiệu Firebase đến sinh viên.
+  \item \textbf{GET /api/stats/overview:} Cung cấp dữ liệu thống kê tổng thể cho Quản trị viên: tổng doanh thu theo ngày/tuần/tháng, số lượng đơn hoàn tất, tỷ lệ thanh toán chuyển khoản so với tiền mặt và danh sách 5 món ăn bán chạy nhất, phục vụ trực tiếp việc vẽ biểu đồ vector trên ứng dụng di động bằng thư viện \textit{fl\_chart}.
+\end{itemize}
+
+Bảng~\ref{tab:api_endpoints_summary} tổng hợp chi tiết danh mục các điểm cuối REST API cốt lõi, quyền hạn truy cập tương ứng và định dạng dữ liệu của hệ thống Smart Campus Canteen.
+
+\clearpage
+{\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\textwidth}{|>{\bfseries\centering\arraybackslash}m{1.8cm}|>{\raggedright\arraybackslash}m{5.2cm}|>{\centering\arraybackslash}m{2.2cm}|L|}
+\caption{Bảng tổng hợp đặc tả các điểm cuối REST API cốt lõi của hệ thống}\label{tab:api_endpoints_summary}\\
+\hline
+\textbf{Phương thức} & \textbf{Đường dẫn Endpoint (URI)} & \textbf{Quyền truy cập} & \textbf{Mô tả nghiệp vụ và cấu trúc dữ liệu} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:api_endpoints_summary})}} \\
+\hline
+\textbf{Phương thức} & \textbf{Đường dẫn Endpoint (URI)} & \textbf{Quyền truy cập} & \textbf{Mô tả nghiệp vụ và cấu trúc dữ liệu} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|l|}{\textbf{1. Phân hệ Xác thực \& Người dùng (Users \& Admin)}} \\
+\hline
+GET & \textit{/api/users/me} & Đã đăng nhập & Lấy hồ sơ cá nhân, MSSV, vai trò; trả về mã 404 nếu chưa lập hồ sơ. \\
+\hline
+PUT & \textit{/api/users/me} & Đã đăng nhập & Cập nhật MSSV, họ tên, số điện thoại; kiểm tra MSSV duy nhất. \\
+\hline
+GET & \textit{/api/admin/users} & Admin & Tra cứu danh sách tài khoản phân trang (\textit{PagedResult}), lọc theo vai trò. \\
+\hline
+PATCH & \textit{/api/admin/users/\{id\}/\allowbreak role} & Admin & Cấp quyền vai trò (\textit{Student, Staff, Admin}); đồng bộ Firebase Claims. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{2. Phân hệ Thực đơn \& Món ăn (Menu \& Foods)}} \\
+\hline
+GET & \textit{/api/categories} & Công khai & Lấy cây danh mục món ăn kèm số lượng món khả dụng. \\
+\hline
+GET & \textit{/api/foods} & Công khai & Danh sách món ăn phân trang; lọc theo giá, danh mục, tìm kiếm không dấu. \\
+\hline
+GET & \textit{/api/foods/\{id\}} & Công khai & Chi tiết món ăn, các nhóm tùy chọn (Size, Topping) và \textit{rowVersion}. \\
+\hline
+POST & \textit{/api/foods} & Staff / Admin & Thêm món mới vào thực đơn kèm cấu hình ảnh và nhóm tùy chọn. \\
+\hline
+PUT & \textit{/api/foods/\{id\}} & Staff / Admin & Sửa món ăn; kiểm soát khóa lạc quan qua \textit{rowVersion} (trả 409 nếu xung đột). \\
+\hline
+PATCH & \textit{/api/foods/\{id\}/\allowbreak availability} & Staff / Admin & Bật/tắt nhanh trạng thái còn hàng của món ăn cho bếp. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{3. Phân hệ Báo giá \& Đặt hàng (Quote \& Orders)}} \\
+\hline
+POST & \textit{/api/orders/quote} & Công khai & Báo giá giỏ hàng tức thời, kiểm tra voucher và tính tổng tiền (không tạo đơn). \\
+\hline
+POST & \textit{/api/orders} & Sinh viên & Tạo đơn hàng mới; bắt buộc header \textit{Idempotency-Key} chống tạo đơn trùng lặp. \\
+\hline
+GET & \textit{/api/orders/me} & Sinh viên & Danh sách đơn hàng cá nhân phân trang; lọc đơn đang nấu hoặc lịch sử. \\
+\hline
+GET & \textit{/api/orders/\{id\}} & Chủ đơn / Staff & Chi tiết đơn hàng, dòng thời gian chuyển trạng thái và thông tin thanh toán. \\
+\hline
+POST & \textit{/api/orders/\{id\}/\allowbreak cancel} & Chủ đơn / Staff & Hủy đơn hàng kèm lý do; hoàn trả hạn mức voucher và thông báo Firebase. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{4. Phân hệ Thanh toán \& Webhook (Payments)}} \\
+\hline
+POST & \textit{/api/orders/\{id\}/\allowbreak payment/sync} & Chủ đơn / Staff & Đồng bộ thủ công trạng thái thanh toán từ payOS khi khách bấm đã chuyển khoản. \\
+\hline
+POST & \textit{/api/orders/\{id\}/\allowbreak payment/confirm} & Staff / Admin & Nhân viên xác nhận thu tiền mặt hoặc duyệt chuyển khoản thủ công tại quầy. \\
+\hline
+POST & \textit{/api/payments/\allowbreak payos/webhook} & Hệ thống payOS & Tiếp nhận Webhook xác nhận giao dịch qua chữ ký bảo mật HMAC-SHA256. \\
+\hline
+
+\multicolumn{4}{|l|}{\textbf{5. Phân hệ Điều phối bếp \& Thống kê (Kitchen \& Stats)}} \\
+\hline
+GET & \textit{/api/orders} & Staff / Admin & Bảng điều phối bếp Kanban lọc theo ngày, trạng thái và tìm kiếm MSSV. \\
+\hline
+PATCH & \textit{/api/orders/\{id\}/\allowbreak status} & Staff / Admin & Chuyển trạng thái đơn (\textit{received $\rightarrow$ cooking $\rightarrow$ ready $\rightarrow$ completed}). \\
+\hline
+GET & \textit{/api/stats/overview} & Admin & Báo cáo tổng doanh thu, số đơn hoàn thành, top món bán chạy (\textit{fl\_chart}). \\
+\end{xltabular}
+}
 
 \section{Kết luận chương}
 
-TODO
+Chương 2 đã hoàn thành toàn diện phân tích yêu cầu và thiết kế kỹ thuật cho hệ thống Smart Campus Canteen: đặc tả 9 nhóm chức năng cốt lõi (F1--F9), ma trận phân quyền RBAC và các yêu cầu phi chức năng di động; định hình kiến trúc đa tầng tổng thể cùng mô hình Clean Architecture 4 lớp trong Flutter; xây dựng cơ sở dữ liệu đa cấp gồm SQL Server trung tâm (14 bảng), SQLite cục bộ (6 bảng ngoại tuyến) và Firebase Realtime Database đồng bộ tức thời; mô hình hóa máy trạng thái đơn hàng 6 pha cùng các biểu đồ tuần tự xác thực, thanh toán VietQR và điều phối bếp Kanban; hoàn thiện Design System Material 3 thích ứng đa màn hình (\textit{Responsive}); và chuẩn hóa RESTful API theo chuẩn RFC 9457 kèm cơ chế chống trùng lặp \textit{Idempotency-Key}. Toàn bộ các đặc tả kỹ thuật này là nền tảng vững chắc để triển khai cài đặt mã nguồn, kiểm thử và đánh giá thực nghiệm trong Chương 3.

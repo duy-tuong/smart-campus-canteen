@@ -1,0 +1,163 @@
+\begin{tikzpicture}[
+  scale=0.82, transform shape,
+  tablebox/.style={
+    draw=black!75, thick, rounded corners=4pt, fill=#1,
+    align=left, inner sep=5pt, font=\fontsize{7.5pt}{9.5pt}\selectfont
+  },
+  rel/.style={draw=black!75, thick, -{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7pt}{9pt}\selectfont\bfseries, fill=white, inner sep=1.5pt}
+]
+
+% ====================================================================
+% HÀNG 1: THỰC ĐƠN & DANH MỤC (y = 4.8)
+% ====================================================================
+\node[tablebox=teal!8, text width=4.2cm] (cat) at (-7.5, 4.8) {
+  \centerline{\textbf{\textcolor{teal!90!black}{Categories (Danh mục)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  Name: nvarchar(100) [UNIQUE]\\
+  Icon: varchar(50) [Material 3]\\
+  SortOrder: int [$\ge 0$]\\
+  IsActive: bit [Default 1]\\
+  IsDeleted: bit [Soft Delete]
+};
+
+\node[tablebox=teal!8, text width=4.2cm] (food) at (-2.5, 4.8) {
+  \centerline{\textbf{\textcolor{teal!90!black}{Foods (Món ăn)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{CategoryId}: int [FK, Restrict]\\
+  Name: nvarchar(150) [NOT NULL]\\
+  Price: decimal(18,2) [$> 0$]\\
+  PrepTimeMinutes: int [$0..180$]\\
+  DailyLimit: int [Hạn mức ngày]\\
+  IsAvailable: bit / IsDeleted: bit\\
+  \textbf{RowVersion}: rowversion [OCC]
+};
+
+\node[tablebox=cyan!8, text width=4.2cm] (fopt_grp) at (2.5, 4.8) {
+  \centerline{\textbf{\textcolor{cyan!90!black}{FoodOptionGroups (Nhóm tùy chọn)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{FoodId}: int [FK, Cascade]\\
+  Name: nvarchar(100) [Size, Đá,...]\\
+  MinChoices: int [Tối thiểu]\\
+  MaxChoices: int [Tối đa]\\
+  IsRequired: bit
+};
+
+\node[tablebox=cyan!8, text width=4.2cm] (fopt) at (7.5, 4.8) {
+  \centerline{\textbf{\textcolor{cyan!90!black}{FoodOptions (Mục chọn)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{GroupId}: int [FK, Cascade]\\
+  Name: nvarchar(100) [Trân châu, Lớn]\\
+  ExtraPrice: decimal(18,2) [Phụ thu]\\
+  IsDefault: bit
+};
+
+\draw[rel] (cat.east) -- node[lbl, midway] {1 : N} (food.west);
+\draw[rel] (food.east) -- node[lbl, midway] {1 : N} (fopt_grp.west);
+\draw[rel] (fopt_grp.east) -- node[lbl, midway] {1 : N} (fopt.west);
+
+% ====================================================================
+% HÀNG 2: NGƯỜI DÙNG, KHUYẾN MÃI & ĐƠN HÀNG (y = -0.8)
+% ====================================================================
+\node[tablebox=purple!8, text width=4.2cm] (user) at (-7.5, -0.8) {
+  \centerline{\textbf{\textcolor{purple!90!black}{Users (Tài khoản)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: nvarchar(128) [PK - Firebase UID]\\
+  Email: varchar(100) [UNIQUE]\\
+  FullName: nvarchar(100)\\
+  PhoneNumber: varchar(15)\\
+  Role: varchar(20) [Student/Staff/Admin]\\
+  IsActive: bit [Trạng thái khóa]
+};
+
+\node[tablebox=blue!8, text width=4.2cm] (orders) at (-2.5, -0.8) {
+  \centerline{\textbf{\textcolor{blue!90!black}{Orders (Hóa đơn đặt món)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: varchar(36) [PK - UUIDv4]\\
+  \textit{UserId}: nvarchar(128) [FK, Restrict]\\
+  \textit{VoucherId}: int [FK, Nullable]\\
+  PickupCode: varchar(10) [Mã nhận món]\\
+  PickupDate: date [Phân vùng ngày]\\
+  Status: varchar(20) [State Machine]\\
+  PaymentMethod / PaymentStatus: varchar(20)\\
+  Subtotal / Discount / TotalAmount: decimal\\
+  ClientRequestId: varchar(64) [Idempotency]\\
+  \textbf{RowVersion}: rowversion [OCC]
+};
+
+\node[tablebox=blue!12, text width=4.2cm] (o_items) at (2.5, -0.8) {
+  \centerline{\textbf{\textcolor{blue!90!black}{OrderItems (Chi tiết món đặt)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{OrderId}: varchar(36) [FK, Cascade]\\
+  \textit{FoodId}: int [FK, Restrict]\\
+  FoodName: nvarchar(150)\\
+  UnitPrice: decimal(18,2)\\
+  Quantity: int [$> 0$]\\
+  LineTotal: decimal(18,2)
+};
+
+\node[tablebox=blue!12, text width=4.2cm] (o_opts) at (7.5, -0.8) {
+  \centerline{\textbf{\textcolor{blue!90!black}{OrderItemOptions (Topping đã đặt)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{OrderItemId}: int [FK, Cascade]\\
+  GroupName: nvarchar(100)\\
+  OptionName: nvarchar(100)\\
+  ExtraPrice: decimal(18,2)
+};
+
+\draw[rel] (user.east) -- node[lbl, midway] {1 : N} (orders.west);
+\draw[rel] (orders.east) -- node[lbl, midway] {1 : N} (o_items.west);
+\draw[rel] (o_items.east) -- node[lbl, midway] {1 : N} (o_opts.west);
+\draw[rel] (food.south) -- (food.south |- 0, 1.8) -| node[lbl, pos=0.25] {1 : N} (o_items.north);
+
+% ====================================================================
+% HÀNG 3: THANH TOÁN, LỊCH SỬ TRẠNG THÁI & ĐÁNH GIÁ (y = -6.4)
+% ====================================================================
+\node[tablebox=orange!8, text width=4.2cm] (voucher) at (-7.5, -6.4) {
+  \centerline{\textbf{\textcolor{orange!90!black}{Vouchers (Khuyến mãi)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  Code: varchar(30) [UNIQUE]\\
+  DiscountPercent: int [$1..100$]\\
+  MaxDiscountAmount: decimal(18,2)\\
+  MinOrderAmount: decimal(18,2)\\
+  UsageLimit: int / UsedCount: int\\
+  StartDate / EndDate: datetime2(3)
+};
+
+\node[tablebox=green!8, text width=4.2cm] (pay) at (-2.5, -6.4) {
+  \centerline{\textbf{\textcolor{green!80!black}{Payments (Giao dịch payOS)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{OrderId}: varchar(36) [FK, Cascade]\\
+  PayOsOrderCode: bigint [UNIQUE]\\
+  Amount: decimal(18,2)\\
+  PaymentMethod: varchar(20) [VietQR/Cash]\\
+  Status: varchar(20) [Pending/Paid/Failed]\\
+  PaidAt: datetime2(3)
+};
+
+\node[tablebox=gray!12, text width=4.2cm] (hist) at (2.5, -6.4) {
+  \centerline{\textbf{\textcolor{gray!90!black}{OrderStatusHistory (Nhật ký trạng thái)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{OrderId}: varchar(36) [FK, Cascade]\\
+  OldStatus: varchar(20)\\
+  NewStatus: varchar(20)\\
+  ChangedByUserId: nvarchar(128)\\
+  Note: nvarchar(300)\\
+  CreatedAt: datetime2(3) [UTC]
+};
+
+\node[tablebox=orange!10, text width=4.2cm] (review) at (7.5, -6.4) {
+  \centerline{\textbf{\textcolor{orange!90!black}{Reviews (Đánh giá món)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{Id}}: int [PK, Identity]\\
+  \textit{UserId}: nvarchar(128) [FK, Cascade]\\
+  \textit{FoodId}: int [FK, Cascade]\\
+  \textit{OrderId}: varchar(36) [FK, Restrict]\\
+  Rating: int [$1..5$ sao]\\
+  Comment: nvarchar(500)\\
+  CreatedAt: datetime2(3)
+};
+
+\draw[rel] (voucher.north) -- (voucher.north |- 0, -3.8) -| node[lbl, pos=0.25] {1 : N} (-3.6, -2.7);
+\draw[rel] (orders.south) -- node[lbl, midway] {1 : N} (pay.north);
+\draw[rel] (orders.south -| hist.north) -- node[lbl, midway] {1 : N} (hist.north);
+\draw[rel] (orders.south -| review.north) -- node[lbl, midway] {1 : 1} (review.north);
+
+\end{tikzpicture}

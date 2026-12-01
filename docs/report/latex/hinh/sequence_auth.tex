@@ -1,0 +1,46 @@
+\begin{tikzpicture}[
+  scale=0.84, transform shape,
+  lifeline/.style={draw=black!50, dashed, thick},
+  actorbox/.style={
+    draw=black!80, thick, rounded corners=3pt, fill=#1,
+    align=center, font=\fontsize{7.5pt}{9.5pt}\selectfont\bfseries,
+    minimum width=2.4cm, minimum height=0.7cm
+  },
+  msg/.style={draw=black!80, thick, -{Latex[scale=0.8]}},
+  ret/.style={draw=black!70, thick, dashed, -{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7pt}{8.5pt}\selectfont, fill=white, inner sep=1.5pt, align=center}
+]
+
+% Lifelines
+\node[actorbox=gray!15]   (user)   at (-6.0, 0) {Người dùng\\(Sinh viên/Staff)};
+\node[actorbox=orange!15] (gate)   at (-3.0, 0) {Ứng dụng di động\\(AuthGate/UI)};
+\node[actorbox=blue!15]   (fb)     at (0.0, 0)  {Firebase Auth\\(Dịch vụ định danh)};
+\node[actorbox=purple!15] (api)    at (3.0, 0)  {Backend API\\(ASP.NET Core 10)};
+\node[actorbox=green!15]  (store)  at (6.0, 0)  {Secure Storage\\(Keystore/Keychain)};
+
+\draw[lifeline] (user.south)  -- ++(0, -7.6);
+\draw[lifeline] (gate.south)  -- ++(0, -7.6);
+\draw[lifeline] (fb.south)    -- ++(0, -7.6);
+\draw[lifeline] (api.south)   -- ++(0, -7.6);
+\draw[lifeline] (store.south) -- ++(0, -7.6);
+
+% Các bước tương tác
+\draw[msg] (-6.0, -0.8) -- node[lbl, above] {1. Nhập Email, Mật khẩu $\rightarrow$ Bấm Đăng nhập} (-3.0, -0.8);
+
+\draw[msg] (-3.0, -1.5) -- node[lbl, above] {2. signInWithEmailAndPassword()} (0.0, -1.5);
+
+\draw[ret] (0.0, -2.2) -- node[lbl, above] {3. UserCredential (kèm Firebase ID Token)} (-3.0, -2.2);
+
+\draw[msg] (-3.0, -2.9) -- node[lbl, above] {4. GET /api/users/me (Bearer ID Token)} (3.0, -2.9);
+
+\draw[ret] (3.0, -3.7) -- node[lbl, above] {5. UserProfile JSON \{id, fullName, role: Student/Staff\}} (-3.0, -3.7);
+
+\draw[msg] (-3.0, -4.4) -- node[lbl, above] {6. Lưu ID Token \& UserProfile vào Keystore} (6.0, -4.4);
+
+\draw[ret] (6.0, -5.0) -- node[lbl, above] {7. Hoàn tất ghi đĩa mã hóa an toàn} (-3.0, -5.0);
+
+\draw[msg] (-3.0, -5.7) -- ++(-0.6, -0.25) -- ++(0, -0.4) -- node[lbl, left] {8. Phân giải Role:\\Student $\rightarrow$ MenuScreen\\Staff $\rightarrow$ KanbanBoard} (-3.0, -6.35);
+
+\draw[msg] (-3.0, -7.0) -- node[lbl, above] {9. Hiển thị màn hình chức năng phù hợp theo vai trò} (-6.0, -7.0);
+
+\end{tikzpicture}

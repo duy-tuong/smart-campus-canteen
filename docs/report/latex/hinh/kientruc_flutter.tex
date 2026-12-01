@@ -1,0 +1,109 @@
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  layerframe/.style={draw=black!70, thick, rounded corners=6pt, fill=#1},
+  comp/.style={draw=black!80, thick, rounded corners=4pt, align=center, fill=white, font=\fontsize{8pt}{10pt}\selectfont, inner sep=3pt},
+  arrow/.style={draw, thick, -{Latex[scale=0.8]}},
+  darrow/.style={draw, thick, {Latex[scale=0.8]}-{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7.5pt}{9.5pt}\selectfont\itshape, fill=white, inner sep=1.5pt}
+]
+
+% ====================================================================
+% 1. TẦNG TRÌNH BÀY (PRESENTATION LAYER)
+% ====================================================================
+\draw[layerframe=orange!6] (-7.6, 6.3) rectangle (7.6, 8.8);
+\node[font=\fontsize{9.5pt}{11.5pt}\selectfont\bfseries, text=orange!90!black] at (0, 8.45) {TẦNG TRÌNH BÀY (PRESENTATION LAYER)};
+
+\node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (f_screens) at (-5.0, 7.2) {
+  \textbf{Màn hình nghiệp vụ (Screens)}\\
+  \textit{Login, Register, Menu, Cart,}\\
+  \textit{Checkout, OrderTracking, Kanban}
+};
+
+\node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (f_widgets) at (0.0, 7.2) {
+  \textbf{Widget tái sử dụng (Widgets)}\\
+  \textit{DishCard, KanbanCard, VietQrDialog,}\\
+  \textit{AsyncValueView, StateViews}
+};
+
+\node[comp, fill=orange!25, text width=4.3cm, minimum height=1.35cm] (f_providers) at (5.0, 7.2) {
+  \textbf{Quản lý trạng thái (Providers)}\\
+  \textit{AuthProvider, CartProvider,}\\
+  \textit{MenuProvider, OrdersProvider}
+};
+
+% Mũi tên từ Tầng 1 -> Tầng 2
+\draw[arrow] (-5.0, 6.3) -- (-5.0, 5.5);
+\draw[arrow] (0.0, 6.3) -- (0.0, 5.5);
+\draw[arrow] (5.0, 6.3) -- (5.0, 5.5);
+
+% ====================================================================
+% 2. TẦNG NGHIỆP VỤ & THỰC THỂ (DOMAIN LAYER)
+% ====================================================================
+\draw[layerframe=blue!4] (-7.6, 3.7) rectangle (7.6, 5.5);
+\node[font=\fontsize{9.5pt}{11.5pt}\selectfont\bfseries, text=blue!85!black] at (0, 5.15) {TẦNG NGHIỆP VỤ \& THỰC THỂ (DOMAIN LAYER)};
+
+\node[comp, fill=blue!10, text width=14.2cm, minimum height=0.8cm] (f_models) at (0.0, 4.3) {
+  \textbf{Mô hình thực thể dữ liệu \& Quy tắc tính toán nghiệp vụ (Domain Models \& Logic)}\\
+  Thực thể: \textit{Dish, Category, CartItem, Order, OrderItem, UserProfile, Voucher, AdminUser}\\
+  Nghiệp vụ: Thuật toán tính tiền, gộp món trùng topping, sinh \textit{Idempotency-Key} (UUIDv4), kiểm tra hợp lệ
+};
+
+% Mũi tên từ Tầng 2 -> Tầng 3
+\draw[arrow] (-5.0, 3.7) -- (-5.0, 2.9);
+\draw[arrow] (0.0, 3.7) -- (0.0, 2.9);
+\draw[arrow] (5.0, 3.7) -- (5.0, 2.9);
+
+% ====================================================================
+% 3. TẦNG TRUY CẬP DỮ LIỆU (DATA ACCESS LAYER)
+% ====================================================================
+\draw[layerframe=green!4] (-7.6, 0.4) rectangle (7.6, 2.9);
+\node[font=\fontsize{9.5pt}{11.5pt}\selectfont\bfseries, text=green!70!black] at (0, 2.55) {TẦNG TRUY CẬP DỮ LIỆU (DATA ACCESS LAYER)};
+
+\node[comp, fill=green!12, text width=4.3cm, minimum height=1.35cm] (f_remote) at (-5.0, 1.3) {
+  \textbf{Dịch vụ từ xa (\textit{data/remote})}\\\
+  \textit{ApiClient, ApiException, MenuApi,}\\
+  \textit{OrderApi, StaffApi, StatsApi, UserApi}
+};
+
+\node[comp, fill=green!12, text width=4.3cm, minimum height=1.35cm] (f_firebase) at (0.0, 1.3) {
+  \textbf{Dịch vụ Firebase (\textit{data/firebase})}\\\
+  \textit{AuthService} (Quản lý phiên, ID Token)\\
+  \textit{RealtimeService} (Stream \textit{yield*})
+};
+
+\node[comp, fill=green!12, text width=4.3cm, minimum height=1.35cm] (f_local) at (5.0, 1.3) {
+  \textbf{Lưu trữ cục bộ (\textit{data/local})}\\\
+  \textit{DatabaseHelper} (CSDL SQLite 6 bảng)\\
+  \textit{CartDao, OrderDao, SearchHistoryDao}
+};
+
+% Mũi tên từ Tầng 3 -> Tầng 4
+\draw[arrow] (-5.0, 0.4) -- (-5.0, -0.4);
+\draw[arrow] (0.0, 0.4) -- (0.0, -0.4);
+\draw[arrow] (5.0, 0.4) -- (5.0, -0.4);
+
+% ====================================================================
+% 4. TẦNG CỐT LÕI & HẠ TẦNG (CORE & INFRASTRUCTURE LAYER)
+% ====================================================================
+\draw[layerframe=gray!6] (-7.6, -2.9) rectangle (7.6, -0.4);
+\node[font=\fontsize{9.5pt}{11.5pt}\selectfont\bfseries, text=gray!90!black] at (0, -0.75) {TẦNG CỐT LÕI \& HẠ TẦNG NỀN TẢNG (CORE \& INFRASTRUCTURE LAYER)};
+
+\node[comp, fill=gray!12, text width=4.3cm, minimum height=1.35cm] (f_cfg) at (-5.0, -2.0) {
+  \textbf{Cấu hình \& Điều hướng (\textit{core/})}\\\
+  \textit{AppConfig} (IP máy chủ API),\\
+  \textit{AppRoutes, Breakpoints, Shell}
+};
+
+\node[comp, fill=gray!12, text width=4.3cm, minimum height=1.35cm] (f_theme) at (0.0, -2.0) {
+  \textbf{Giao diện \& Chủ đề (\textit{core/theme})}\\\
+  \textit{AppTheme} (ThemeData Sáng/Tối),\\
+  \textit{AppColors, AppTokens (Design Tokens)}
+};
+
+\node[comp, fill=gray!12, text width=4.3cm, minimum height=1.35cm] (f_utils) at (5.0, -2.0) {
+  \textbf{Tiện ích \& Bảo mật thiết bị}\\\
+  \textit{Validators, MoneyUtils, VnTime}\\
+  \textit{flutter\_secure\_storage (Keystore)}
+};
+
+\end{tikzpicture}

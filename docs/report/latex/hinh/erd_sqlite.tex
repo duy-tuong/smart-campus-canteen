@@ -1,0 +1,102 @@
+\begin{tikzpicture}[
+  scale=0.88, transform shape,
+  tablebox/.style={
+    draw=black!75, thick, rounded corners=4pt, fill=#1,
+    align=left, inner sep=5pt, font=\fontsize{7.5pt}{9.5pt}\selectfont
+  },
+  rel/.style={draw=black!70, thick, -{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7.5pt}{9.5pt}\selectfont\bfseries, fill=white, inner sep=1.5pt}
+]
+
+% ====================================================================
+% 1. CỤM GIỎ HÀNG NGOẠI TUYẾN (BÊN TRÁI)
+% ====================================================================
+\node[tablebox=teal!8, text width=4.6cm] (cart_items) at (-5.4, 3.2) {
+  \centerline{\textbf{\textcolor{teal!90!black}{cart\_items (Giỏ hàng ngoại tuyến)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: INTEGER [PK, AI]\\
+  \textbf{user\_id}: TEXT [NOT NULL]\\
+  food\_id: INTEGER [NOT NULL]\\
+  food\_name: TEXT [NOT NULL]\\
+  image\_url: TEXT\\
+  unit\_price: INTEGER [$\ge 0$]\\
+  quantity: INTEGER [$1..50$]\\
+  note: TEXT [NOT NULL]\\
+  options\_key: TEXT [NOT NULL]\\
+  created\_at: INTEGER [NOT NULL]\\
+  \textit{UNIQUE (user\_id, food\_id, opts, note)}
+};
+
+\node[tablebox=teal!8, text width=4.6cm] (cart_opts) at (-5.4, -2.5) {
+  \centerline{\textbf{\textcolor{teal!90!black}{cart\_item\_options (Topping trong giỏ)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: INTEGER [PK, AI]\\
+  \textit{cart\_item\_id}: INTEGER [FK, Cascade]\\
+  option\_id: INTEGER [NOT NULL]\\
+  group\_name: TEXT [NOT NULL]\\
+  option\_name: TEXT [NOT NULL]\\
+  extra\_price: INTEGER [$\ge 0$]
+};
+
+\draw[rel] (cart_items.south) -- node[lbl, midway] {1 : N} (cart_opts.north);
+
+% ====================================================================
+% 2. CỤM LỊCH SỬ ĐƠN HÀNG LƯU ĐỆM (Ở GIỮA VÀ BÊN PHẢI)
+% ====================================================================
+\node[tablebox=blue!8, text width=4.6cm] (orders) at (0.2, 2.7) {
+  \centerline{\textbf{\textcolor{blue!90!black}{orders (Hóa đơn lưu đệm)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: TEXT [PK - UUID]\\
+  \textbf{user\_id}: TEXT [NOT NULL]\\
+  pickup\_code: TEXT [NOT NULL]\\
+  pickup\_date: TEXT\\
+  status: TEXT [NOT NULL]\\
+  payment\_method: TEXT [NOT NULL]\\
+  payment\_status: TEXT [NOT NULL]\\
+  subtotal: INTEGER [NOT NULL]\\
+  discount\_amount: INTEGER [NOT NULL]\\
+  total\_amount: INTEGER [NOT NULL]\\
+  voucher\_code: TEXT\\
+  note: TEXT / cancel\_reason: TEXT\\
+  pickup\_time: INTEGER\\
+  created\_at: INTEGER [NOT NULL]\\
+  updated\_at: INTEGER [NOT NULL]\\
+  synced\_at: INTEGER [NOT NULL]
+};
+
+\node[tablebox=blue!12, text width=4.6cm] (order_items) at (6.0, 2.7) {
+  \centerline{\textbf{\textcolor{blue!90!black}{order\_items (Chi tiết món)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: INTEGER [PK, AI]\\
+  \textit{order\_id}: TEXT [FK, Cascade]\\
+  food\_id: INTEGER\\
+  food\_name: TEXT [NOT NULL]\\
+  image\_url: TEXT\\
+  unit\_price: INTEGER [NOT NULL]\\
+  options\_price: INTEGER [NOT NULL]\\
+  quantity: INTEGER [$> 0$]\\
+  line\_total: INTEGER [NOT NULL]\\
+  note: TEXT
+};
+
+\node[tablebox=blue!12, text width=4.6cm] (order_opts) at (6.0, -2.5) {
+  \centerline{\textbf{\textcolor{blue!90!black}{order\_item\_options (Topping đã đặt)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: INTEGER [PK, AI]\\
+  \textit{order\_item\_id}: INTEGER [FK, Cascade]\\
+  group\_name: TEXT [NOT NULL]\\
+  option\_name: TEXT [NOT NULL]\\
+  extra\_price: INTEGER [NOT NULL]
+};
+
+\draw[rel] (orders.east) -- node[lbl, midway] {1 : N} (order_items.west);
+\draw[rel] (order_items.south) -- node[lbl, midway] {1 : N} (order_opts.north);
+
+% ====================================================================
+% 3. BẢNG TỪ KHÓA TÌM KIẾM (DƯỚI CÙNG GIỮA)
+% ====================================================================
+\node[tablebox=gray!12, text width=4.6cm] (search) at (0.2, -2.5) {
+  \centerline{\textbf{\textcolor{gray!90!black}{search\_history (Lịch sử tìm kiếm)}}}\vspace{2pt}\hrule\vspace{3pt}
+  \textbf{\underline{id}}: INTEGER [PK, AI]\\
+  \textbf{user\_id}: TEXT [NOT NULL]\\
+  keyword: TEXT [NOT NULL]\\
+  searched\_at: INTEGER [NOT NULL]\\
+  \textit{UNIQUE (user\_id, keyword)}
+};
+
+\end{tikzpicture}

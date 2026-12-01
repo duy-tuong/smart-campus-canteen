@@ -18,17 +18,18 @@
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{makecell}
+\usepackage{multirow}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{calc,shapes.geometric,arrows.meta,positioning,fit}
+\usetikzlibrary{calc,shapes.geometric,arrows.meta,positioning,fit,backgrounds}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
 \newcolumntype{R}{>{\raggedleft\arraybackslash}X}
 
 \lstset{
-  basicstyle=\ttfamily\footnotesize,
+  basicstyle=\rmfamily\itshape\fontsize{10pt}{12pt}\selectfont,
   backgroundcolor=\color{gray!5},
   frame=single,
   rulecolor=\color{gray!30},
@@ -74,6 +75,9 @@
 \widowpenalty=10000
 \clubpenalty=10000
 \displaywidowpenalty=10000
+\emergencystretch=3em
+\tolerance=2000
+\hfuzz=1pt
 
 \titleformat{\chapter}[display]
   {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\centering}
@@ -226,18 +230,19 @@
 
 \graphicspath{{images/}{../../screenshots/}{../../diagrams/}}
 
-\newcommand{\TenDeTai}{TODO tên đề tài}
-\newcommand{\TenDeTaiBia}{TODO TÊN ĐỀ TÀI}
+\newcommand{\TenDeTai}{Ứng dụng đặt món ăn \& quản lý menu căn-tin trường học (Smart Campus Canteen E-Menu)}
+\newcommand{\TenDeTaiBia}{ỨNG DỤNG ĐẶT MÓN ĂN \& QUẢN LÝ MENU CĂN-TIN TRƯỜNG HỌC\\(SMART CAMPUS CANTEEN E-MENU)}
 
 \newcommand{\HoTen}{NGUYỄN DUY TƯỜNG}
 \newcommand{\MSSV}{0023414143}
+\newcommand{\HoTenHai}{ĐỖ NGUYỄN KHIÊM}
+\newcommand{\MSSVHai}{0023414255}
 \newcommand{\Lop}{ĐHCNTT23A-CS}
-\newcommand{\Nganh}{CÔNG NGHỆ PHẦN MỀM}
+\newcommand{\Nganh}{KHOA HỌC MÁY TÍNH}
 \newcommand{\LoaiBaoCao}{BÁO CÁO MÔN HỌC LẬP TRÌNH THIẾT BỊ DI ĐỘNG}
-\newcommand{\MaSoDeTai}{TODO}
-\newcommand{\NgayBia}{tháng TODO năm TODO}
-\newcommand{\ThangNamBia}{tháng TODO năm TODO}
-\newcommand{\GVHD}{TODO}
+\newcommand{\ThangNamBia}{tháng 12 năm 2026}
+\newcommand{\NgayBia}{\ThangNamBia}
+\newcommand{\GVHD}{Đoàn Nhựt Trường}
 
 \newcommand{\KhungBia}{%
 \begin{tikzpicture}[remember picture, overlay]
@@ -260,7 +265,9 @@
 \vspace{0.3cm}
 \includegraphics[width=3.4cm]{logo-dthu.png}\par
 \vspace{\stretch{1}}
-{\fontsize{13pt}{16pt}\selectfont \MSSV\ -- \HoTen\par}
+{\fontsize{13pt}{16pt}\selectfont
+  \MSSV\ -- \HoTen\par
+  \MSSVHai\ -- \HoTenHai\par}
 \vspace{\stretch{1}}
 {\fontsize{14pt}{18pt}\selectfont\bfseries \LoaiBaoCao\par}
 \vspace{0.9cm}
@@ -270,7 +277,6 @@
   {\fontsize{16pt}{23pt}\selectfont\bfseries \TenDeTaiBia\par}
 \fi
 \vspace{0.8cm}
-{\fontsize{13pt}{16pt}\selectfont Mã số đề tài: \MaSoDeTai\par}
 \vspace{\stretch{1}}
 {\fontsize{13pt}{16pt}\selectfont NGÀNH: \Nganh\par}
 \vspace{0.4cm}

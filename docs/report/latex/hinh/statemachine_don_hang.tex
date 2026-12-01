@@ -1,0 +1,85 @@
+\begin{tikzpicture}[
+  scale=0.88, transform shape,
+  init/.style={circle, fill=black, minimum size=0.4cm, inner sep=0pt},
+  state/.style={
+    draw=black!80, thick, rounded corners=6pt, fill=#1,
+    align=center, font=\fontsize{8pt}{10pt}\selectfont,
+    minimum width=3.2cm, minimum height=1.1cm
+  },
+  final/.style={circle, draw=black!90, thick, double, fill=black, minimum size=0.5cm, inner sep=0pt},
+  trans/.style={draw=black!75, thick, -{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7pt}{8.5pt}\selectfont\itshape, fill=white, inner sep=1.5pt, align=center}
+]
+
+% Điểm bắt đầu
+\node[init] (start) at (-7.2, 2.0) {};
+
+% Trạng thái 1: Pending
+\node[state=yellow!60!orange!25] (s_pending) at (-4.2, 2.0) {
+  \textbf{Pending}\\
+  \textit{(Chờ xác nhận / TT)}
+};
+
+% Trạng thái 2: Confirmed
+\node[state=blue!12] (s_confirmed) at (0.2, 2.0) {
+  \textbf{Confirmed}\\
+  \textit{(Đã tiếp nhận vào bếp)}
+};
+
+% Trạng thái 3: Cooking
+\node[state=orange!15] (s_cooking) at (4.6, 2.0) {
+  \textbf{Cooking}\\
+  \textit{(Bếp đang nấu món)}
+};
+
+% Trạng thái 4: Ready
+\node[state=cyan!15] (s_ready) at (4.6, -1.8) {
+  \textbf{Ready}\\
+  \textit{(Món sẵn sàng lấy)}
+};
+
+% Trạng thái 5: Completed
+\node[state=green!15] (s_completed) at (0.2, -1.8) {
+  \textbf{Completed}\\
+  \textit{(Khách đã nhận món)}
+};
+
+% Điểm kết thúc thành công
+\node[final] (end_ok) at (-2.2, -1.8) {};
+
+% Trạng thái 6: Cancelled
+\node[state=red!15] (s_cancelled) at (-4.2, -1.8) {
+  \textbf{Cancelled}\\
+  \textit{(Đơn hàng bị hủy)}
+};
+
+% Điểm kết thúc hủy
+\node[final] (end_cancel) at (-7.2, -1.8) {};
+
+% ====================================================================
+% CÁC BƯỚC CHUYỂN TRẠNG THÁI CHÍNH
+% ====================================================================
+\draw[trans] (start) -- node[lbl, above] {Đặt món thành công} (s_pending);
+
+\draw[trans] (s_pending) -- node[lbl, above] {payOS Webhook (Paid)\\hoặc Bếp nhận tiền mặt} (s_confirmed);
+
+\draw[trans] (s_confirmed) -- node[lbl, above] {Đầu bếp bấm\\``Bắt đầu nấu''} (s_cooking);
+
+\draw[trans] (s_cooking) -- node[lbl, right] {Đầu bếp bấm\\``Nấu xong''} (s_ready);
+
+\draw[trans] (s_ready) -- node[lbl, above] {Quét mã nhận món\\tại quầy nhận} (s_completed);
+
+\draw[trans] (s_completed) -- (end_ok);
+
+% ====================================================================
+% CÁC BƯỚC HỦY ĐƠN HÀNG (CANCELLED) - TÁCH RỜI HOÀN TOÀN
+% ====================================================================
+% 1. Hủy từ Pending (đi thẳng đứng xuống)
+\draw[trans] (s_pending) -- node[lbl, midway, left] {Hết hạn VietQR (15p)\\hoặc Khách tự hủy} (s_cancelled);
+
+% 2. Hủy từ Confirmed (đi vòng lên trên thoáng đãng)
+\draw[trans] (s_confirmed.north) -- ++(0, 0.6) -| node[lbl, pos=0.25, above] {Bếp hết món / Sự cố (Hoàn tiền payOS)} (s_cancelled.north);
+
+\draw[trans] (s_cancelled) -- (end_cancel);
+
+\end{tikzpicture}

@@ -9,7 +9,479 @@
 \renewcommand{\thetable}{A.\arabic{table}}
 \setcounter{figure}{0}
 \renewcommand{\thefigure}{A.\arabic{figure}}
-\section*{Phụ lục A: TODO}
-\addcontentsline{toc}{section}{Phụ lục A: TODO}
 
-TODO
+\section*{Phụ lục A: Hướng dẫn cài đặt và vận hành hệ thống}
+\addcontentsline{toc}{section}{Phụ lục A: Hướng dẫn cài đặt và vận hành hệ thống}
+
+Phụ lục này cung cấp tài liệu hướng dẫn kỹ thuật chi tiết giúp giảng viên và người đánh giá có thể thiết lập môi trường phát triển, biên dịch, khởi chạy và vận hành toàn diện hệ thống \textit{Smart Campus Canteen E-Menu} bao gồm cả phân hệ máy chủ dịch vụ \textit{ASP.NET Core Web API} và ứng dụng di động \textit{Flutter}.
+
+\subsection*{A.1. Yêu cầu môi trường và các công cụ phát triển}
+
+Để đảm bảo hệ thống vận hành ổn định và tương thích hoàn toàn với mã nguồn, máy trạm phát triển cần đáp ứng các tiêu chuẩn phần cứng và phần mềm như tổng hợp trong Bảng~\ref{tab:pl_yeu_cau_moi_truong}.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng yêu cầu môi trường phần cứng và công cụ phát triển}\label{tab:pl_yeu_cau_moi_truong}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.8cm}|>{\raggedright\arraybackslash}m{4.2cm}|L|}
+\hline
+\textbf{Thành phần / Công cụ} & \textbf{Phiên bản yêu cầu} & \textbf{Vai trò và Ghi chú kỹ thuật} \\
+\hline
+Hệ điều hành & Windows 10/11 64-bit, macOS 13+, hoặc Ubuntu 22.04 LTS & Môi trường phát triển chính, hỗ trợ ảo hóa phần cứng (VT-x/AMD-V) phục vụ máy ảo Android. \\
+\hline
+.NET SDK & Phiên bản 10.0 trở lên & Nền tảng biên dịch và thực thi dịch vụ Web API (\textit{backend/\allowbreak src/\allowbreak CanteenApi}). \\
+\hline
+Hệ quản trị CSDL & Microsoft SQL Server 2022 hoặc LocalDB & Cơ sở dữ liệu quan hệ lưu trữ dữ liệu nghiệp vụ chính của toàn hệ thống. \\
+\hline
+Flutter SDK & Phiên bản 3.44.0 trở lên (kênh \textit{stable}) & Bộ công cụ phát triển giao diện ứng dụng di động đa nền tảng (\textit{Dart 3.12.0+}). \\
+\hline
+Android Studio & Phiên bản 2024.2 (Ladybug) trở lên & Cung cấp Android SDK (API Level 34/35), NDK, Android SDK Build-Tools và trình quản lý máy ảo. \\
+\hline
+Công cụ soạn thảo & Visual Studio Code hoặc Visual Studio 2022 & Tích hợp các phần mở rộng: C\# Dev Kit, Flutter, Dart, SQL Server (\textit{mssql}). \\
+\hline
+Hệ thống quản lý mã nguồn & Git 2.40 trở lên & Quản lý phiên bản phân tán, hỗ trợ dòng lệnh \textit{git CLI}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{A.2. Cấu hình cơ sở dữ liệu và khởi chạy máy chủ backend}
+
+Hệ thống máy chủ dịch vụ được đóng gói dưới dạng dự án \textit{ASP.NET Core Web API} độc lập tại thư mục \textit{backend}. Các bước thiết lập và khởi chạy diễn ra như sau:
+
+\begin{enumerate}
+  \item \textbf{Cấu hình chuỗi kết nối cơ sở dữ liệu:}
+  
+  Mở tệp tin \textit{backend/\allowbreak src/\allowbreak CanteenApi/\allowbreak appsettings.Development.json} và thiết lập chuỗi kết nối \textit{DefaultConnection} trỏ tới máy chủ SQL Server cục bộ:
+  \begin{quote}\raggedright
+    \textit{"ConnectionStrings": \allowbreak\{ \allowbreak"DefaultConnection": \allowbreak"Server=(localdb)\allowbreak\textbackslash{}\allowbreak mssqllocaldb;\allowbreak Database=SmartCanteenDb;\allowbreak Trusted\_Connection=True;\allowbreak MultipleActiveResultSets=true;\allowbreak TrustServerCertificate=True" \}}
+  \end{quote}
+  Trong trường hợp sử dụng phiên bản SQL Server Authentication tiêu chuẩn, cấu hình chuỗi kết nối kèm tài khoản quản trị (\textit{User Id=sa; Password=<mat\_khau>}).
+  
+  \item \textbf{Cấu hình khóa bí mật phân hệ Firebase (\textit{User Secrets}):}
+  
+  Để đảm bảo các dịch vụ xác thực token và đồng bộ trạng thái đơn hàng thời gian thực qua \textit{Firebase Realtime Database} hoạt động thông suốt, lập trình viên cấu hình các tham số bảo mật thông qua công cụ quản lý bí mật của .NET:
+  \begin{quote}\raggedright
+    \textit{cd backend/src/CanteenApi} \\
+    \textit{dotnet user-secrets set "Firebase:ProjectId" \allowbreak"<YOUR\_FIREBASE\_PROJECT\_ID>"} \\
+    \textit{dotnet user-secrets set "Firebase:DatabaseUrl" \allowbreak"https://<YOUR\_FIREBASE\_PROJECT\_ID>-\allowbreak default-rtdb.asia-southeast1.\allowbreak firebasedatabase.app"} \\
+    \textit{dotnet user-secrets set "Firebase:CredentialPath" \allowbreak"path/to/firebase-service-account.json"} \\
+    \textit{dotnet user-secrets set "Firebase:WebApiKey" \allowbreak"<YOUR\_WEB\_API\_KEY>"}
+  \end{quote}
+
+  \item \textbf{Khởi chạy dịch vụ và tự động hóa di chuyển dữ liệu (\textit{Migration}):}
+  
+  Thực thi lệnh khởi chạy dịch vụ từ thư mục gốc dự án:
+  \begin{quote}\raggedright
+    \textit{dotnet run --project backend/src/CanteenApi --launch-profile http}
+  \end{quote}
+  Khi khởi động, lớp \textit{Program.cs} tự động kích hoạt tiến trình \textit{DbContext.Database.MigrateAsync()} để rà soát và tự động khởi tạo toàn bộ 14 bảng quan hệ trên SQL Server. Đồng thời, hàm nạp dữ liệu mẫu ban đầu (\textit{SeedData}) sẽ đọc tệp \textit{SeedData/\allowbreak menu.json} để điền sẵn danh mục, các món ăn tiêu chuẩn, nhóm tùy chọn và mã voucher khuyến mãi nếu cơ sở dữ liệu chưa có dữ liệu. Dịch vụ mặc định lắng nghe trên cổng \textit{http://0.0.0.0:5265}.
+\end{enumerate}
+
+\subsection*{A.3. Cấu hình mạng cục bộ và mở cổng tường lửa Windows}
+
+Khi chạy ứng dụng trên thiết bị di động thật thông qua mạng Wi-Fi LAN, máy chủ cần tiếp nhận các yêu cầu gửi đến cổng 5265 từ các địa chỉ IP ngoại vi.
+
+\begin{enumerate}
+  \item \textbf{Xác định địa chỉ IP cục bộ của máy tính phát triển:} Mở cửa sổ dòng lệnh PowerShell và thực thi lệnh \textit{ipconfig}. Ghi nhận giá trị tại dòng \textit{IPv4 Address} của card mạng không dây Wi-Fi (ví dụ: \textit{192.168.1.25}).
+  \item \textbf{Cấu hình quy tắc tường lửa (\textit{Windows Defender Firewall}):} Mở PowerShell dưới quyền quản trị viên (\textit{Run as Administrator}) và thực thi lệnh cho phép nhận kết nối:
+  \begin{quote}\raggedright
+    \textit{New-NetFirewallRule -DisplayName "Smart Canteen API" \allowbreak-Direction Inbound -Protocol TCP \allowbreak-LocalPort 5265 -Action Allow -Profile Private}
+  \end{quote}
+  \textit{Lưu ý:} Đảm bảo cấu hình mạng Wi-Fi trên máy tính Windows đang được gán loại hồ sơ mạng riêng tư (\textit{Private Network}).
+\end{enumerate}
+
+\subsection*{A.4. Khởi chạy và vận hành ứng dụng di động Flutter}
+
+Phân hệ di động được phát triển trong thư mục \textit{mobile}. Các bước chuẩn bị và chạy ứng dụng như sau:
+
+\begin{enumerate}
+  \item \textbf{Cài đặt gói phụ thuộc:} Di chuyển vào thư mục ứng dụng và nạp các thư viện:
+  \begin{quote}\raggedright
+    \textit{cd mobile} \\
+    \textit{flutter pub get}
+  \end{quote}
+  \item \textbf{Vận hành trên máy ảo Android Emulator:}
+  Khởi động máy ảo từ Android Studio, sau đó thực thi lệnh:
+  \begin{quote}\raggedright
+    \textit{flutter run}
+  \end{quote}
+  Ứng dụng được thiết lập mặc định trỏ về máy chủ dịch vụ thông qua địa chỉ định tuyến loopback ảo \textit{http://10.0.2.2:5265}. Lập trình viên không cần thực hiện thêm bất kỳ thao tác cấu hình mạng nào.
+  
+  \item \textbf{Vận hành trên thiết bị di động vật lý (qua mạng Wi-Fi):}
+  \begin{itemize}
+    \item \textit{Phương thức 1 (Tùy biến trực tiếp trên giao diện):} Tại màn hình Đăng nhập (\textit{LoginScreen}), chạm vào biểu tượng máy chủ tại góc trên bên phải màn hình. Nhập địa chỉ IP máy tính phát triển kèm cổng (ví dụ: \textit{http://192.168.1.25:5265}), chọn nút \textbf{Kiểm tra kết nối}. Khi nhận thông báo thành công, nhấn \textbf{Lưu}. Địa chỉ này được tự động lưu vào bộ nhớ bền vững của thiết bị cho các phiên làm việc tiếp theo.
+    \item \textit{Phương thức 2 (Truyền biến môi trường khi biên dịch):}
+    \begin{quote}\raggedright
+      \textit{flutter run \allowbreak--dart-define=\allowbreak API\_BASE\_URL=\allowbreak http://192.168.1.25:5265}
+    \end{quote}
+  \end{itemize}
+
+  \item \textbf{Biên dịch gói cài đặt độc lập (\textit{Release APK}):}
+  Để cài đặt ứng dụng lên thiết bị thật mà không cần kết nối máy tính qua cáp gỡ lỗi:
+  \begin{quote}\raggedright
+    \textit{flutter build apk --release \allowbreak--dart-define=\allowbreak API\_BASE\_URL=\allowbreak http://192.168.1.25:5265}
+  \end{quote}
+  Gói cài đặt độc lập được lưu tại đường dẫn \textit{mobile/\allowbreak build/\allowbreak app/\allowbreak outputs/\allowbreak flutter-apk/\allowbreak app-release.apk}. Cài đặt vào điện thoại thông qua lệnh:
+  \begin{quote}\raggedright
+    \textit{adb install -r mobile/build/app/outputs/flutter-apk/app-release.apk}
+  \end{quote}
+\end{enumerate}
+
+\subsection*{A.5. Kịch bản làm mới dữ liệu demo và danh sách tài khoản kiểm thử}
+
+Nhằm hỗ trợ quá trình báo cáo, chấm điểm và đánh giá kiểm thử được diễn ra nhanh chóng, nhóm phát triển đã xây dựng tập lệnh tự động hóa \textit{scripts/demo-reset.ps1} đặt tại thư mục gốc dự án.
+
+\begin{itemize}
+  \item \textbf{Cơ chế hoạt động của tập lệnh \textit{demo-reset.ps1}:}
+  \begin{itemize}
+    \item Xóa sạch toàn bộ các đơn hàng chạy thử nghiệm phát sinh trong quá trình dùng thử, loại trừ các đơn hàng lịch sử mẫu (có tiền tố định danh \textit{hist-}) nhằm bảo toàn tập dữ liệu thống kê biểu đồ 30 ngày.
+    \item Xóa các đánh giá phản hồi và dữ liệu thông báo tức thời gắn liền với các đơn hàng thử nghiệm.
+    \item Khôi phục toàn bộ trạng thái thực đơn (giá cả, số suất tồn khả dụng, hình ảnh minh họa, nhóm tùy chọn) về nguyên bản theo đặc tả chuẩn trong tệp \textit{menu.json}. Tự động ẩn các món hoặc danh mục bổ sung tự phát.
+    \item Tự động gia hạn thời gian hiệu lực cho các mã giảm giá mẫu (\textit{Voucher}) thêm 30 ngày tính từ thời điểm chạy tập lệnh.
+    \item Khi bổ sung tham số \textit{-ClearApp}, tập lệnh tự động xóa dữ liệu đệm cục bộ, giỏ hàng SQLite và thông tin tài khoản đăng nhập trên máy ảo Android đang kết nối.
+  \end{itemize}
+  \item \textbf{Cú pháp thực thi trong PowerShell:}
+  \begin{quote}\raggedright
+    \textit{.\textbackslash{}scripts\textbackslash{}demo-reset.ps1 -ClearApp}
+  \end{quote}
+  \item \textbf{Danh mục tài khoản kiểm thử chuẩn bị sẵn:} Toàn bộ tài khoản kiểm thử dùng chung một mật khẩu duy nhất là: \textbf{\textit{Canteen@123}}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Danh sách tài khoản kiểm thử hệ thống được cấp phát sẵn}\label{tab:pl_tai_khoan_demo}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{4.8cm}|>{\centering\arraybackslash}m{2.8cm}|L|}
+\hline
+\textbf{Địa chỉ Email đăng nhập} & \textbf{Vai trò hệ thống} & \textbf{Mục đích sử dụng và Kịch bản kiểm thử} \\
+\hline
+\textit{sv01@smartcanteen.vn} & Sinh viên (\textit{student}) & Sử dụng để duyệt thực đơn, đặt món ăn, áp dụng mã voucher, thanh toán QR payOS, theo dõi tiến trình đơn hàng thời gian thực và gửi đánh giá món ăn sau khi hoàn tất. \\
+\hline
+\textit{sv02@smartcanteen.vn} & Sinh viên (\textit{student}) & Sử dụng đóng vai khách hàng thứ hai đặt món song song, giúp người đánh giá quan sát bảng Kanban bếp tiếp nhận nhiều đơn từ nhiều thực khách khác nhau. \\
+\hline
+\textit{staff@smartcanteen.vn} & Nhân viên (\textit{staff}) & Truy cập giao diện bảng điều khiển chế biến Kanban, cập nhật trạng thái đơn (tiếp nhận, nấu, sẵn sàng), quản lý thực đơn, bật/tắt mở bán và xem báo cáo thống kê doanh thu. \\
+\hline
+\textit{admin@smartcanteen.vn} & Quản trị (\textit{admin}) & Kế thừa toàn bộ quyền hạn của nhân viên, bổ sung thêm quyền quản trị danh mục người dùng, thay đổi phân quyền nghiệp vụ và khóa/mở khóa tài khoản. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{B.\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{B.\arabic{figure}}
+
+\section*{Phụ lục B: Danh mục đặc tả toàn diện các điểm cuối RESTful API}
+\addcontentsline{toc}{section}{Phụ lục B: Danh mục đặc tả toàn diện các điểm cuối RESTful API}
+
+Hệ thống máy chủ \textit{ASP.NET Core Web API} cung cấp tổng cộng 38 điểm cuối (\textit{endpoints}) chính thức và 4 điểm cuối hỗ trợ kiểm thử tự động, được thiết kế tuân thủ nghiêm ngặt nguyên tắc kiến trúc RESTful, dữ liệu trao đổi dạng JSON chuẩn mực và xử lý kiểm soát quyền truy cập dựa trên vai trò (\textit{Role-Based Access Control - RBAC}). Toàn bộ các điểm cuối được tổng hợp chi tiết trong Bảng~\ref{tab:pl_api_full}.
+
+\begin{xltabular}{\textwidth}{|>{\bfseries\centering\arraybackslash}m{2.0cm}|>{\raggedright\arraybackslash}m{5.0cm}|>{\centering\arraybackslash}m{2.4cm}|L|}
+\caption{Bảng danh mục đặc tả toàn diện các điểm cuối RESTful API}\label{tab:pl_api_full}\\
+\hline
+\textbf{Phương thức} & \textbf{Đường dẫn Endpoint (URI)} & \textbf{Quyền truy cập} & \textbf{Mô tả chức năng nghiệp vụ và Tham số} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:pl_api_full})}} \\
+\hline
+\textbf{Phương thức} & \textbf{Đường dẫn Endpoint (URI)} & \textbf{Quyền truy cập} & \textbf{Mô tả chức năng nghiệp vụ và Tham số} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{1. Phân hệ Xác thực \& Quản trị tài khoản người dùng (\textit{Users \& Admin})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak users/\allowbreak me} & Đã đăng nhập & Lấy thông tin chi tiết hồ sơ cá nhân của người dùng hiện tại (họ tên, email, số điện thoại, vai trò). \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak users/\allowbreak me} & Đã đăng nhập & Cập nhật thông tin họ tên và số điện thoại liên lạc của người dùng hiện tại. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak admin/\allowbreak users} & Admin & Lấy danh sách toàn bộ người dùng trong hệ thống có phân trang, lọc theo vai trò, trạng thái và từ khóa tìm kiếm. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak admin/\allowbreak users/\allowbreak \{id\}} & Admin & Xem thông tin chi tiết hồ sơ, lịch sử mua hàng và hoạt động của một tài khoản cụ thể. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak admin/\allowbreak users/\allowbreak \{id\}/\allowbreak role} & Admin & Thay đổi vai trò người dùng (\textit{student}, \textit{staff}, \textit{admin}); đồng bộ tức thì quyền qua bộ nhớ đệm. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak admin/\allowbreak users/\allowbreak \{id\}/\allowbreak status} & Admin & Khóa hoặc mở khóa tài khoản; chặn ngay lập tức quyền gọi API tại các yêu cầu tiếp theo. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{2. Phân hệ Danh mục món ăn (\textit{Categories})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak categories} & Công khai & Lấy danh sách các danh mục món ăn đang hoạt động, kèm số lượng món ăn khả dụng thuộc mỗi nhóm. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak categories} & Nhân viên / Admin & Tạo mới một danh mục món ăn (tên danh mục, thứ tự hiển thị, biểu tượng). \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak categories/\allowbreak \{id\}} & Nhân viên / Admin & Cập nhật thông tin chi tiết của danh mục món ăn hiện hữu. \\
+\hline
+DELETE & \textit{/\allowbreak api/\allowbreak categories/\allowbreak \{id\}} & Nhân viên / Admin & Xóa danh mục món ăn (thực hiện xóa mềm nếu đã có dữ liệu ràng buộc). \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{3. Phân hệ Món ăn, Tùy chọn \& Món yêu thích (\textit{Foods})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak foods} & Công khai & Lấy danh sách món ăn, hỗ trợ lọc theo danh mục, mức giá, tìm kiếm từ khóa không dấu và sắp xếp. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak foods/\allowbreak \{id\}} & Công khai & Lấy chi tiết món ăn kèm các nhóm tùy chọn (\textit{Option Groups}), lựa chọn con và điểm đánh giá sao trung bình. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak foods} & Nhân viên / Admin & Thêm mới món ăn vào thực đơn kèm định nghĩa giá bán, định mức suất tồn khả dụng trong ngày và các nhóm tùy chọn. \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak foods/\allowbreak \{id\}} & Nhân viên / Admin & Cập nhật thông tin món ăn; sử dụng trường \textit{rowVersion} để kiểm soát xung đột ghi đồng thời (\textit{409 Conflict}). \\
+\hline
+DELETE & \textit{/\allowbreak api/\allowbreak foods/\allowbreak \{id\}} & Nhân viên / Admin & Thực hiện xóa mềm món ăn bằng cách gắn cờ \textit{IsDeleted=true}, bảo toàn lịch sử các đơn hàng cũ. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak foods/\allowbreak \{id\}/\allowbreak availability} & Nhân viên / Admin & Bật/tắt trạng thái mở bán tức thì của món ăn (chuyển đổi nhanh \textit{isAvailable} khi hết nguyên liệu). \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak foods/\allowbreak upload-image} & Nhân viên / Admin & Tải tệp hình ảnh món ăn lên máy chủ định dạng \textit{multipart/form-data}, tự động chuẩn hóa khung hình 4:3. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak foods/\allowbreak \{id\}/\allowbreak favorite} & Đã đăng nhập & Chuyển đổi trạng thái đánh dấu món ăn yêu thích của người dùng (\textit{toggle favorite}). \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak foods/\allowbreak favorites} & Đã đăng nhập & Lấy danh sách các món ăn đã được người dùng hiện tại đánh dấu yêu thích. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{4. Phân hệ Khuyến mãi (\textit{Vouchers})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak vouchers} & Đã đăng nhập & Lấy danh sách các mã giảm giá đang trong thời hạn hiệu lực và đủ điều kiện áp dụng cho người dùng. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak admin/\allowbreak vouchers} & Nhân viên / Admin & Lấy toàn bộ danh sách mã giảm giá phục vụ công tác quản lý của nhân viên và quản trị viên. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak admin/\allowbreak vouchers} & Nhân viên / Admin & Tạo mã giảm giá mới với các ràng buộc: tỷ lệ giảm, giá trị đơn tối thiểu, mức giảm tối đa và giới hạn sử dụng. \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak admin/\allowbreak vouchers/\allowbreak \{id\}} & Nhân viên / Admin & Cập nhật thông tin điều kiện áp dụng hoặc thời hạn hiệu lực của mã giảm giá hiện có. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak admin/\allowbreak vouchers/\allowbreak \{id\}/\allowbreak status} & Nhân viên / Admin & Bật hoặc vô hiệu hóa tức thời hiệu lực sử dụng của một mã voucher. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{5. Phân hệ Đơn hàng \& Bảng điều khiển chế biến (\textit{Orders \& Staff Kanban})}} \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak orders/\allowbreak quote} & Đã đăng nhập & Tính toán trước báo giá đơn hàng (tạm tính, mức giảm giá voucher, tổng thanh toán cuối) trước khi đặt. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak orders} & Đã đăng nhập & Khởi tạo đơn hàng mới; hỗ trợ tiêu đề \textit{Idempotency-Key} chống tạo trùng lặp đơn khi kết nối mạng chập chờn. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak orders} & Đã đăng nhập & Lấy danh sách lịch sử các đơn hàng của người dùng hiện tại, sắp xếp giảm dần theo thời gian tạo. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak orders/\allowbreak \{id\}} & Đã đăng nhập & Lấy thông tin chi tiết của một đơn hàng cụ thể, bao gồm danh sách món, tùy chọn, lịch sử chuyển trạng thái. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak orders/\allowbreak \{id\}/\allowbreak cancel} & Đã đăng nhập & Hủy đơn hàng kèm lý do bắt buộc; kiểm tra tính hợp lệ trạng thái trước khi hủy (\textit{Guard validation}). \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak staff/\allowbreak orders/\allowbreak board} & Nhân viên / Admin & Lấy danh sách các đơn hàng đang hoạt động phân theo 3 cột Kanban: Chờ xác nhận, Đang nấu và Sẵn sàng nhận. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak staff/\allowbreak orders/\allowbreak \{id\}/\allowbreak status} & Nhân viên / Admin & Chuyển dịch trạng thái đơn hàng (tiếp nhận $\rightarrow$ nấu $\rightarrow$ sẵn sàng $\rightarrow$ hoàn tất); đồng bộ tức thì sang Firebase RTDB. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{6. Phân hệ Thanh toán số (\textit{Payments})}} \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak orders/\allowbreak \{id\}/\allowbreak payos-link} & Đã đăng nhập & Tạo yêu cầu giao dịch và sinh liên kết mã QR chuyển khoản ngân hàng qua cổng thanh toán số payOS. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak payments/\allowbreak payos-webhook} & Công khai & Điểm tiếp nhận Webhook từ cổng thanh toán payOS, xác thực chữ ký an toàn HMAC-SHA256 để ghi nhận thanh toán. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak orders/\allowbreak \{id\}/\allowbreak payment-status} & Đã đăng nhập & Thăm dò chủ động trạng thái xử lý thanh toán của đơn hàng khi chưa nhận được tín hiệu Webhook. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{7. Phân hệ Đánh giá món ăn (\textit{Reviews})}} \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak orders/\allowbreak \{id\}/\allowbreak reviews} & Đã đăng nhập & Khách hàng gửi đánh giá món ăn (số sao 1--5 và nhận xét) cho các món thuộc đơn hàng đã hoàn thành trong 7 ngày. \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak reviews/\allowbreak \{id\}} & Tác giả đánh giá & Chỉnh sửa nội dung nhận xét và mức điểm sao đã gửi (trong thời hạn quy định 7 ngày). \\
+\hline
+DELETE & \textit{/\allowbreak api/\allowbreak reviews/\allowbreak \{id\}} & Tác giả đánh giá & Xóa bỏ đánh giá đã đăng của người dùng; hệ thống tự động kích hoạt tính lại điểm sao trung bình của món. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak users/\allowbreak me/\allowbreak reviews} & Đã đăng nhập & Lấy danh sách toàn bộ các đánh giá mà người dùng hiện tại đã thực hiện. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak admin/\allowbreak reviews} & Nhân viên / Admin & Quản lý danh sách đánh giá của khách hàng, lọc theo món ăn, số sao, nội dung và trạng thái phản hồi. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak admin/\allowbreak reviews/\allowbreak \{id\}/\allowbreak visibility} & Nhân viên / Admin & Ẩn hoặc hiển thị đánh giá vi phạm thuần phong mỹ tục; bắt buộc cung cấp lý do kiểm duyệt minh bạch. \\
+\hline
+PUT & \textit{/\allowbreak api/\allowbreak admin/\allowbreak reviews/\allowbreak \{id\}/\allowbreak reply} & Nhân viên / Admin & Gửi phản hồi chính thức từ căn-tin đối với nhận xét của thực khách; tự động kích hoạt thông báo tới khách hàng. \\
+\hline
+DELETE & \textit{/\allowbreak api/\allowbreak admin/\allowbreak reviews/\allowbreak \{id\}/\allowbreak reply} & Nhân viên / Admin & Gỡ bỏ nội dung phản hồi của căn-tin đối với nhận xét của thực khách. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{8. Phân hệ Thông báo người dùng (\textit{Notifications})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak notifications} & Đã đăng nhập & Lấy danh sách các thông báo cá nhân của người dùng, phân trang và sắp xếp theo độ mới nhất. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak notifications/\allowbreak \{id\}/\allowbreak read} & Đã đăng nhập & Đánh dấu một thông báo cụ thể đã được người dùng đọc. \\
+\hline
+PATCH & \textit{/\allowbreak api/\allowbreak notifications/\allowbreak read-all} & Đã đăng nhập & Đánh dấu toàn bộ danh sách thông báo của người dùng hiện tại sang trạng thái đã đọc. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{9. Phân hệ Báo cáo \& Thống kê doanh thu (\textit{Stats \& Analytics})}} \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak stats/\allowbreak overview} & Nhân viên / Admin & Lấy các chỉ số KPI tổng quan (tổng doanh thu thực tế, số đơn hoàn thành, tỷ lệ hủy đơn, giá trị đơn trung bình). \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak stats/\allowbreak revenue} & Nhân viên / Admin & Lấy chuỗi dữ liệu doanh thu biến thiên theo ngày, tuần hoặc tháng, hỗ trợ vẽ biểu đồ không đứt đoạn dữ liệu. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak stats/\allowbreak top-foods} & Nhân viên / Admin & Lấy danh sách 10 món ăn bán chạy nhất theo số lượng suất bán ra hoặc theo tổng doanh thu mang lại. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak stats/\allowbreak hourly} & Nhân viên / Admin & Phân tích mật độ đơn hàng và doanh thu theo 24 khung giờ trong ngày (theo múi giờ Việt Nam UTC+7). \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak stats/\allowbreak categories} & Nhân viên / Admin & Thống kê tỷ trọng đóng góp doanh thu theo từng danh mục món, áp dụng thuật toán làm tròn phần dư lớn nhất. \\
+\hline
+
+\multicolumn{4}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{10. Phân hệ Tiện ích hỗ trợ phát triển (\textit{Development Tools})}} \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak dev/\allowbreak seed} & Môi trường Dev & Nạp dữ liệu danh mục, món ăn kèm ảnh mẫu và mã voucher ban đầu từ tệp cấu hình JSON. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak dev/\allowbreak demo-reset} & Môi trường Dev & Làm mới toàn diện hệ thống trước các buổi thuyết trình và demo mà không làm mất số liệu lịch sử. \\
+\hline
+POST & \textit{/\allowbreak api/\allowbreak dev/\allowbreak token} & Môi trường Dev & Tạo nhanh mã định danh JWT xác thực giả lập phục vụ kiểm thử API trực tiếp trên giao diện Swagger/Scalar. \\
+\hline
+GET & \textit{/\allowbreak api/\allowbreak dev/\allowbreak whoami} & Môi trường Dev & Kiểm tra thông tin người dùng và vai trò gắn liền với mã xác thực JWT đang được truyền trong tiêu đề. \\
+\hline
+\end{xltabular}
+
+\clearpage
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{C.\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{C.\arabic{figure}}
+
+\section*{Phụ lục C: Bảng ma trận đối chiếu yêu cầu môn học với mã nguồn di động}
+\addcontentsline{toc}{section}{Phụ lục C: Bảng ma trận đối chiếu yêu cầu môn học với mã nguồn di động}
+
+Nhằm tạo điều kiện thuận lợi nhất cho Hội đồng chấm điểm và giảng viên hướng dẫn trong việc kiểm chứng tính xác thực, đầy đủ và mức độ chuyên sâu của đồ án, Phụ lục C cung cấp ma trận ánh xạ trực tiếp từ từng tiêu chuẩn kỹ thuật của đề tài đến các tệp tin và vị trí dòng lệnh cụ thể trong mã nguồn ứng dụng di động (\textit{mobile/lib/}).
+
+\begin{xltabular}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.6cm}|>{\raggedright\arraybackslash}m{5.4cm}|L|}
+\caption{Ma trận đối chiếu yêu cầu kỹ thuật môn học với mã nguồn ứng dụng}\label{tab:pl_ma_tran_rubric}\\
+\hline
+\textbf{Yêu cầu kỹ thuật đề tài} & \textbf{Vị trí tệp tin và Dòng lệnh} & \textbf{Chi tiết minh chứng triển khai kỹ thuật} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\textit{(Tiếp theo Bảng~\ref{tab:pl_ma_tran_rubric})}} \\
+\hline
+\textbf{Yêu cầu kỹ thuật đề tài} & \textbf{Vị trí tệp tin và Dòng lệnh} & \textbf{Chi tiết minh chứng triển khai kỹ thuật} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{3}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{1. Tiêu chí Giao diện người dùng \& Thích ứng đa màn hình (\textit{UI \& Responsive})}} \\
+\hline
+Các Widget bố cục cơ bản: \textit{Container}, \textit{Column}, \textit{Row}, \textit{Card}, \textit{ListTile} & \textit{orders\_\allowbreak screen.dart:\allowbreak 45-120} \newline \textit{account\_\allowbreak screen.dart:\allowbreak 30-85} & Bố trí cấu trúc giao diện danh sách thẻ đơn hàng, thông tin cá nhân và cài đặt ứng dụng. \\
+\hline
+Danh sách cuộn động tối ưu hiệu năng (\textit{ListView.builder}) & \textit{cart\_\allowbreak screen.dart:\allowbreak 88} \newline \textit{users\_\allowbreak screen.dart:\allowbreak 112} & Tái sử dụng thành phần giao diện khi cuộn danh sách giỏ hàng, thông báo và quản lý người dùng. \\
+\hline
+Lưới hiển thị đa cột linh hoạt (\textit{GridView.builder}) & \textit{menu\_\allowbreak screen.dart:\allowbreak 132} \newline \textit{manage\_\allowbreak hub\_\allowbreak screen.dart:\allowbreak 65} & Dựng lưới hiển thị món ăn có ảnh minh họa và lưới các chức năng quản lý của nhân viên. \\
+\hline
+Thích ứng cấu trúc theo kích thước (\textit{LayoutBuilder}) & \textit{responsive\_\allowbreak shell.dart:\allowbreak 44} \newline \textit{breakpoints.dart:\allowbreak 18} \newline \textit{order\_\allowbreak board\_\allowbreak screen.dart:\allowbreak 72} & Đổi thanh điều hướng đáy (\textit{NavigationBar}) sang thanh ray cạnh (\textit{NavigationRail}); chuyển đổi 3 cột Kanban sang 3 tab di động. \\
+\hline
+Truy vấn thông số thiết bị (\textit{MediaQuery}) & \textit{app.dart:\allowbreak 35} \newline \textit{auth\_\allowbreak layout.dart:\allowbreak 85} \newline \textit{manage\_\allowbreak hub\_\allowbreak screen.dart:\allowbreak 45} & Khóa tỷ lệ phóng chữ hệ thống từ 0.85 đến 1.25 nhằm chống vỡ giao diện; tự động cuộn tránh bàn phím ảo. \\
+\hline
+Thích ứng xoay chuyển ngang/dọc (\textit{OrientationBuilder}) & \textit{food\_\allowbreak detail\_\allowbreak screen.dart:\allowbreak 175} \newline \textit{order\_\allowbreak screen.dart:\allowbreak 140} & Màn hình ngang tự động tách đôi: ảnh món bên trái, tùy chọn bên phải; mã nhận món bên trái, tiến trình bên phải. \\
+\hline
+Tự co giãn nội dung chữ (\textit{FittedBox}) & \textit{order\_\allowbreak card.dart:\allowbreak 95} \newline \textit{stats\_\allowbreak screen.dart:\allowbreak 118} \newline \textit{food\_\allowbreak card.dart:\allowbreak 82} & Đảm bảo các con số doanh thu hàng tỷ đồng và mã đơn hàng dài không bị tràn biên (\textit{RenderFlex overflow}). \\
+\hline
+Hỗ trợ đa chủ đề giao diện Sáng / Tối (\textit{ThemeData}) & \textit{app\_\allowbreak theme.dart:\allowbreak 42-160} \newline \textit{settings\_\allowbreak provider.dart:\allowbreak 28} & Định nghĩa toàn diện bảng màu ngữ nghĩa \textit{ColorScheme}, hỗ trợ chuyển đổi chủ đề Sáng, Tối và theo dõi hệ thống. \\
+\hline
+
+\multicolumn{3}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{2. Tiêu chí Lưu trữ dữ liệu cục bộ trên thiết bị (\textit{Local SQLite Database})}} \\
+\hline
+Khởi tạo cấu trúc và phiên bản CSDL (\textit{DatabaseHelper}) & \textit{database\_\allowbreak helper.dart:\allowbreak 25-95} & Quản lý vòng đời kết nối SQLite đơn thực thể (\textit{Singleton pattern}), tự động chạy kịch bản tạo 6 bảng dữ liệu. \\
+\hline
+Thao tác CRUD giỏ hàng cục bộ (\textit{CartItemDao}) & \textit{cart\_\allowbreak item\_\allowbreak dao.dart:\allowbreak 34-112} & Thêm món (\textit{insert}), sửa số lượng (\textit{update}), xóa một món (\textit{delete}) và làm trống toàn bộ giỏ hàng (\textit{clear}). \\
+\hline
+Thao tác CRUD đơn hàng ngoại tuyến (\textit{OfflineOrderDao}) & \textit{offline\_\allowbreak order\_\allowbreak dao.dart:\allowbreak 28-94} & Lưu trữ lịch sử hóa đơn ngoại tuyến đầy đủ chi tiết, hỗ trợ tra cứu lịch sử mua sắm khi mất kết nối Internet. \\
+\hline
+Quản lý giao dịch nguyên tử (\textit{Database Transaction}) & \textit{cart\_\allowbreak item\_\allowbreak dao.dart:\allowbreak 88} \newline \textit{database\_\allowbreak helper.dart:\allowbreak 130} & Sử dụng \textit{db.transaction()} để đảm bảo tính toàn vẹn dữ liệu khi thêm món kèm danh sách các tùy chọn con. \\
+\hline
+Bộ đệm thực đơn ngoại tuyến (\textit{CachedMenuDao}) & \textit{cached\_\allowbreak menu\_\allowbreak dao.dart:\allowbreak 22-80} & Lưu tạm cấu trúc danh mục và thực đơn vào SQLite để hiển thị tức thì khi mở app trước khi mạng đồng bộ. \\
+\hline
+
+\multicolumn{3}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{3. Tiêu chí Xác thực \& Đồng bộ thời gian thực (\textit{Firebase Services})}} \\
+\hline
+Xác thực tài khoản và Cổng điều hướng (\textit{FirebaseAuth \& AuthGate}) & \textit{auth\_\allowbreak service.dart:\allowbreak 30-75} \newline \textit{auth\_\allowbreak gate.dart:\allowbreak 22-68} & Lắng nghe dòng trạng thái \textit{authStateChanges()}, phân luồng điều hướng tập trung theo vai trò người dùng. \\
+\hline
+Dòng dữ liệu bất đồng bộ thời gian thực (\textit{Stream async* / yield*}) & \textit{realtime\_\allowbreak service.dart:\allowbreak 45-120} & Thiết lập các kênh nghe trạng thái đơn hàng và bảng điều khiển bếp; sử dụng \textit{yield*} giải phóng bộ nhớ sạch sẽ khi hủy màn hình. \\
+\hline
+Cập nhật giao diện phản ứng thời gian thực (\textit{StreamBuilder}) & \textit{order\_\allowbreak screen.dart:\allowbreak 258} \newline \textit{order\_\allowbreak board\_\allowbreak screen.dart:\allowbreak 95} \newline \textit{notifications\_\allowbreak screen.dart:\allowbreak 67} & Cập nhật bước tiến trình đơn hàng và thẻ Kanban bếp ngay tức thì khi máy chủ backend ghi nhận thay đổi vào Firebase. \\
+\hline
+Quy tắc bảo mật phân quyền máy chủ (\textit{Firebase Security Rules}) & \textit{firebase/\allowbreak database.\allowbreak rules.json} & Phân quyền bảo mật sâu trên đám mây: sinh viên chỉ được đọc dữ liệu của chính mình, nhân viên được đọc bảng tổng hợp. \\
+\hline
+
+\multicolumn{3}{|>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{4. Tiêu chí Tích hợp RESTful API \& Xử lý bất đồng bộ (\textit{Networking \& Async})}} \\
+\hline
+Đóng gói truyền thông mạng (\textit{ApiClient}) & \textit{api\_\allowbreak client.dart:\allowbreak 43-130} & Triển khai đầy đủ các phương thức HTTP: GET, POST, PUT, PATCH, DELETE; tự động đính kèm mã chứng thực Bearer Token. \\
+\hline
+Phân tích cú pháp JSON \& Bắt lỗi nghiệp vụ (\textit{RFC 9457}) & \textit{api\_\allowbreak client.dart:\allowbreak 145-180} & Xử lý giải mã \textit{jsonDecode}; ánh xạ lỗi cấu trúc từ máy chủ thành đối tượng nghiệp vụ \textit{ApiException(code, message)}. \\
+\hline
+Quản lý trạng thái bất đồng bộ (\textit{FutureBuilder}) & \textit{async\_\allowbreak value\_\allowbreak view.dart:\allowbreak 15-80} \newline \textit{checkout\_\allowbreak screen.dart:\allowbreak 177} \newline \textit{stats\_\allowbreak screen.dart:\allowbreak 92} & Xử lý toàn diện các trạng thái kết nối mạng (\textit{waiting}, \textit{active}, \textit{done}, \textit{error}); hỗ trợ nạp lại dữ liệu mượt mà. \\
+\hline
+Chống lặp đơn hàng khi mạng chập chờn (\textit{Idempotency-Key}) & \textit{order\_\allowbreak api.dart:\allowbreak 45} \newline \textit{checkout\_\allowbreak screen.dart:\allowbreak 210} & Sinh mã định danh UUID duy nhất gắn vào tiêu đề yêu cầu đặt món; máy chủ từ chối xử lý trùng lặp giao dịch. \\
+\hline
+Kiểm soát xung đột ghi đồng thời (\textit{RowVersion Concurrency}) & \textit{food\_\allowbreak api.dart:\allowbreak 62} \newline \textit{food\_\allowbreak edit\_\allowbreak screen.dart:\allowbreak 135} & Truyền chuỗi phiên bản \textit{rowVersion} khi chỉnh sửa món; máy chủ phát hiện và báo lỗi \textit{409 Conflict} nếu có người sửa trước. \\
+\hline
+Tải song song \& Trải nghiệm phản hồi tức thì (\textit{Optimistic UI}) & \textit{menu\_\allowbreak provider.dart:\allowbreak 88} \newline \textit{favorite\_\allowbreak button.dart:\allowbreak 40} & Thực hiện tải đồng thời dữ liệu bằng \textit{Future.wait}; cập nhật màu sắc nút yêu thích ngay tức thì trước khi API phản hồi. \\
+\hline
+Tải tệp hình ảnh đa phần (\textit{Multipart Upload}) & \textit{food\_\allowbreak api.dart:\allowbreak 98} \newline \textit{food\_\allowbreak form\_\allowbreak screen.dart:\allowbreak 180} & Đóng gói dữ liệu ảnh chụp từ máy ảnh hoặc thư viện thiết bị gửi lên dịch vụ máy chủ thông qua \textit{MultipartRequest}. \\
+\hline
+\end{xltabular}
+
+\clearpage
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{D.\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{D.\arabic{figure}}
+
+\section*{Phụ lục D: Nguồn tư liệu hình ảnh và bản quyền sáng tạo}
+\addcontentsline{toc}{section}{Phụ lục D: Nguồn tư liệu hình ảnh và bản quyền sáng tạo}
+
+Hệ thống \textit{Smart Campus Canteen E-Menu} sử dụng tập dữ liệu gồm 18 hình ảnh món ăn mẫu phục vụ công tác thử nghiệm và trình diễn giao diện. Toàn bộ các hình ảnh này đều được khai thác hợp pháp từ kho tư liệu mở \textit{Wikimedia Commons}, tuân thủ nghiêm ngặt các điều khoản phân phối theo giấy phép \textit{Creative Commons} hoặc thuộc phạm vi công cộng (\textit{Public Domain}). Các hình ảnh đã được chuẩn hóa tỷ lệ khung hình 4:3 và tối ưu độ phân giải $960 \times 720\text{ pixels}$. Thông tin ghi nhận tác giả và giấy phép bản quyền chi tiết được tổng hợp trong Bảng~\ref{tab:pl_ban_quyen_anh}.
+
+\begin{xltabular}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.2cm}|>{\raggedright\arraybackslash}m{3.6cm}|>{\raggedright\arraybackslash}m{4.2cm}|L|}
+\caption{Danh mục nguồn gốc hình ảnh món ăn và giấy phép bản quyền Creative Commons}\label{tab:pl_ban_quyen_anh}\\
+\hline
+\textbf{Tên món ăn mẫu} & \textbf{Tên tệp tin hệ thống} & \textbf{Tác giả / Nguồn Wikimedia Commons} & \textbf{Giấy phép bản quyền phân phối} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Tiếp theo Bảng~\ref{tab:pl_ban_quyen_anh})}} \\
+\hline
+\textbf{Tên món ăn mẫu} & \textbf{Tên tệp tin hệ thống} & \textbf{Tác giả / Nguồn Wikimedia Commons} & \textbf{Giấy phép bản quyền phân phối} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+Cơm gà xối mỡ & \textit{com-ga-xoi-mo.jpg} & Tác giả SUWPAR GWLWUPZ Ledwards & Creative Commons CC BY-SA 4.0 \\
+\hline
+Cơm tấm sườn bì chả & \textit{com-tam-suon-bi-cha.jpg} & Tác giả Christopher Crouzet & Creative Commons CC BY-SA 4.0 \\
+\hline
+Cơm chiên dương châu & \textit{com-chien-duong-chau.jpg} & Tác giả Ceeseven & Creative Commons CC BY-SA 4.0 \\
+\hline
+Cơm bò lúc lắc & \textit{com-bo-luc-lac.jpg} & Tác giả Satdeep Gill & Creative Commons CC BY-SA 4.0 \\
+\hline
+Cơm chay thập cẩm & \textit{com-chay-thap-cam.jpg} & Tác giả Ewan Munro (London, Vương quốc Anh) & Creative Commons CC BY-SA 2.0 \\
+\hline
+Phở bò tái & \textit{pho-bo-tai.jpg} & Tác giả Phương Huy & Phạm vi công cộng (Creative Commons CC0) \\
+\hline
+Bún bò Huế & \textit{bun-bo-hue.jpg} & Tác giả SauceSupreme & Creative Commons CC BY 2.0 \\
+\hline
+Mì xào hải sản & \textit{mi-xao-hai-san.jpg} & Tác giả Andy Li & Phạm vi công cộng (Creative Commons CC0) \\
+\hline
+Hủ tiếu Nam Vang & \textit{hu-tieu-nam-vang.jpg} & Tác giả Phương Huy & Phạm vi công cộng (Public Domain) \\
+\hline
+Trà đào cam sả & \textit{tra-dao-cam-sa.jpg} & Tác giả Baoothersks & Creative Commons CC BY-SA 4.0 \\
+\hline
+Cà phê sữa đá & \textit{ca-phe-sua-da.jpg} & Tác giả Clarin & Creative Commons CC BY 2.5 \\
+\hline
+Trà sữa trân châu & \textit{tra-sua-tran-chau.jpg} & Tác giả Battlesnake1 & Phạm vi công cộng (Creative Commons CC0) \\
+\hline
+Nước ép cam tươi & \textit{nuoc-ep-cam.jpg} & Cơ quan Bộ Nông nghiệp Hoa Kỳ (USDA) & Phạm vi công cộng (Public Domain) \\
+\hline
+Nước suối đóng chai & \textit{nuoc-suoi.jpg} & Tác giả Jiafei Slay Queen & Phạm vi công cộng (Creative Commons CC0) \\
+\hline
+Bánh mì thịt & \textit{banh-mi-thit.jpg} & Tác giả Minh Nguyễn & Creative Commons CC BY-SA 4.0 \\
+\hline
+Khoai tây chiên giòn & \textit{khoai-tay-chien.jpg} & Tác giả Acabashi & Creative Commons CC BY-SA 4.0 \\
+\hline
+Xúc xích nướng & \textit{xuc-xich-nuong.jpg} & Tác giả Dion Hinchcliffe & Creative Commons CC BY-SA 2.0 \\
+\hline
+Bánh flan caramen & \textit{banh-flan.jpg} & Tác giả Cary Bass & Creative Commons CC BY-SA 2.5 \\
+\hline
+\end{xltabular}

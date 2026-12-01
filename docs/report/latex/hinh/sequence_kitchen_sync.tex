@@ -1,0 +1,54 @@
+\begin{tikzpicture}[
+  scale=0.82, transform shape,
+  lifeline/.style={draw=black!50, dashed, thick},
+  actorbox/.style={
+    draw=black!80, thick, rounded corners=3pt, fill=#1,
+    align=center, font=\fontsize{7.5pt}{9.5pt}\selectfont\bfseries,
+    minimum width=2.4cm, minimum height=0.7cm
+  },
+  msg/.style={draw=black!80, thick, -{Latex[scale=0.8]}},
+  ret/.style={draw=black!70, thick, dashed, -{Latex[scale=0.8]}},
+  lbl/.style={font=\fontsize{7pt}{8.5pt}\selectfont, fill=white, inner sep=1.5pt, align=center}
+]
+
+% Lifelines
+\node[actorbox=purple!15] (chef)  at (-6.4, 0) {Đầu bếp\\(Nhân viên quầy)};
+\node[actorbox=orange!15] (kanban)at (-3.2, 0) {Bảng bếp Kanban\\(Flutter Tablet)};
+\node[actorbox=blue!15]   (rtdb)  at (0.0, 0)  {Firebase RTDB\\(Kênh Realtime)};
+\node[actorbox=green!15]  (svapp) at (3.2, 0)  {App sinh viên\\(OrderTracking)};
+\node[actorbox=gray!15]   (sv)    at (6.4, 0)  {Sinh viên\\(Khách hàng)};
+
+\draw[lifeline] (chef.south)   -- ++(0, -9.0);
+\draw[lifeline] (kanban.south) -- ++(0, -9.0);
+\draw[lifeline] (rtdb.south)   -- ++(0, -9.0);
+\draw[lifeline] (svapp.south)  -- ++(0, -9.0);
+\draw[lifeline] (sv.south)     -- ++(0, -9.0);
+
+% Tương tác
+\draw[ret] (0.0, -0.8) -- node[lbl, above] {1. Đơn mới xuất hiện thời gian thực trên cột Chờ bếp} (-3.2, -0.8);
+
+\draw[msg] (-6.4, -1.6) -- node[lbl, above] {2. Bấm nút ``Bắt đầu nấu''} (-3.2, -1.6);
+
+\draw[msg] (-3.2, -2.3) -- node[lbl, above] {3. Cập nhật status=Cooking, staffNote=``Đang nấu''} (0.0, -2.3);
+
+\draw[ret] (0.0, -3.0) -- node[lbl, above] {4. Đẩy sự kiện qua WebSocket stream ($<$100ms)} (3.2, -3.0);
+
+\draw[msg] (3.2, -3.7) -- node[lbl, above] {5. Cập nhật thanh tiến trình: Đang nấu + Ghi chú bếp} (6.4, -3.7);
+
+\draw[msg] (-6.4, -4.5) -- node[lbl, above] {6. Nấu xong $\rightarrow$ Bấm ``Hoàn tất chế biến''} (-3.2, -4.5);
+
+\draw[msg] (-3.2, -5.2) -- node[lbl, above] {7. Cập nhật status=Ready} (0.0, -5.2);
+
+\draw[ret] (0.0, -5.9) -- node[lbl, above] {8. Phát tín hiệu đơn Ready} (3.2, -5.9);
+
+\draw[msg] (3.2, -6.6) -- node[lbl, above] {9. Rung máy, phát chuông: ``Món ăn đã sẵn sàng!''} (6.4, -6.6);
+
+\draw[msg] (6.4, -7.3) -- node[lbl, above] {10. Đến quầy xuất trình mã nhận món (Pickup Code)} (-6.4, -7.3);
+
+\draw[msg] (-6.4, -8.0) -- node[lbl, above] {11. Đối soát món $\rightarrow$ Bấm ``Đã giao món''} (-3.2, -8.0);
+
+\draw[msg] (-3.2, -8.6) -- node[lbl, above] {12. Cập nhật status=Completed $\rightarrow$ Đóng đơn hàng} (0.0, -8.6);
+
+\draw[ret] (0.0, -8.9) -- node[lbl, above] {13. Lưu đơn vào CSDL SQLite nội tại} (3.2, -8.9);
+
+\end{tikzpicture}

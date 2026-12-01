@@ -1,0 +1,54 @@
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.5cm,
+  actor/.style={draw, thick, circle, minimum size=0.9cm, inner sep=0pt, fill=gray!10},
+  usecase/.style={draw, thick, ellipse, minimum width=3.4cm, minimum height=0.85cm, align=center, fill=orange!8, font=\fontsize{9.5pt}{11pt}\selectfont},
+  box/.style={draw=black!70, dashed, thick, rounded corners=8pt, inner sep=14pt},
+  link/.style={draw, thick, -{Latex[scale=0.7]}},
+  rel/.style={draw, dashed, thick, -{Latex[scale=0.7]}, font=\fontsize{8pt}{10pt}\selectfont}
+]
+
+% Tác nhân Sinh viên (bên trái)
+\node[actor] (student) at (-4.2, 0) {};
+\node[below=2pt of student, font=\fontsize{10pt}{12pt}\selectfont\bfseries, align=center] {Sinh viên\\(Khách hàng)};
+
+% Tác nhân Nhân viên bếp (bên phải trên)
+\node[actor] (staff) at (4.5, 2.5) {};
+\node[below=2pt of staff, font=\fontsize{10pt}{12pt}\selectfont\bfseries, align=center] {Nhân viên\\căn-tin};
+
+% Tác nhân Quản trị viên (bên phải dưới)
+\node[actor] (admin) at (4.5, -3.2) {};
+\node[below=2pt of admin, font=\fontsize{10pt}{12pt}\selectfont\bfseries, align=center] {Quản trị viên\\(Admin)};
+
+% Các Use Case trung tâm
+\node[usecase] (uc_auth) at (0, 3.8) {Xác thực \&\\Phân quyền};
+\node[usecase] (uc_menu) at (0, 2.5) {Khám phá \&\\Tìm kiếm thực đơn};
+\node[usecase] (uc_cart) at (0, 1.2) {Quản lý giỏ hàng \&\\Tùy chọn món};
+\node[usecase] (uc_order) at (0, -0.1) {Đặt món \&\\Thanh toán VietQR};
+\node[usecase] (uc_track) at (0, -1.4) {Theo dõi tiến độ\\thời gian thực};
+\node[usecase] (uc_review) at (0, -2.7) {Đánh giá \&\\Nhận xét món ăn};
+\node[usecase] (uc_kitchen) at (0, -4.0) {Điều phối chế biến\\(Bảng Kanban)};
+\node[usecase] (uc_dish_mgr) at (0, -5.3) {Quản trị thực đơn\\\& Danh mục};
+\node[usecase] (uc_report) at (0, -6.6) {Báo cáo thống kê\\doanh thu};
+
+% Khung ranh giới hệ thống
+\node[box, fit=(uc_auth) (uc_menu) (uc_cart) (uc_order) (uc_track) (uc_review) (uc_kitchen) (uc_dish_mgr) (uc_report), label={[font=\fontsize{11pt}{13pt}\selectfont\bfseries, above=6pt]north:Ứng dụng Di động Smart Campus Canteen}] (sysbox) {};
+
+% Liên kết Sinh viên
+\draw[link] (student) -- (uc_auth);
+\draw[link] (student) -- (uc_menu);
+\draw[link] (student) -- (uc_cart);
+\draw[link] (student) -- (uc_order);
+\draw[link] (student) -- (uc_track);
+\draw[link] (student) -- (uc_review);
+
+% Liên kết Nhân viên
+\draw[link] (staff) -- (uc_auth);
+\draw[link] (staff) -- (uc_kitchen);
+\draw[link] (staff) -- (uc_dish_mgr);
+
+% Liên kết Quản trị viên
+\draw[link] (admin) -- (uc_auth);
+\draw[link] (admin) -- (uc_dish_mgr);
+\draw[link] (admin) -- (uc_report);
+
+\end{tikzpicture}

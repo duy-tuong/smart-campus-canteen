@@ -1,28 +1,47 @@
 \chapter*{Lời cam đoan}
 \thispagestyle{empty}
 
-TODO
+Chúng em xin cam đoan đề tài \emph{\TenDeTai} do chúng em thực hiện dưới sự hướng dẫn của giảng viên \GVHD. Nội dung báo cáo phản ánh trung thực quá trình phân tích, thiết kế, xây dựng và kiểm thử hệ thống. Những kết quả được trình bày hoàn toàn dựa trên mã nguồn, dữ liệu thực nghiệm và kết quả kiểm thử thực tế của đề tài.
+
+Chúng em xin cam đoan đã trích dẫn đầy đủ và ghi rõ nguồn gốc của các tài liệu, thư viện và hình ảnh được sử dụng trong báo cáo, đồng thời chịu hoàn toàn trách nhiệm về tính trung thực của nội dung và kết quả đã trình bày.
 
 \vspace{1.2cm}
 \noindent\hfill
-\begin{minipage}{0.55\textwidth}
+\begin{minipage}{0.72\textwidth}
   \centering
   \setlength{\parskip}{0pt}
   \textit{Đồng Tháp, ngày \dots\dots\ tháng \dots\dots\ năm \dots\dots}\par
   \vspace{0.2cm}
-  \textbf{Sinh viên thực hiện}\par
+  \textbf{Nhóm sinh viên thực hiện}\par
   \vspace{2.5cm}
-  \textbf{Nguyễn Duy Tường}
+  \makebox[0.5\linewidth]{\textbf{\HoTen}}%
+  \makebox[0.5\linewidth]{\textbf{\HoTenHai}}
 \end{minipage}
 
 \newpage
 \chapter*{Lời cảm ơn}
 \thispagestyle{empty}
 
-TODO
+Chúng em xin chân thành cảm ơn thầy \GVHD{} đã tận tình hướng dẫn, định hướng và giúp đỡ chúng em trong suốt quá trình thực hiện đề tài. Đây là cơ hội quý báu để chúng em vận dụng những kiến thức đã học của học phần Lập trình thiết bị di động vào việc giải quyết bài toán đặt món và quản lý thực đơn thực tế tại căn-tin trường học. Từ những yêu cầu nghiệp vụ ban đầu, chúng em đã từng bước xây dựng ứng dụng hoàn chỉnh và kiểm tra kỹ lưỡng các luồng thao tác của sinh viên, nhân viên căn-tin và quản trị viên.
+
+Chúng em xin trân trọng cảm ơn quý thầy cô Khoa Công nghệ và Kỹ thuật, Trường Đại học Đồng Tháp, đã giảng dạy và trang bị cho chúng em những kiến thức nền tảng vững chắc về lập trình di động, kiến trúc phần mềm, cơ sở dữ liệu và quy trình phát triển hệ thống. Những tri thức quý báu đó đã giúp chúng em có khả năng bao quát và hiện thực hóa một yêu cầu xuyên suốt từ thao tác giao diện người dùng trên điện thoại đến cách thức máy chủ và hệ thống cơ sở dữ liệu xử lý, lưu trữ an toàn.
+
+Trong quá trình xây dựng và kiểm thử hệ thống, chúng em đã học hỏi được rất nhiều kinh nghiệm thực tiễn khi xử lý ứng dụng trong những tình huống sử dụng đa dạng. Chẳng hạn như việc tối ưu hóa giao diện hiển thị khi xoay ngang điện thoại hoặc thích ứng trên máy tính bảng, đảm bảo tính liên tục của dữ liệu khi mất kết nối mạng thông qua cơ chế lưu trữ cục bộ, cũng như xử lý đồng bộ trạng thái đơn hàng thời gian thực. Các tình huống thực tế này là cơ sở quan trọng giúp chúng em rèn luyện tư duy kỹ thuật và kiểm chứng lại các quyết định thiết kế kiến trúc của mình.
+
+Dù đã có nhiều cố gắng, đề tài khó tránh khỏi những thiếu sót nhất định. Chúng em rất mong nhận được những lời nhận xét, chỉ dẫn và góp ý quý báu của quý thầy cô để sản phẩm và kiến thức của chúng em ngày một hoàn thiện hơn.
+
+Chúng em xin chân thành cảm ơn!
 
 \newpage
 \chapter*{Lời dẫn}
 \thispagestyle{empty}
 
-TODO
+Vào giờ ra chơi hoặc giờ nghỉ trưa, sinh viên cần biết căn-tin đang bán những món nào và khi nào có thể đến quầy nhận món. Với hình thức gọi món trực tiếp, thông tin về món còn bán và tiến độ chuẩn bị thường được trao đổi tại quầy. Cùng lúc đó, nhân viên phải ghi nhận yêu cầu, chuẩn bị món và xác định đơn nào đã sẵn sàng để giao. Từ tình huống này, đề tài xây dựng một ứng dụng di động để kết nối việc đặt món của sinh viên với quá trình xử lý đơn tại căn-tin.
+
+Sinh viên có thể xem thực đơn, chọn tùy chọn của món, đặt trước, lựa chọn thanh toán tiền mặt hoặc chuyển khoản qua mã VietQR và theo dõi tiến độ trên điện thoại. Khi món đã sẵn sàng, ứng dụng hiển thị mã nhận món để sinh viên cung cấp tại quầy. Nhân viên sử dụng bảng đơn để theo dõi và cập nhật trạng thái, đồng thời có thể quản lý thực đơn và xem thống kê bán hàng. Quản trị viên sử dụng cùng ứng dụng với quyền bổ sung để thay đổi vai trò hoặc khóa, mở khóa tài khoản.
+
+Luồng đặt món cho thấy vì sao hệ thống cần phối hợp nhiều thành phần. Ứng dụng gửi yêu cầu qua giao diện lập trình ứng dụng (API), sau đó máy chủ kiểm tra dữ liệu, tính tiền và lưu đơn vào SQL Server. Firebase hỗ trợ xác thực người dùng và truyền các thay đổi trạng thái đơn đến màn hình đang theo dõi. SQLite lưu giỏ hàng và hóa đơn trên thiết bị, nhờ đó sinh viên có thể xem lại những hóa đơn đã lưu khi mất kết nối mạng.
+
+Phần Mở đầu trình bày bối cảnh, mục tiêu, phạm vi và kế hoạch thực hiện. Trong Phần Nội dung, Chương 1 giải thích cơ sở lý thuyết và lý do lựa chọn công nghệ. Chương 2 chuyển từ yêu cầu của từng vai trò sang thiết kế kiến trúc, dữ liệu, giao diện và các luồng nghiệp vụ. Các sơ đồ trong chương này minh họa cách thông tin đi từ thao tác trên điện thoại đến máy chủ và trở lại màn hình của người dùng.
+
+Chương 3 trình bày cách cài đặt các yêu cầu của học phần về giao diện thích ứng, lưu trữ SQLite, tích hợp Firebase và giao tiếp REST bất đồng bộ. Các đoạn mã, ảnh chụp màn hình và kết quả kiểm thử giúp đối chiếu từng yêu cầu với ứng dụng đã xây dựng. Phần Kết luận tổng hợp kết quả đạt được, những hạn chế và hướng phát triển. Phụ lục cung cấp hướng dẫn chạy hệ thống, danh sách các điểm truy cập API và bảng tra cứu vị trí mã nguồn tương ứng với từng yêu cầu của đề bài.
