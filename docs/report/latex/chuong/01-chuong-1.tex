@@ -1,453 +1,222 @@
 \chapter{Cơ sở lý thuyết và công nghệ sử dụng}
 
-Chương này trình bày cơ sở lý thuyết, nguyên lý hoạt động và các công nghệ chủ đạo được lựa chọn để xây dựng hệ thống Smart Campus Canteen. Nội dung tập trung làm rõ kiến trúc phân tầng của framework Flutter, ngôn ngữ lập trình Dart, các kỹ thuật thiết kế giao diện thích ứng (responsive), mô hình quản lý trạng thái, lưu trữ dữ liệu cục bộ SQLite, tích hợp nền tảng thời gian thực Firebase, giao tiếp dịch vụ web RESTful và nền tảng máy chủ ASP.NET Core kết hợp thanh toán chuyển khoản VietQR.
+Chương này trình bày cơ sở lý thuyết, nguyên lý hoạt động và các công nghệ chủ đạo được lựa chọn để xây dựng hệ thống \textit{Smart Campus Canteen}. Nội dung tập trung làm rõ kiến trúc phân tầng của framework Flutter, ngôn ngữ lập trình Dart, các kỹ thuật thiết kế giao diện thích ứng (\textit{responsive}), mô hình quản lý trạng thái và điều hướng, lưu trữ dữ liệu cục bộ SQLite, tích hợp nền tảng thời gian thực Firebase, giao tiếp dịch vụ web RESTful chuẩn RFC 9457 và nền tảng máy chủ ASP.NET Core kết hợp thanh toán chuyển khoản VietQR qua cổng payOS.
 
 \section{Nền tảng lập trình di động Flutter và ngôn ngữ Dart}
 
-Trong bối cảnh phát triển phần mềm hiện đại, lập trình ứng dụng di động đa nền tảng (cross-platform development) đã trở thành xu hướng chủ đạo nhờ khả năng tối ưu hóa chi phí, rút ngắn thời gian phát triển và duy trì một cơ sở mã nguồn duy nhất (single codebase) cho nhiều hệ điều hành. Đề tài lựa chọn framework Flutter kết hợp với ngôn ngữ lập trình Dart do Google phát triển để xây dựng ứng dụng di động Smart Campus Canteen cho cả ba vai trò người dùng trên nền tảng Android~\cite{flutter_docs}.
+Trong bối cảnh phát triển phần mềm hiện đại, lập trình ứng dụng di động đa nền tảng (\textit{cross-platform development}) giúp tối ưu hóa chi phí, rút ngắn thời gian phát triển và duy trì một cơ sở mã nguồn duy nhất (\textit{single codebase}). Đề tài lựa chọn framework Flutter kết hợp ngôn ngữ lập trình Dart do Google phát triển để xây dựng ứng dụng \textit{Smart Campus Canteen} phục vụ cả ba vai trò người dùng trên nền tảng Android~\cite{flutter_docs}.
 
 \subsection{Kiến trúc phân tầng và nguyên lý hiển thị của Flutter}
 
-Khác biệt căn bản giữa Flutter và các giải pháp đa nền tảng truyền thống (như React Native hay Apache Cordova) nằm ở cơ chế hiển thị giao diện. Thay vì sử dụng cầu nối (bridge) để ánh xạ các thành phần logic sang các widget gốc (OEM widgets) của hệ điều hành, Flutter tự quản lý toàn bộ quá trình kết xuất đồ họa trực tiếp lên màn hình thông qua bộ engine đồ họa viết bằng C/C++ (Skia hoặc Impeller)~\cite{windmill2020}.
-
-Kiến trúc tổng thể của Flutter được cấu trúc thành ba tầng phân định rõ rệt:
+Khác biệt căn bản giữa Flutter và các giải pháp đa nền tảng truyền thống nằm ở cơ chế kết xuất giao diện. Thay vì sử dụng cầu nối (\textit{bridge}) ánh xạ sang các widget gốc (\textit{OEM widgets}) của hệ điều hành, Flutter tự quản lý toàn bộ quá trình vẽ đồ họa trực tiếp lên bề mặt hiển thị bằng engine C/C++ (Skia hoặc Impeller) với tần số quét ổn định 60--120 khung hình/giây~\cite{windmill2020}. Kiến trúc tổng thể của Flutter gồm ba tầng phân định rõ rệt~\cite{napoli2019}:
 \begin{itemize}
-  \item \emph{Tầng nhúng (Embedder):} Được viết bằng ngôn ngữ đặc thù của từng hệ điều hành (Java/Kotlin trên Android, Objective-C/Swift trên iOS). Tầng này chịu trách nhiệm khởi tạo môi trường, cấp phát bề mặt vẽ (surface), xử lý các sự kiện vòng đời ứng dụng và kết nối các dịch vụ phần cứng bản địa.
-  \item \emph{Tầng động cơ (Engine):} Được phát triển bằng C/C++, bao gồm máy ảo Dart (Dart VM), thư viện kết xuất văn bản (HarfBuzz) và nhân đồ họa Skia/Impeller. Engine nhận lệnh từ tầng trên và vẽ trực tiếp các điểm ảnh (pixel) lên màn hình với tần số quét 60 khung hình/giây (fps) hoặc 120 fps.
-  \item \emph{Tầng khung làm việc (Framework):} Được viết hoàn toàn bằng Dart, cung cấp toàn bộ API mà lập trình viên tương tác hàng ngày, bao gồm thư viện giao diện Material và Cupertino, hệ thống Widget, hệ thống kết xuất đồ họa (Rendering), xử lý hoạt họa (Animation) và cử chỉ (Gestures)~\cite{napoli2019}.
+  \item \emph{Tầng nhúng (Embedder):} Viết bằng ngôn ngữ đặc thù của từng hệ điều hành (Java/Kotlin trên Android), chịu trách nhiệm khởi tạo môi trường, cấp phát bề mặt vẽ (\textit{surface}), xử lý sự kiện vòng đời ứng dụng và kết nối phần cứng bản địa.
+  \item \emph{Tầng động cơ (Engine):} Xây dựng bằng C/C++, tích hợp máy ảo Dart (\textit{Dart VM}), thư viện kết xuất văn bản (\textit{HarfBuzz}) và nhân đồ họa \textit{Skia/Impeller} để thực thi lệnh vẽ xuống điểm ảnh màn hình.
+  \item \emph{Tầng khung làm việc (Framework):} Viết hoàn toàn bằng Dart, cung cấp toàn bộ API mà lập trình viên tương tác hằng ngày gồm thư viện Material và Cupertino, hệ thống Widget, cơ chế bố cục (\textit{Rendering}), hoạt họa (\textit{Animation}) và cử chỉ (\textit{Gestures}).
 \end{itemize}
 
-Về nguyên lý hiển thị, Flutter vận hành theo mô hình lập trình giao diện khai báo (Declarative UI), trong đó trạng thái giao diện tại mỗi thời điểm là một hàm phụ thuộc vào trạng thái dữ liệu nội tại, mô tả qua công thức:
+Về nguyên lý hiển thị, Flutter vận hành theo mô hình giao diện khai báo (\textit{Declarative UI}), trong đó trạng thái giao diện tại mỗi thời điểm là một hàm phụ thuộc vào trạng thái dữ liệu nội tại:
 \begin{equation}
 UI = f(State)
 \end{equation}
-
-Khi trạng thái thay đổi, hệ thống sẽ thực hiện vẽ lại giao diện thông qua sự phối hợp đồng bộ giữa ba cấu trúc cây (Three-Tree Architecture):
+Khi trạng thái thay đổi, hệ thống thực hiện cập nhật tối thiểu thông qua sự phối hợp giữa ba cấu trúc cây (\textit{Three-Tree Architecture}):
 \begin{itemize}
-  \item \emph{Cây Widget (Widget Tree):} Tập hợp các đối tượng bất biến (immutable), đóng vai trò như một bản vẽ thiết kế (blueprint) gọn nhẹ mô tả hình thái giao diện người dùng.
-  \item \emph{Cây Element (Element Tree):} Tập hợp các đối tượng có thể biến đổi (mutable), biểu diễn thể hiện sống thực tế của widget trong bộ nhớ và quản lý vòng đời của trạng thái giao diện.
-  \item \emph{Cây RenderObject (RenderObject Tree):} Tập hợp các đối tượng chịu trách nhiệm trực tiếp về mặt hình học, tính toán kích thước bao (layout), vị trí tương đối và thực hiện các thao tác vẽ (paint) lên màn hình.
+  \item \emph{Cây Widget (\textit{Widget Tree}):} Tập hợp các đối tượng bất biến (\textit{immutable}), đóng vai trò như bản vẽ mô tả cấu trúc giao diện gọn nhẹ.
+  \item \emph{Cây Element (\textit{Element Tree}):} Tập hợp các thể hiện sống trong bộ nhớ quản lý vòng đời trạng thái và thực hiện so khớp sự khác biệt (\textit{diffing}).
+  \item \emph{Cây RenderObject (\textit{RenderObject Tree}):} Thực hiện tính toán hình học, kích thước bao (\textit{layout}), tọa độ tương đối và vẽ (\textit{paint}) trực tiếp lên màn hình. Nhờ tầng Element tái sử dụng các nút không đổi, ứng dụng duy trì cuộn mượt ngay trên các dòng điện thoại tầm trung của sinh viên.
 \end{itemize}
-
-Nhờ cơ chế so khớp thông minh tại tầng Element, khi một widget được cấu hình lại, Flutter không tạo mới toàn bộ hệ thống đồ họa mà chỉ cập nhật các thuộc tính thay đổi trên \textit{RenderObject} tương ứng. Điều này giúp ứng dụng Smart Campus Canteen duy trì hiệu năng kết xuất đồ họa ổn định, giao diện cuộn mượt mà ngay cả trên các dòng điện thoại thông minh tầm trung của sinh viên.
 
 \subsection{Vòng đời của StatelessWidget và StatefulWidget}
 
-Mọi thành phần giao diện trong Flutter đều được xây dựng từ đơn vị cơ bản là Widget. Dựa trên khả năng lưu giữ và biến đổi trạng thái trong quá trình thực thi, Flutter phân chia widget thành hai loại cơ bản:
-
-\textbf{1. StatelessWidget:}
-Là những widget phi trạng thái, mang tính bất biến kể từ thời điểm được khởi tạo. Giao diện của \textit{StatelessWidget} hoàn toàn phụ thuộc vào các tham số truyền vào từ widget cha thông qua hàm khởi tạo (constructor). Phương thức duy nhất cần hiện thực là \textit{build(BuildContext context)}, được gọi khi widget lần đầu được đưa vào cây hiển thị hoặc khi widget cha tái cấu hình. Trong đề tài, \textit{StatelessWidget} được áp dụng cho các thành phần giao diện tĩnh như biểu tượng, nhãn tiêu đề, thanh trạng thái hoặc các thẻ hiển thị thông tin không biến đổi.
-
-\textbf{2. StatefulWidget:}
-Là những widget có trạng thái (State), được sử dụng khi giao diện cần thay đổi linh hoạt để phản hồi lại các tương tác của người dùng (nhập liệu, chạm nút) hoặc các luồng dữ liệu thời gian thực được đẩy về từ hệ thống mạng. Một \textit{StatefulWidget} được tách thành hai lớp riêng biệt: lớp widget bất biến kế thừa từ \textit{StatefulWidget} và lớp quản lý trạng thái động kế thừa từ \textit{State<T>}.
-
-Vòng đời của một đối tượng \textit{State} diễn ra tuần tự qua các giai đoạn then chốt sau~\cite{windmill2020}:
+Mọi thành phần hiển thị trong Flutter đều kế thừa từ một trong hai loại Widget cơ bản~\cite{windmill2020}:
 \begin{itemize}
-  \item \emph{createState():} Được kích hoạt ngay khi framework yêu cầu tạo một thể hiện của widget trên cây giao diện, khởi tạo đối tượng \textit{State} đi kèm.
-  \item \emph{initState():} Phương thức được gọi duy nhất một lần trong suốt vòng đời của đối tượng State, diễn ra ngay sau khi State được gắn kết với \textit{BuildContext}. Đây là vị trí chuẩn xác nhất để khởi tạo các biến nội tại, đăng ký bộ lắng nghe sự kiện, tạo các bộ điều khiển nhập liệu (\textit{TextEditingController}), bộ điều khiển cuộn trang (\textit{ScrollController}) hoặc kích hoạt tác vụ tải dữ liệu một lần từ máy chủ.
-  \item \emph{didChangeDependencies():} Kích hoạt ngay sau \textit{initState()} và được gọi lại mỗi khi có một đối tượng phụ thuộc (\textit{InheritedWidget} như \textit{MediaQuery}, \textit{ThemeData}, hay \textit{Provider}) thay đổi giá trị.
-  \item \emph{build():} Phương thức trung tâm trả về cây widget con. \textit{build()} được thực thi lặp lại nhiều lần trong suốt vòng đời: sau \textit{initState()}, sau \textit{didChangeDependencies()}, hoặc bất kỳ khi nào hàm \textit{setState()} được lập trình viên gọi để báo hiệu trạng thái nội tại đã thay đổi.
-  \item \emph{didUpdateWidget():} Được gọi khi widget cha tái dựng và cung cấp một widget mới có cùng kiểu \textit{runtimeType} và \textit{Key} nhằm cho phép đối tượng \textit{State} cập nhật lại các thuộc tính mới nhận từ widget cha.
-  \item \emph{deactivate():} Kích hoạt khi đối tượng Element bị tháo gỡ tạm thời khỏi cây giao diện.
-  \item \emph{dispose():} Giai đoạn kết thúc vòng đời của đối tượng State, được gọi khi widget bị gỡ bỏ vĩnh viễn khỏi cây. Tại đây, lập trình viên bắt buộc phải hủy bỏ các bộ lắng nghe stream, hủy timer và giải phóng toàn bộ tài nguyên bộ nhớ (gọi \textit{controller.dispose()}) để ngăn chặn triệt để lỗi rò rỉ bộ nhớ (memory leaks).
+  \item \emph{\textit{StatelessWidget}:} Widget phi trạng thái và bất biến sau khi khởi tạo; giao diện phụ thuộc hoàn toàn vào tham số truyền qua hàm dựng (\textit{constructor}) thông qua phương thức \textit{build(BuildContext context)}. Lớp này được dùng cho nhãn tiêu đề, biểu tượng, huy hiệu và thẻ thông tin tĩnh.
+  \item \emph{\textit{StatefulWidget}:} Widget có trạng thái động tách thành lớp widget bất biến và lớp quản lý trạng thái \textit{State<T>}. Vòng đời của đối tượng \textit{State} diễn ra tuần tự qua bảy giai đoạn:
+  \begin{enumerate}
+    \item \textit{createState():} Khởi tạo đối tượng \textit{State} ngay khi widget được đưa vào cây giao diện.
+    \item \textit{initState():} Gọi duy nhất một lần sau khi gắn với \textit{BuildContext}; dùng để khởi tạo biến nội tại, \textit{TextEditingController}, \textit{ScrollController}, đăng ký bộ lắng nghe hoặc tạo đối tượng \textit{Future} tải dữ liệu ban đầu.
+    \item \textit{didChangeDependencies():} Kích hoạt sau \textit{initState()} và gọi lại mỗi khi các đối tượng phụ thuộc (\textit{InheritedWidget} như \textit{MediaQuery}, \textit{ThemeData}, \textit{Provider}) thay đổi.
+    \item \textit{build():} Trả về cây widget con; chạy sau \textit{initState()}, sau \textit{didChangeDependencies()} hoặc bất kỳ khi nào gọi \textit{setState()}.
+    \item \textit{didUpdateWidget():} Gọi khi widget cha tái dựng với cùng kiểu \textit{runtimeType} và \textit{Key} để cập nhật thuộc tính mới.
+    \item \textit{deactivate():} Kích hoạt khi đối tượng \textit{Element} bị tháo tạm thời khỏi cây hiển thị.
+    \item \textit{dispose():} Kết thúc vòng đời khi widget bị gỡ bỏ vĩnh viễn; bắt buộc hủy các controller, timer và bộ lắng nghe stream để ngăn chặn triệt để rò rỉ bộ nhớ (\textit{memory leaks}).
+  \end{enumerate}
 \end{itemize}
-
-Trong ứng dụng Smart Campus Canteen, các màn hình biểu mẫu như Đăng nhập, Thêm/sửa món ăn, Bộ lọc thực đơn đều được cài đặt dưới dạng \textit{StatefulWidget} nhằm quản lý vòng đời của bộ điều khiển bàn phím và bộ lắng nghe sự kiện cuộn trang.
+Trong \textit{Smart Campus Canteen}, toàn bộ các màn hình biểu mẫu (\textit{LoginScreen}, \textit{CheckoutScreen}, \textit{FoodFormScreen}) và màn hình cuộn phân trang (\textit{MenuScreen}, \textit{UsersScreen}) đều tuân thủ quy tắc giải phóng bộ điều khiển trong \textit{dispose()} và khởi tạo \textit{Future} trong \textit{initState()} nhằm tránh gọi lại API mỗi lần vẽ lại giao diện.
 
 \subsection{Lập trình bất đồng bộ trong ngôn ngữ Dart}
 
-Ngôn ngữ lập trình Dart được tối ưu hóa đặc biệt cho việc xây dựng giao diện tương tác nhờ mô hình thực thi đơn luồng (Single-thread Execution) kết hợp kiến trúc Bộ lặp sự kiện (Event Loop)~\cite{dart_tour}. Một luồng thực thi trong Dart được gọi là một \emph{Isolate}, sở hữu vùng nhớ riêng biệt hoàn toàn và không chia sẻ bộ nhớ với các isolate khác, nhờ đó loại bỏ nguy cơ tranh chấp tài nguyên (race condition) ở mức bộ nhớ.
-
-Để xử lý đồng thời nhiều thao tác tốn thời gian (truy vấn cơ sở dữ liệu SQLite, gọi HTTP REST API, giải mã JSON) mà không làm tắc nghẽn luồng xử lý giao diện chính (UI Thread), Dart sử dụng cơ chế Event Loop điều phối hai hàng đợi:
+Dart được tối ưu hóa cho giao diện tương tác nhờ mô hình thực thi đơn luồng kết hợp kiến trúc Vòng lặp sự kiện (\textit{Event Loop}) trên các vùng nhớ cô lập gọi là \textit{Isolate}~\cite{dart_tour}. Vì các \textit{Isolate} không chia sẻ bộ nhớ trực tiếp, hệ thống tránh được tranh chấp tài nguyên (\textit{race condition}); mọi thao tác I/O như truy vấn SQLite, gọi HTTP REST API và giải mã JSON được điều phối qua hai hàng đợi để không làm nghẽn luồng giao diện chính:
 \begin{itemize}
-  \item \emph{Hàng đợi Microtask (Microtask Queue):} Chứa các tác vụ nội bộ ngắn, cần được ưu tiên xử lý khẩn cấp trước khi chu trình lặp sự kiện tiếp theo bắt đầu.
-  \item \emph{Hàng đợi Sự kiện (Event Queue):} Chứa các sự kiện phát sinh từ bên ngoài như sự kiện chạm màn hình, thao tác nhập xuất tệp (I/O), tín hiệu từ bộ hẹn giờ (Timer) hoặc dữ liệu nhận được từ kết nối mạng.
+  \item \emph{Hàng đợi Microtask (\textit{Microtask Queue}):} Chứa các tác vụ nội bộ ngắn cần ưu tiên hoàn tất trước chu trình sự kiện kế tiếp.
+  \item \emph{Hàng đợi Sự kiện (\textit{Event Queue}):} Chứa các sự kiện từ bên ngoài như chạm màn hình, đọc/ghi đĩa, bộ hẹn giờ (\textit{Timer}) và dữ liệu phản hồi mạng.
 \end{itemize}
 
-Trong mô hình này, Dart cung cấp hai cấu trúc dữ liệu cốt lõi để biểu diễn các tác vụ bất đồng bộ:
-
-\textbf{1. Đối tượng Future và cú pháp async/await:}
-\textit{Future} đại diện cho kết quả của một phép tính toán hoặc thao tác I/O chưa hoàn thành ở thời điểm hiện tại nhưng sẽ trả về giá trị (hoặc ném ra ngoại lệ) tại một thời điểm xác định trong tương lai. Để tránh rơi vào hiện tượng lồng nhau phức tạp của các hàm gọi lại (callback hell) khi sử dụng \textit{.then()} và \textit{.catchError()}, cú pháp \textit{async}/\textit{await} cho phép viết các đoạn mã bất đồng bộ theo phong cách tuần tự tuyến tính. Khi gặp từ khóa \textit{await}, Dart sẽ tạm ngắt hàm hiện tại, đẩy phần còn lại vào Event Queue và nhường quyền điều khiển cho UI Thread tiếp tục vẽ giao diện.
-
-\textbf{2. Luồng dữ liệu Stream, hàm tạo async* và từ khóa yield*:}
-Khác với \textit{Future} vốn chỉ trả về một giá trị đơn lẻ một lần, \textit{Stream} đại diện cho một chuỗi liên tục các sự kiện hoặc phần tử bất đồng bộ được phát ra theo thời gian. \textit{Stream} là nền tảng cốt lõi của kiến trúc phản ứng (Reactive Programming) trong Flutter.
-
-Để khởi tạo một stream dữ liệu tùy biến, Dart hỗ trợ hàm tạo luồng với từ khóa \textit{async*} kết hợp cùng cơ chế phát dữ liệu:
+Hai cấu trúc bất đồng bộ nền tảng gồm:
 \begin{itemize}
-  \item \emph{yield:} Phát ra một giá trị đơn lẻ vào luồng dữ liệu của Stream.
-  \item \emph{yield*:} Chuyển tiếp và ủy quyền (delegate) toàn bộ việc phát dữ liệu cho một Stream khác có sẵn.
+  \item \emph{\textit{Future} và cú pháp \textit{async/await}:} \textit{Future} đại diện cho kết quả trả về một lần của tác vụ chưa hoàn thành. Cú pháp \textit{async/await} cho phép viết mã bất đồng bộ theo phong cách tuyến tính thay cho \textit{.then()} lồng nhau (\textit{callback hell}); khi gặp \textit{await}, Dart tạm nhường quyền điều khiển cho UI Thread tiếp tục vẽ giao diện.
+  \item \emph{\textit{Stream}, hàm tạo \textit{async*} và từ khóa \textit{yield*}:} Khác với \textit{Future} chỉ trả về một giá trị, \textit{Stream} phát liên tục một chuỗi sự kiện theo thời gian, là nền tảng của kiến trúc phản ứng. Từ kinh nghiệm triển khai đề tài, khi lắng nghe Firebase Realtime Database, việc dùng vòng lặp \textit{await for} bên trong hàm \textit{async*} giữ bộ lắng nghe treo tới lần \textit{yield} tiếp theo khi đóng màn hình hoặc đăng xuất, gây lỗi \textit{permission-denied}. Giải pháp trong \textit{RealtimeService} là dùng toán tử ủy quyền \textit{yield*} kết hợp \textit{.map()} để lệnh hủy đăng ký từ \textit{StreamBuilder} truyền thẳng xuống kết nối Firebase ngay lập tức.
 \end{itemize}
+Bảng~\ref{tab:so_sanh_future_stream} đối chiếu đặc trưng kỹ thuật và phạm vi sử dụng giữa hai cấu trúc này trong hệ thống.
 
-Trong quá trình phát triển hệ thống Smart Campus Canteen, nhóm tác giả đã rút ra một bài học kinh nghiệm kỹ thuật rất quan trọng về việc sử dụng stream. Ban đầu, khi lắng nghe sự kiện thay đổi trạng thái đơn hàng từ Firebase Realtime Database, nếu sử dụng vòng lặp \textit{await for (final event in databaseRef.onValue)} bên trong hàm \textit{async*} để \textit{yield} từng phần tử, luồng lặp sẽ giữ chặt kết nối và bộ lắng nghe không bị hủy kịp thời khi màn hình bị đóng hoặc khi người dùng đăng xuất. Điều này dẫn đến việc client tiếp tục cố gắng đọc dữ liệu trái phép trong trạng thái chưa xác thực và gây ra lỗi \textit{permission-denied} trên Firebase.
-
-Giải pháp tối ưu đã được áp dụng trong lớp \textit{RealtimeService} là chuyển đổi sang sử dụng từ khóa \textit{yield*} kết hợp với phương thức biến đổi dữ liệu \textit{.map()} của Stream. Cơ chế này đảm bảo rằng khi widget \textit{StreamBuilder} trên giao diện người dùng hủy đăng ký (unmount), kết nối lắng nghe tầng dưới của Firebase cũng sẽ được tự động giải phóng tức thời, ngăn ngừa xung đột phiên làm việc và đảm bảo tính bảo mật của hệ thống.
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu Future và Stream trong lập trình bất đồng bộ Dart/Flutter}\label{tab:so_sanh_future_stream}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.4cm}|>{\raggedright\arraybackslash}m{4.6cm}|L|}
+\hline
+\textbf{Tiêu chí so sánh} & \textbf{Future (\textit{async/await})} & \textbf{Stream (\textit{async*/yield*})} \\ \hline
+Số lượng kết quả & Một giá trị đơn lẻ hoặc một lỗi duy nhất khi hoàn tất. & Chuỗi sự kiện liên tiếp theo thời gian cho tới khi đóng kênh. \\ \hline
+Widget kết hợp UI & \textit{FutureBuilder} (bọc trong \textit{AsyncValueView<T>}). & \textit{StreamBuilder} (theo dõi đơn hàng, bảng bếp Kanban). \\ \hline
+Quản lý giải phóng & Tự kết thúc sau khi hoàn tất; kiểm tra \textit{mounted} trước \textit{setState}. & Hủy đăng ký (\textit{cancel()}) qua \textit{dispose()} hoặc toán tử \textit{yield*}. \\ \hline
+Ứng dụng thực tế & Gọi REST API (\textit{/api/foods}), truy vấn SQLite DAO. & Lắng nghe Firebase RTDB \textit{/orders}, \textit{/notifications} và \textit{authStateChanges()}. \\ \hline
+\end{tabularx}
+\end{table}}
 
 \section{Xây dựng giao diện thích ứng và thiết kế hệ thống}
 
-Trong hệ sinh thái thiết bị di động Android, sự phân mảnh phần cứng đặt ra thách thức lớn đối với việc phát triển giao diện người dùng. Các thiết bị thực tế rất đa dạng về kích thước vật lý, độ phân giải màn hình, tỷ lệ khung hình và mật độ điểm ảnh (dpi), từ điện thoại màn hình nhỏ, điện thoại gập, cho đến máy tính bảng cỡ lớn. Do đó, một ứng dụng chất lượng cao không chỉ đơn thuần co giãn tỷ lệ đồ họa mà bắt buộc phải áp dụng tư duy thiết kế giao diện thích ứng (Responsive and Adaptive Design), cho phép tái cơ cấu linh hoạt các khối thông tin để mang lại trải nghiệm tối ưu nhất cho từng kích thước hiển thị~\cite{flutter_docs}.
+Sự phân mảnh thiết bị Android đòi hỏi ứng dụng không chỉ co giãn đồ họa đơn thuần mà phải tái cơ cấu linh hoạt các khối thông tin theo kích thước và hướng xoay màn hình~\cite{flutter_docs}.
 
 \subsection{Các widget điều chỉnh bố cục thích ứng trong Flutter}
 
-Để giải quyết bài toán thích ứng đa kích thước và hướng xoay mà không cần viết các bộ mã giao diện tách biệt, Flutter cung cấp một hệ thống widget điều khiển bố cục mạnh mẽ. Trong đề tài, bốn widget thích ứng cốt lõi được kết hợp chặt chẽ bao gồm:
-
-\textbf{1. MediaQuery:}
-\textit{MediaQuery} cho phép cây widget con truy xuất thông tin trạng thái vật lý cấp cao của toàn bộ cửa sổ ứng dụng thông qua đối tượng \textit{MediaQueryData}. Các thông số quan trọng bao gồm:
+Đề tài phối hợp chặt chẽ bốn widget điều khiển bố cục thích ứng cốt lõi:
 \begin{itemize}
-  \item Kích thước hiển thị của màn hình qua phương thức \textit{MediaQuery.sizeOf(context)}.
-  \item Hướng xoay của thiết bị thông qua \textit{MediaQuery.orientationOf(context)}.
-  \item Vùng đệm an toàn (\textit{padding}, \textit{viewInsets}) giúp giao diện tự động thụt lùi để tránh va chạm với các phần cứng đặc thù như camera đục lỗ (notch), tai thỏ hoặc thanh điều hướng ảo của hệ điều hành.
-  \item Tỷ lệ phóng đại phông chữ trợ năng (\textit{textScaler}): Sinh viên có thể tùy chỉnh cỡ chữ hệ thống trên cài đặt điện thoại lớn hơn bình thường (120\%--130\%). Ứng dụng đã sử dụng \textit{MediaQuery} trong \textit{app.dart} để giới hạn ngưỡng tỷ lệ chữ tối đa, đảm bảo chữ số và nhãn nút bấm không bị vỡ bố cục hiển thị.
+  \item \emph{\textit{MediaQuery}:} Truy xuất thông số vật lý toàn cục của cửa sổ ứng dụng qua \textit{MediaQueryData}, gồm kích thước hiển thị (\textit{sizeOf}), hướng xoay (\textit{orientationOf}), vùng đệm an toàn tránh tai thỏ/bàn phím ảo (\textit{padding}, \textit{viewInsets}) và tỷ lệ phóng đại cỡ chữ trợ năng (\textit{textScaler}). Lớp gốc \textit{app.dart} dùng \textit{MediaQuery} khống chế ngưỡng \textit{textScaler} khi người dùng đặt cỡ chữ hệ thống lên 120\%--130\%, còn \textit{auth\_layout.dart} tận dụng \textit{viewInsets} để đẩy biểu mẫu lên trên bàn phím ảo.
+  \item \emph{\textit{LayoutBuilder}:} Cung cấp đối tượng \textit{BoxConstraints} đại diện bề rộng và bề cao tối đa mà widget cha cấp phát (\textit{constraints.maxWidth}). Nhờ tính cục bộ cao, \textit{LayoutBuilder} được dùng trong \textit{ResponsiveShell} để đổi \textit{NavigationBar} đáy sang \textit{NavigationRail} cạnh trái từ $600\text{ dp}$; trong \textit{menu\_screen.dart} để chia lưới món 2 đến 5 cột theo lớp \textit{Breakpoints}; và trong \textit{order\_board\_screen.dart} để chuyển bảng bếp từ 3 tab cuộn sang 3 cột Kanban đặt cạnh nhau.
+  \item \emph{\textit{OrientationBuilder}:} Phát hiện chuyển đổi giữa hướng dọc (\textit{Orientation.portrait}) và hướng ngang (\textit{Orientation.landscape}) để tái cấu trúc màn hình thành hai cột song song tại chi tiết món (\textit{food\_detail\_screen.dart}: ảnh bên trái, tùy chọn bên phải) và theo dõi đơn hàng (\textit{order\_screen.dart}: mã nhận món bên trái, dòng thời gian bên phải).
+  \item \emph{\textit{FittedBox}:} Sử dụng chế độ \textit{BoxFit.scaleDown} cho mã nhận món cỡ lớn (\textit{\#A12}), tổng tiền tại màn hình thanh toán (\textit{checkout\_screen.dart}) và các thẻ số liệu doanh thu, bảo đảm số liệu tự co vừa khung mà không bị cắt cụt hay tràn pixel (\textit{RenderFlex overflowed}).
 \end{itemize}
-
-\textbf{2. LayoutBuilder:}
-Khác biệt bản chất với \textit{MediaQuery} (vốn cung cấp kích thước của toàn bộ màn hình thiết bị), \textit{LayoutBuilder} đóng vai trò lắng nghe và cung cấp đối tượng \textit{BoxConstraints} đại diện cho không gian bề rộng và bề cao tối đa mà widget cha cho phép widget con sử dụng (\textit{constraints.maxWidth}, \textit{constraints.maxHeight}). 
-
-Nhờ đó, \textit{LayoutBuilder} mang tính cục bộ và linh hoạt cao. Ứng dụng Smart Campus Canteen sử dụng \textit{LayoutBuilder} tại nhiều phân hệ trọng yếu:
-\begin{itemize}
-  \item Trong khung điều hướng \textit{ResponsiveShell}: Nếu bề rộng khả dụng nhỏ hơn 600dp, ứng dụng hiển thị thanh điều hướng đáy (\textit{BottomNavigationBar}); khi bề rộng từ 600dp trở lên (máy tính bảng hoặc màn hình ngang), giao diện tự động chuyển thành thanh điều hướng bên (\textit{NavigationRail}) nhằm tận dụng tối đa chiều ngang.
-  \item Trong màn hình thực đơn (\textit{menu\_screen.dart}): Số cột của lưới món ăn tự động điều chỉnh mượt mà từ 2 cột (khi chiều rộng $< 600\text{dp}$), 3 cột (từ $600\text{dp}$ đến $899\text{dp}$), 4 cột (từ $900\text{dp}$ đến $1199\text{dp}$) và 5 cột (khi $\ge 1200\text{dp}$) theo cấu hình trong lớp \textit{Breakpoints}.
-  \item Trong bảng điều phối đơn hàng của nhân viên (\textit{order\_board\_screen.dart}): Bề rộng hẹp hiển thị dạng 3 tab chuyển đổi; khi ở máy tính bảng, \textit{LayoutBuilder} kích hoạt hiển thị đồng thời cả 3 cột Kanban (Đã nhận -- Đang nấu -- Mời nhận món) trên cùng một màn hình.
-\end{itemize}
-
-\textbf{3. OrientationBuilder:}
-\textit{OrientationBuilder} chuyên trách việc phát hiện sự thay đổi hướng hiển thị của không gian chứa, phân biệt rõ giữa hướng dọc (\textit{Orientation.portrait}) và hướng ngang (\textit{Orientation.landscape}). Khi người dùng xoay ngang điện thoại, chiều cao màn hình bị thu hẹp đáng kể trong khi chiều ngang mở rộng. Nếu giữ nguyên bố cục một cột cuộn dọc, sinh viên sẽ phải cuộn trang rất nhiều để xem nội dung.
-
-Ứng dụng sử dụng \textit{OrientationBuilder} để tái cấu trúc bố cục thành 2 cột song song khi xoay ngang:
-\begin{itemize}
-  \item Tại màn hình chi tiết món ăn (\textit{food\_detail\_screen.dart}): Hướng dọc hiển thị ảnh lớn ở trên và nội dung cuộn ở dưới; khi xoay ngang, ảnh món ăn chiếm cố định nửa bên trái, còn danh sách tùy chọn món và nút thêm vào giỏ hàng nằm ở nửa bên phải.
-  \item Tại màn hình theo dõi đơn hàng (\textit{order\_screen.dart}): Khi xoay ngang, mã nhận món (pickup code) cỡ lớn được ghim nổi bật ở cột bên trái, chi tiết hóa đơn và dòng thời gian trạng thái nằm ở cột bên phải.
-\end{itemize}
-
-\textbf{4. FittedBox:}
-\textit{FittedBox} là widget hỗ trợ co giãn tỷ lệ (scale) kích thước của phần tử con nhằm đảm bảo nội dung luôn nằm trọn vẹn bên trong kích thước hộp giới hạn, ngăn ngừa tuyệt đối lỗi tràn pixel giao diện (\textit{RenderFlex overflowed}). 
-
-Trong đề tài, \textit{FittedBox} với chế độ co giãn \textit{BoxFit.scaleDown} được đặt tại các vị trí hiển thị dữ liệu quan trọng như: mã nhận món cỡ lớn (ví dụ: mã \texttt{\#A12}), tổng số tiền thanh toán tại màn hình xác nhận (\textit{checkout\_screen.dart}) và các thẻ tổng quan số liệu doanh thu. Ngay cả khi màn hình có kích thước cực nhỏ hoặc người dùng phóng to cỡ chữ hệ thống, số tiền và mã đơn vẫn tự động thu nhỏ tỷ lệ vừa khít khung thẻ mà không bao giờ bị cắt cụt hay tràn viền.
 
 \subsection{Hệ thống thiết kế Material Design 3 và quản lý chủ đề}
 
-Giao diện của ứng dụng được xây dựng tuân thủ chặt chẽ ngôn ngữ thiết kế Material Design 3 (Material You) do Google phát triển~\cite{material3}. Hệ thống thiết kế được đóng gói tập trung trong lớp \textit{AppTheme}, mang lại tính nhất quán cao về màu sắc, kiểu chữ, khoảng cách và khả năng thích ứng linh hoạt giữa hai chế độ giao diện Sáng (Light Mode) và Tối (Dark Mode).
-
-\textbf{1. Bảng màu động và quy tắc phân bổ 60-30-10:}
-Bảng màu của hệ thống được khởi tạo thông qua phương thức \textit{ColorScheme.fromSeed} với màu hạt giống chủ đạo là màu cam thương hiệu căn-tin (\textit{AppPalette.brand}). Từ màu hạt giống này, hệ thống thuật toán tự động sinh ra dải sắc độ hài hòa cho toàn bộ các vai trò màu: màu chính (\textit{primary}), màu bề mặt (\textit{surface}), màu chữ trên nền (\textit{onSurface}), và màu viền phụ trợ (\textit{outlineVariant}).
-
-Ứng dụng áp dụng nghiêm ngặt quy tắc phân bổ màu sắc 60-30-10 trong thiết kế giao diện:
+Giao diện tuân thủ ngôn ngữ thiết kế Material Design 3~\cite{material3} đóng gói trong lớp \textit{AppTheme} (\textit{app\_theme.dart}):
 \begin{itemize}
-  \item 60\% không gian hiển thị dành cho màu chủ đạo nền tảng (\textit{background}, \textit{surface}): gam màu sáng nhã nhặn hoặc xám tối trung tính, tạo không gian thị giác sạch sẽ, thoáng đãng.
-  \item 30\% diện tích dành cho màu phụ trợ: màu văn bản nội dung, các đường kẻ ngăn cách nhẹ và màu thẻ bao ngoài.
-  \item 10\% điểm nhấn thị giác dành cho màu cam thương hiệu: tập trung vào các nút hành động chính (Kêu gọi hành động -- Call to action), nút đặt món, huy hiệu thông báo và trạng thái đang chọn.
+  \item \emph{Bảng màu động và quy tắc 60--30--10:} Khởi tạo từ màu cam thương hiệu (\textit{AppPalette.brand = \#F57C00}) qua \textit{ColorScheme.fromSeed}, phân bổ 60\% không gian cho màu nền trung tính ấm, 30\% cho văn bản/đường phân cách và 10\% cho các nút hành động chính (CTA), huy hiệu thông báo.
+  \item \emph{Chủ đề Sáng và Tối (\textit{Light/Dark Mode}):} Giao diện Tối dùng gam xám than ấm (\textit{AppPalette.darkBackground}, \textit{darkSurface}) thay cho đen tuyệt đối \textit{\#000000} để giảm độ tương phản gắt và tiết kiệm pin màn hình AMOLED. Tùy chọn chủ đề (Sáng, Tối, Tự động) do \textit{SettingsProvider} quản lý và lưu bền vững qua \textit{shared\_preferences}.
+  \item \emph{Mở rộng chủ đề với \textit{ThemeExtension}:} Lớp \textit{AppColors} kế thừa \textit{ThemeExtension<AppColors>} bổ sung các token màu ngữ nghĩa riêng cho 5 trạng thái đơn hàng (\textit{received}, \textit{cooking}, \textit{ready}, \textit{completed}, \textit{cancelled}) tự động hoán đổi sắc độ giữa hai chế độ Sáng/Tối và đạt chuẩn tương phản WCAG.
 \end{itemize}
-
-\textbf{2. Chế độ giao diện Sáng và Tối (Light/Dark Theme):}
-Chế độ giao diện tối được thiết kế chuyên sâu nhằm nâng cao trải nghiệm thị giác vào ban đêm và tiết kiệm năng lượng cho các thiết bị sử dụng màn hình AMOLED. Ứng dụng không sử dụng màu đen tuyệt đối (\texttt{\#000000}) mà sử dụng gam màu xám than trầm (\textit{AppPalette.darkBackground} và \textit{AppPalette.darkSurface}) kết hợp độ mờ tinh chỉnh (\textit{alpha blending}) cho các lớp bề mặt nổi. Điều này giúp giảm độ tương phản quá gắt, hạn chế tình trạng mỏi mắt cho sinh viên khi sử dụng trong thời gian dài.
-
-Trạng thái lựa chọn chủ đề của người dùng (gồm 3 tùy chọn: Sáng, Tối, hoặc Tự động theo cài đặt hệ thống) được quản lý thông qua \textit{SettingsProvider} và lưu trữ bền vững vào bộ nhớ cục bộ bằng thư viện \textit{shared\_preferences}, bảo đảm ứng dụng luôn mở lại đúng giao diện mà người dùng mong muốn.
-
-\textbf{3. Mở rộng chủ đề tùy biến với ThemeExtension:}
-Trong các ứng dụng thương mại, hệ thống bảng màu tiêu chuẩn của \textit{ColorScheme} thường chỉ hỗ trợ các màu ngữ nghĩa cơ bản như \textit{error}, không đủ đáp ứng các trạng thái nghiệp vụ chuyên biệt. Đề tài đã giải quyết bài toán này bằng cách sử dụng cơ chế mở rộng chủ đề \textit{ThemeExtension} của Flutter.
-
-Lớp \textit{AppColors} được xây dựng kế thừa từ \textit{ThemeExtension<AppColors>}, bổ sung tập hợp các token màu riêng biệt cho từng trạng thái của đơn hàng trong căn-tin:
-\begin{itemize}
-  \item \textit{pending:} Gam màu cam cảnh báo biểu thị đơn hàng mới tạo đang chờ căn-tin tiếp nhận.
-  \item \textit{cooking:} Gam màu xanh dương biểu thị nhân viên đang trong quá trình chế biến món ăn.
-  \item \textit{ready:} Gam màu xanh lá tươi sáng biểu thị món ăn đã hoàn tất, mời sinh viên đến quầy nhận.
-  \item \textit{completed:} Gam màu xám trung tính biểu thị đơn hàng đã hoàn thành trọn vẹn.
-  \item \textit{cancelled:} Gam màu đỏ biểu thị đơn hàng đã bị hủy bỏ.
-\end{itemize}
-
-Thông qua việc đăng ký \textit{AppColors} vào thuộc tính \textit{extensions} của \textit{ThemeData}, các widget trên toàn bộ ứng dụng có thể dễ dàng truy xuất màu trạng thái thông qua cú pháp \textit{Theme.of(context).extension<AppColors>()}. Khi người dùng chuyển đổi giữa chủ đề Sáng và Tối, các sắc độ màu trạng thái đơn hàng này cũng tự động hoán đổi giá trị hiển thị tương ứng, đảm bảo độ tương phản đạt chuẩn trợ năng WCAG.
 
 \section{Quản lý trạng thái và điều hướng trong ứng dụng}
 
-Trong các ứng dụng di động có quy mô từ vừa đến lớn như Smart Campus Canteen, việc quản lý luồng dữ liệu (data flow), đồng bộ trạng thái giữa các màn hình và định tuyến luồng chuyển cảnh đóng vai trò quyết định đến hiệu năng, tính mở rộng và khả năng bảo trì mã nguồn. Phần này đi sâu phân tích mô hình quản lý trạng thái Provider kết hợp \textit{ChangeNotifier} và cơ chế điều hướng an toàn kiểu (type-safe routing) được áp dụng xuyên suốt ứng dụng.
-
 \subsection{Mô hình Provider và ChangeNotifier}
 
-\textbf{1. Nguyên lý phân tách logic nghiệp vụ và quản lý trạng thái:}
-Trong kiến trúc Declarative UI của Flutter, giao diện là sự phản chiếu trực tiếp của trạng thái: $UI = f(State)$. Khi trạng thái biến đổi, cây widget cần được tái kết xuất (rebuild) để cập nhật thông tin mới nhất. Tuy nhiên, nếu phụ thuộc hoàn toàn vào \textit{setState} của \textit{StatefulWidget}, dữ liệu sẽ bị giam lỏng trong phạm vi cục bộ của từng widget. Khi nhiều màn hình nằm ở các nhánh khác nhau trên cây giao diện cùng cần chia sẻ hoặc chỉnh sửa một nguồn dữ liệu duy nhất (ví dụ: giỏ hàng, thông tin tài khoản đăng nhập, trạng thái đơn hàng thời gian thực), việc truyền tham số qua lại giữa các hàm dựng (constructor parameter drilling) sẽ làm mã nguồn phân mảnh, phụ thuộc chặt và khó kiểm thử.
+Trong mô hình \textit{Declarative UI}, quản lý trạng thái chỉ bằng \textit{setState()} làm dữ liệu bị cô lập cục bộ và gây hiện tượng truyền tham số qua nhiều cấp (\textit{parameter drilling}). Đề tài sử dụng gói \textit{provider}~\cite{provider_pkg} xây dựng trên \textit{InheritedWidget} kết hợp mẫu thiết kế \textit{Observer} qua \textit{ChangeNotifier} để tách biệt hoàn toàn giao diện khỏi logic nghiệp vụ.
 
-Để giải quyết bài toán này, đề tài áp dụng thư viện \textit{provider}~\cite{provider_pkg}. Bản chất của \textit{provider} là lớp vỏ bọc tối ưu hóa (wrapper) dựa trên widget nền tảng \textit{InheritedWidget} của Flutter, kết hợp với mẫu thiết kế \textit{Observer} thông qua lớp \textit{ChangeNotifier}. Cấu trúc này mang lại các ưu thế vượt trội:
+Tập tin \textit{app\_providers.dart} khai báo hàm \textit{buildAppProviders} phục vụ đồng nhất cho cả ứng dụng thật lẫn bộ kiểm thử tự động:
 \begin{itemize}
-  \item \emph{Tách biệt triệt để giao diện và nghiệp vụ:} Toàn bộ logic tính toán tiền giỏ hàng, gọi API máy chủ, lắng nghe Firebase hay ghi đè bộ nhớ cục bộ SQLite được đóng gói hoàn toàn bên trong các lớp Provider riêng biệt (\textit{CartProvider}, \textit{AuthProvider}, \textit{OrdersProvider}, \textit{MenuProvider}). Lớp giao diện (View/Screen) chỉ đóng vai trò hiển thị và phát tín hiệu người dùng.
-  \item \emph{Cơ chế phát thông báo tự động (Observer Pattern):} Các lớp quản lý nghiệp vụ kế thừa từ \textit{ChangeNotifier}. Khi thuộc tính nội tại thay đổi (ví dụ: thêm món vào giỏ, cập nhật số lượng), đối tượng phát tín hiệu bằng cách gọi phương thức \textit{notifyListeners()}. Ngay lập tức, tất cả các widget đang đăng ký lắng nghe đối tượng này sẽ được Flutter đưa vào hàng đợi tái kết xuất một cách tự động.
+  \item \emph{Dịch vụ phi trạng thái (\textit{Provider.value}):} Cung cấp \textit{ApiClient}, các lớp giao tiếp API (\textit{MenuApi}, \textit{OrderApi}, \textit{StaffApi}, \textit{StatsApi}, \textit{UserApi}), các lớp DAO và \textit{RealtimeService}.
+  \item \emph{Trạng thái độc lập (\textit{ChangeNotifierProvider}):} Quản lý cài đặt giao diện/IP (\textit{SettingsProvider}), tab đang chọn (\textit{HomeTabs}) và phiên xác thực (\textit{AuthProvider} cấu hình \textit{lazy: false} để kích hoạt \textit{authStateChanges()} ngay khi mở app).
+  \item \emph{Trạng thái phụ thuộc theo tài khoản (\textit{ChangeNotifierProxyProvider}):} Liên kết \textit{CartProvider} và \textit{OrdersProvider} với \textit{AuthProvider}. Mỗi khi sinh viên đăng xuất hoặc đổi tài khoản trên thiết bị dùng chung, \textit{attachUser(...)} tự động xóa dữ liệu cũ, nạp giỏ hàng từ SQLite theo \textit{userId} mới và chỉ mở luồng theo dõi đơn trên Firebase nếu tài khoản thuộc vai trò sinh viên.
 \end{itemize}
+Trên giao diện, hệ thống tối ưu tái kết xuất bằng cách sử dụng \textit{context.read<T>()} trong hàm xử lý bấm nút (\textit{onPressed}), \textit{context.watch<T>()} ở phạm vi widget nhỏ và \textit{context.select<T, R>()} (như lắng nghe riêng \textit{themeMode} tại \textit{app.dart}) cùng \textit{Consumer/Selector} để tránh dựng lại các widget cha đắt đỏ. Bảng~\ref{tab:so_sanh_state_flutter} tóm tắt tiêu chí lựa chọn ba cơ chế quản lý trạng thái theo phạm vi dữ liệu.
 
-\textbf{2. Kiến trúc tổ chức Provider toàn cục và đồng bộ theo phiên người dùng:}
-Trong tập tin \textit{app\_providers.dart}, hệ thống tổ chức danh sách toàn bộ các provider thông qua hàm khởi tạo \textit{buildAppProviders}, phục vụ đồng nhất cho cả luồng chạy ứng dụng thực tế (\textit{main.dart}) lẫn bộ kiểm thử tự động (\textit{test}):
-\begin{itemize}
-  \item \emph{Provider đơn thuần (\textit{Provider.value}):} Cung cấp các đối tượng bất biến hoặc dịch vụ phi trạng thái như kết nối API (\textit{ApiClient}, \textit{UserApi}, \textit{MenuApi}, \textit{OrderApi}), đối tượng truy cập cơ sở dữ liệu cục bộ (\textit{CartDao}, \textit{OrderDao}, \textit{SearchHistoryDao}) và dịch vụ mạng thời gian thực (\textit{RealtimeService}).
-  \item \emph{ChangeNotifierProvider:} Cung cấp các trạng thái có khả năng phát thông báo độc lập như \textit{SettingsProvider} (quản lý giao diện Sáng/Tối, URL máy chủ), \textit{HomeTabs} (quản lý tab đang chọn) và \textit{AuthProvider} (xác thực Firebase và tải hồ sơ từ máy chủ). Đáng chú ý, \textit{AuthProvider} được cấu hình \textit{lazy: false} để ngay khi ứng dụng khởi động, luồng lắng nghe trạng thái đăng nhập \textit{authStateChanges()} được kích hoạt tức thì.
-  \item \emph{ChangeNotifierProxyProvider:} Đây là mẫu nâng cao giải quyết triệt để bài toán phụ thuộc dữ liệu giữa các Provider. Trong ứng dụng trường học dùng chung thiết bị, dữ liệu giỏ hàng và danh sách đơn hàng phải thuộc quyền sở hữu của sinh viên đang đăng nhập. Khi người dùng đăng xuất hoặc chuyển đổi tài khoản, các provider phụ thuộc buộc phải làm sạch dữ liệu cũ và liên kết tài khoản mới. Ứng dụng khai báo:
-  \begin{itemize}
-    \item \textit{ChangeNotifierProxyProvider<AuthProvider,} \textit{CartProvider>}: Tự động gọi \textit{cart.attachUser(readyUser(auth))} mỗi khi \textit{AuthProvider} hoàn tất nạp hồ sơ. Giỏ hàng sẽ nạp các mục tương ứng từ SQLite theo định danh \textit{userId} mới.
-    \item \textit{ChangeNotifierProxyProvider<AuthProvider,} \textit{OrdersProvider>}: Tự động gọi \textit{orders.attachUser(...)}, chỉ kích hoạt luồng đồng bộ đơn hàng và lắng nghe Firebase Realtime Database nếu người dùng là Sinh viên, đồng thời hủy bỏ phiên nếu tài khoản là Nhân viên căn-tin.
-  \end{itemize}
-\end{itemize}
-
-\textbf{3. Tối ưu hóa hiệu năng kết xuất giao diện:}
-Để tránh hiện tượng toàn bộ màn hình bị rebuild lãng phí khi chỉ có một phần nhỏ dữ liệu thay đổi, ứng dụng tuân thủ nghiêm ngặt các phương thức truy xuất ngữ cảnh:
-\begin{itemize}
-  \item \textit{context.read<T>():} Chỉ lấy tham chiếu đến đối tượng mà không đăng ký lắng nghe sự kiện thay đổi. Được sử dụng độc quyền bên trong các hàm xử lý sự kiện (event handlers) như \textit{onPressed}, \textit{onTap} (ví dụ: nhấn nút gửi đánh giá hoặc nhấn tăng số lượng món).
-  \item \textit{context.watch<T>():} Đăng ký lắng nghe sự kiện thay đổi và kích hoạt rebuild toàn bộ phạm vi hàm \textit{build} của widget hiện tại khi có thông báo. Chỉ áp dụng cho các widget có phạm vi nhỏ, biệt lập.
-  \item \textit{context.select<T, R>(selector):} Cơ chế lắng nghe có chọn lọc cao cấp. Widget chỉ rebuild khi giá trị con \textit{R} được chọn bị biến đổi. Điển hình tại \textit{CanteenApp} (\textit{app.dart}), widget gốc chỉ lắng nghe thuộc tính \textit{s.themeMode} thông qua \textit{context.select<SettingsProvider, ThemeMode>((s) => s.themeMode)}, giúp tránh rebuild cây ứng dụng khi các thuộc tính cài đặt mạng khác trong \textit{SettingsProvider} thay đổi.
-  \item \textit{Consumer<T> và Selector<T, R>:} Thu hẹp phạm vi tái tạo giao diện xuống một khối widget con cụ thể trên cây giao diện, bảo vệ các widget cha đắt đỏ (như ảnh nền, tiêu đề tĩnh) khỏi việc bị dựng lại không cần thiết.
-\end{itemize}
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Phân tầng áp dụng các cơ chế quản lý trạng thái trong ứng dụng Flutter}\label{tab:so_sanh_state_flutter}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{4.4cm}|>{\raggedright\arraybackslash}m{3.4cm}|L|}
+\hline
+\textbf{Cơ chế trạng thái} & \textbf{Phạm vi sở hữu} & \textbf{Vai trò và tình huống sử dụng trong hệ thống} \\ \hline
+\textit{setState()} cục bộ & Một \textit{StatefulWidget} đơn lẻ & Dữ liệu tạm thời trên giao diện (ẩn/hiện mật khẩu, bộ đếm lùi VietQR, chỉ số bước hiện tại). \\ \hline
+\textit{ChangeNotifier\allowbreak Provider} & Toàn bộ vòng đời ứng dụng & Trạng thái dùng chung độc lập như cấu hình chủ đề/IP máy chủ (\textit{SettingsProvider}), tab điều hướng (\textit{HomeTabs}) và phiên \textit{AuthProvider}. \\ \hline
+\textit{ChangeNotifier\allowbreak ProxyProvider} & Phụ thuộc phiên đăng nhập & Tự động gọi \textit{attachUser(...)} cập nhật \textit{CartProvider} (đọc SQLite theo \textit{userId}) và \textit{OrdersProvider} (mở stream Firebase) mỗi khi đổi tài khoản. \\ \hline
+\end{tabularx}
+\end{table}}
 
 \subsection{Cơ chế điều hướng và định tuyến màn hình}
 
-\textbf{1. Mô hình điều hướng và phân định route:}
-Trong Flutter, hệ thống điều hướng quản lý ngăn xếp các trang màn hình thông qua đối tượng \textit{Navigator}. Để xây dựng ứng dụng có tính cấu trúc cao, đề tài tổ chức toàn bộ logic điều hướng tập trung tại lớp trừu tượng \textit{AppRoutes} trong tập tin \textit{app\_routes.dart}, phân chia thành hai cơ chế:
+Toàn bộ định tuyến được tập trung tại \textit{AppRoutes} (\textit{app\_routes.dart}) gồm hai cơ chế phối hợp:
 \begin{itemize}
-  \item \emph{Định tuyến tĩnh qua bảng định tuyến (\textit{routes}):} Áp dụng cho các màn hình tĩnh không đòi hỏi đối số truyền vào tại thời điểm khởi tạo, bao gồm màn hình gốc (\textit{AuthGate}), màn hình đăng ký (\textit{RegisterScreen}), tìm kiếm (\textit{SearchScreen}), món ăn yêu thích (\textit{FavoritesScreen}), thanh toán giỏ hàng (\textit{CheckoutScreen}), xem đánh giá của tôi (\textit{MyReviewsScreen}) và chỉnh sửa thông tin cá nhân (\textit{EditProfileScreen}). Các màn hình này được điều hướng đơn giản thông qua cú pháp \textit{Navigator.pushNamed(context, AppRoutes.x)}.
-  \item \emph{Định tuyến động có tham số (\textit{onGenerateRoute}):} Khi một màn hình yêu cầu truyền đối số phức tạp (complex data models), việc ép kiểu qua \textit{ModalRoute.of(context)!} \allowbreak \textit{.settings.arguments} bên trong hàm \textit{build} của widget con dễ dẫn đến lỗi lúc thực thi (runtime crash) nếu dữ liệu bị thiếu hoặc sai kiểu. Ứng dụng giải quyết triệt để vấn đề này bằng cách tập trung xử lý tại \textit{onGenerateRoute} kết hợp tính năng so khớp mẫu (pattern matching switch) hiện đại của Dart:
-  \begin{itemize}
-    \item Tuyến đường \textit{/food} tiếp nhận hai dạng đối số: đối tượng \textit{FoodRouteArgs} (chứa cả mã định danh món và dữ liệu xem trước \textit{FoodItem} giúp hiển thị ngay lập tức không cần chờ mạng) hoặc số nguyên \textit{int} đại diện cho mã món ăn. Nếu đối số không hợp lệ, hệ thống chủ động ném ngoại lệ \textit{ArgumentError} rõ ràng.
-    \item Tuyến đường \textit{/payment} và \textit{/order-placed} yêu cầu truyền đối tượng chi tiết đơn hàng \textit{OrderDetail} đã được máy chủ phản hồi để tạo mã QR thanh toán hoặc hiển thị biên nhận.
-    \item Tuyến đường \textit{/order} và \textit{/order/review} nhận chuỗi định danh đơn hàng \textit{orderId} để kết nối luồng trạng thái đơn hàng.
-  \end{itemize}
-  \item \emph{Bộ bảo vệ điều hướng (\textit{onUnknownRoute}):} Trường hợp ứng dụng nhận yêu cầu chuyển đến một route không tồn tại (do lỗi liên kết sâu hoặc cấu hình sai), thay vì làm sập ứng dụng (crash), \textit{onUnknownRoute} điều hướng người dùng đến một màn hình thông báo lỗi an toàn với nút quay trở lại trang chủ.
+  \item \emph{Định tuyến tĩnh (\textit{routes}):} Phục vụ các màn hình không cần đối số khởi tạo như \textit{AuthGate}, Đăng ký, Tìm kiếm, Yêu thích, Thanh toán, Đánh giá của tôi và Chỉnh sửa hồ sơ.
+  \item \emph{Định tuyến động an toàn kiểu (\textit{onGenerateRoute}):} Tập trung kiểm tra kiểu đối số bằng so khớp mẫu (\textit{pattern matching switch}) cho các tuyến truyền dữ liệu phức tạp như \textit{/food} (nhận \textit{FoodRouteArgs} hoặc \textit{int}), \textit{/payment} và \textit{/order-placed} (nhận \textit{OrderDetail}), \textit{/order} và \textit{/order/review} (nhận \textit{orderId}), kèm \textit{onUnknownRoute} chống sập ứng dụng khi sai đường dẫn.
 \end{itemize}
 
-\textbf{2. Cổng xác thực trạng thái tự động AuthGate:}
-Thay vì đặt màn hình đăng nhập hoặc trang chủ làm màn hình mặc định cố định, Smart Campus Canteen thiết kế lớp điều phối trung tâm mang tên \textit{AuthGate} (\textit{auth\_gate.dart}) đóng vai trò là điểm chạm đầu tiên (route \textit{'/'}). \textit{AuthGate} là một \textit{StatefulWidget} phối hợp chặt chẽ giữa \textit{StreamBuilder} lắng nghe luồng sự kiện xác thực từ \textit{AuthService.authStateChanges()} và trạng thái hồ sơ người dùng trong \textit{AuthProvider}:
-\begin{itemize}
-  \item Khi ứng dụng khởi động, nếu kết nối Firebase đang trong trạng thái chờ (\textit{ConnectionState.waiting}), màn hình chờ (\textit{Splash}) với chỉ báo vòng xoay được hiển thị.
-  \item Nếu phiên xác thực trả về rỗng (\textit{null}), người dùng được đưa về màn hình Đăng nhập (\textit{LoginScreen}).
-  \item Khi đã có tài khoản Firebase, \textit{AuthGate} chuyển tiếp đánh giá trạng thái hồ sơ nghiệp vụ từ máy chủ thông qua biến trạng thái \textit{auth.status}:
-  \begin{itemize}
-    \item \textit{needsProfile:} Tài khoản mới tạo qua Firebase nhưng chưa có bản ghi hồ sơ trên cơ sở dữ liệu máy chủ $\rightarrow$ Điều hướng đến màn hình hoàn tất hồ sơ (\textit{CompleteProfileScreen}).
-    \item \textit{locked:} Tài khoản bị khóa bởi quản trị viên $\rightarrow$ Hiển thị màn hình cảnh báo tài khoản bị khóa kèm liên hệ hỗ trợ.
-    \item \textit{error:} Lỗi kết nối mạng đến máy chủ $\rightarrow$ Hiển thị giao diện báo lỗi kèm nút bấm thử lại.
-    \item \textit{ready:} Tài khoản hợp lệ. Căn cứ vào vai trò người dùng (\textit{auth.profile!.role}), hệ thống tự động rẽ nhánh giao diện: đưa sinh viên vào khung điều hướng người học (\textit{HomeShell}) hoặc chuyển nhân viên/quản trị viên vào bảng điều phối nghiệp vụ căn-tin (\textit{StaffShell}).
-  \end{itemize}
-\end{itemize}
-Đặc biệt, cơ chế chuyển màn hình của \textit{AuthGate} xử lý đóng toàn bộ các màn hình đang mở chồng đè trên ngăn xếp (\textit{Navigator.popUntil((route) => route.isFirst)}) thông qua hàm gọi lại \textit{WidgetsBinding.instance.addPostFrameCallback}. Điều này đảm bảo rằng khi người dùng đăng xuất hoặc phiên hết hạn, toàn bộ các listener lắng nghe Firebase hay dữ liệu đơn hàng đang mở đều được hủy bỏ sạch sẽ, ngăn ngừa triệt để hiện tượng rò rỉ bộ nhớ (memory leaks) và hiển thị sai lệch thông tin bảo mật giữa các phiên làm việc.
+Cổng điều phối \textit{AuthGate} (\textit{auth\_gate.dart}) là điểm chạm đầu tiên (\textit{'/'}), kết hợp \textit{StreamBuilder} nghe \textit{authStateChanges()} với trạng thái hồ sơ trong \textit{AuthProvider} để tự động điều hướng tới Màn hình chờ (\textit{Splash}), Đăng nhập (\textit{LoginScreen}), Hoàn thiện hồ sơ (\textit{CompleteProfileScreen}), Cảnh báo khóa tài khoản, Giao diện Sinh viên (\textit{HomeShell}) hoặc Giao diện Nhân viên/Quản trị (\textit{StaffShell}), đồng thời dọn sạch ngăn xếp bằng \textit{Navigator.popUntil} khi đăng xuất để hủy sạch listener.
 
 \section{Lưu trữ dữ liệu cục bộ với SQLite}
 
-Trong quá trình vận hành tại môi trường khuôn viên đại học, kết nối mạng không dây (Wi-Fi trường học hoặc mạng 4G/5G) thường xuyên gặp phải hiện tượng chập chờn, nghẽn mạng tại các khu vực tập trung đông người như nhà ăn vào giờ cao điểm. Để đảm bảo trải nghiệm người dùng liền mạch (offline-first capability), ứng dụng Smart Campus Canteen không phụ thuộc hoàn toàn vào dịch vụ mạng từ xa mà tích hợp giải pháp lưu trữ cơ sở dữ liệu quan hệ cục bộ SQLite thông qua thư viện \textit{sqflite}~\cite{sqflite_pkg}. Phần này trình bày kiến trúc thư viện, cơ chế lưu trữ an toàn trên Android, thiết kế lược đồ toàn vẹn và mô hình truy cập dữ liệu DAO.
+Tại căn-tin trường học, mật độ truy cập cao vào giờ nghỉ thường làm suy hao kết nối Wi-Fi hoặc 4G/5G. Để bảo đảm trải nghiệm ngoại tuyến liền mạch (\textit{offline-first}), ứng dụng tích hợp cơ sở dữ liệu quan hệ nhúng SQLite thông qua thư viện \textit{sqflite}~\cite{sqflite_pkg}.
 
 \subsection{Kiến trúc thư viện sqflite và path\_provider trên Android}
 
-\textbf{1. Kiến trúc cầu nối và cơ chế vận hành của sqflite:}
-SQLite là hệ quản trị cơ sở dữ liệu quan hệ nhúng (embedded relational database management system) mã nguồn mở, hoạt động không cần tiến trình máy chủ riêng biệt (serverless) và lưu toàn bộ định nghĩa bảng cùng dữ liệu trong một tập tin nhị phân duy nhất trên đĩa. Bản thân hệ điều hành Android đã tích hợp sẵn nhân SQLite engine viết bằng C/C++ trong lõi hệ thống.
-
-Để Flutter có thể tương tác với cơ sở dữ liệu này, thư viện \textit{sqflite} đóng vai trò là cầu nối đa nền tảng thông qua kênh giao tiếp nền tảng (\textit{MethodChannel}):
-\begin{itemize}
-  \item Các câu lệnh SQL, tham số truy vấn và yêu cầu giao tác phát sinh từ mã Dart sẽ được đóng gói và truyền bất đồng bộ qua kênh nhị phân xuống lớp mã gốc Android (Java/Kotlin).
-  \item Tại tầng Android, thư viện gọi các phương thức tương ứng của lớp đối tượng \textit{android.database.sqlite.SQLiteDatabase} trong gói SDK Android gốc để thực thi trực tiếp trên tập tin cơ sở dữ liệu với tốc độ cao.
-  \item Kết quả truy vấn (dạng bảng con trỏ \textit{Cursor}) được ánh xạ ngược lại thành cấu trúc danh sách các bản đồ (\textit{List<Map<String, Object?>>}) trong Dart, cho phép ứng dụng dễ dàng giải tuần tự hóa thành các mô hình dữ liệu (models) hướng đối tượng.
-\end{itemize}
-
-\textbf{2. Quản lý thư mục an toàn với path\_provider:}
-Vị trí lưu trữ tập tin cơ sở dữ liệu trên thiết bị di động liên quan trực tiếp đến tính toàn vẹn và bảo mật dữ liệu. Nếu lưu trữ tại các vùng nhớ công cộng (như thẻ nhớ ngoài hoặc thư mục dùng chung), tập tin cơ sở dữ liệu có thể bị truy cập trái phép bởi các ứng dụng khác hoặc bị người dùng vô tình xóa mất.
-
-Ứng dụng kết hợp thư viện \textit{path\_provider} để xác định đường dẫn lưu trữ tập tin cơ sở dữ liệu \textit{canteen.db}. Cụ thể, trong phương thức \textit{\_open()} của lớp \textit{DatabaseHelper}, ứng dụng gọi hàm \textit{getApplicationDocumentsDirectory()}:
-\begin{itemize}
-  \item Thư mục tài liệu ứng dụng trên hệ điều hành Android được ánh xạ đến đường dẫn riêng tư bên trong phân vùng nhớ trong của thiết bị (thư mục \textit{app\_flutter} trong phân vùng dữ liệu nội bộ của ứng dụng).
-  \item Thư mục này tuân thủ cơ chế hộp cát bảo mật (App Sandboxing) của nhân Android/Linux, bảo đảm chỉ duy nhất tiến trình mang mã định danh người dùng ứng dụng (UID) của Smart Campus Canteen mới có quyền đọc và ghi dữ liệu.
-  \item Ứng dụng không yêu cầu các quyền nguy hiểm từ người dùng như quyền đọc ghi thẻ nhớ ngoài (\textit{READ\_EXTERNAL\_STORAGE} hay \textit{WRITE\_EXTERNAL\_STORAGE}), bảo đảm an toàn dữ liệu và giảm thiểu rủi ro bảo mật theo chuẩn Google Play.
-\end{itemize}
-
-\textbf{3. Quản lý vòng đời kết nối đơn nhất (Singleton Database Helper):}
-Việc mở quá nhiều kết nối song song đến cùng một tập tin SQLite có thể gây xung đột khóa tập tin (database locked) và lãng phí tài nguyên bộ nhớ RAM. Do đó, lớp \textit{DatabaseHelper} (\textit{database\_helper.dart}) được thiết kế theo mẫu kiểm soát kết nối đơn nhất thông qua cơ chế khởi tạo lười (lazy initialization):
-Thuộc tính \textit{database} trả về một \textit{Future<Database>} được gán bằng cú pháp \textit{\_opening ??= \_open()}. Biến \textit{\_opening} giữ lời hứa kết nối đang thực hiện, đảm bảo rằng ngay cả khi nhiều tác vụ đồng thời yêu cầu truy xuất cơ sở dữ liệu trong cùng một thời điểm khởi động, tập tin SQLite chỉ được mở đúng một lần duy nhất.
+Thư viện \textit{sqflite} đóng vai trò cầu nối đa nền tảng qua kênh nhị phân \textit{MethodChannel}, truyền các câu lệnh SQL từ mã Dart xuống lớp \textit{android.database.sqlite.SQLiteDatabase} gốc trên Android và ánh xạ kết quả \textit{Cursor} thành \textit{List<Map<String, Object?>>}. Để bảo vệ dữ liệu giỏ hàng và hóa đơn, ứng dụng kết hợp \textit{path\_provider} gọi \textit{getApplicationDocumentsDirectory()} lưu tệp \textit{canteen.db} trong thư mục riêng tư theo cơ chế hộp cát bảo mật (\textit{App Sandboxing}) của Android, không yêu cầu quyền bộ nhớ ngoài nguy hiểm. Lớp \textit{DatabaseHelper} quản trị kết nối theo mẫu Singleton khởi tạo lười (\textit{\_opening ??= \_open()}) nhằm tránh lỗi khóa tệp (\textit{database locked}) khi nhiều truy vấn chạy đồng thời lúc khởi động.
 
 \subsection{Toàn vẹn dữ liệu, quản lý phiên bản và mô hình DAO}
 
-\textbf{1. Kích hoạt toàn vẹn ràng buộc khóa ngoại (PRAGMA foreign\_keys):}
-Một đặc tính kỹ thuật quan trọng của SQLite là: vì lý do tương thích ngược với các phiên bản cũ từ trước năm 2009, hệ thống mặc định vô hiệu hóa tính năng kiểm tra ràng buộc khóa ngoại (\textit{foreign key constraints}). Nếu lập trình viên không chủ động kích hoạt, các chỉ thị ràng buộc quan hệ như \textit{REFERENCES} và \textit{ON DELETE CASCADE} sẽ hoàn toàn bị bỏ qua trong quá trình thực thi.
-
-Để bảo đảm tính toàn vẹn tham chiếu tuyệt đối, \textit{DatabaseHelper} đã đăng ký hàm gọi lại \textit{onConfigure} trong cấu hình mở cơ sở dữ liệu:
+Vì SQLite mặc định tắt kiểm tra khóa ngoại để tương thích ngược, \textit{DatabaseHelper} kích hoạt chỉ thị sau trong \textit{onConfigure}:
 \begin{center}
 \textit{onConfigure: (db) => db.execute('PRAGMA foreign\_keys = ON')}
 \end{center}
-Lệnh này bảo đảm rằng mọi kết nối cơ sở dữ liệu khi vừa thiết lập thành công đều bắt buộc kích hoạt cơ chế kiểm soát khóa ngoại. Nhờ đó, khi một dòng đơn hàng hoặc mục giỏ hàng bị xóa, toàn bộ các tùy chọn con đi kèm trong các bảng liên kết sẽ tự động bị xóa theo (\textit{CASCADE}), ngăn ngừa triệt để các bản ghi mồ côi (orphaned records) làm phình to dung lượng bộ nhớ.
-
-\textbf{2. Thiết kế lược đồ cơ sở dữ liệu cục bộ (6 bảng quan hệ):}
-Cơ sở dữ liệu \textit{canteen.db} được chuẩn hóa thành 6 bảng quan hệ chặt chẽ, phục vụ ba mục đích chức năng chính:
+Cấu hình này bảo đảm mọi ràng buộc \textit{REFERENCES} và xóa dây chuyền (\textit{ON DELETE CASCADE}) vận hành nghiêm ngặt trên 6 bảng quan hệ cục bộ thuộc 3 nhóm:
 \begin{itemize}
-  \item \emph{Phân hệ giỏ hàng đa người dùng} (\textit{cart\_items} và \textit{cart\_item\_options}):
-  Bảng \textit{cart\_items} lưu trữ các món ăn sinh viên đã thêm vào giỏ, bao gồm mã món \textit{food\_id}, tên món, đơn giá cùng các ràng buộc nghiệp vụ: \textit{CHECK (unit\_price >= 0)}, \textit{CHECK (quantity BETWEEN 1 AND 50)} và khóa duy nhất \textit{UNIQUE (user\_id, food\_id, options\_key, note)}. Ràng buộc duy nhất này bảo đảm nếu người dùng chọn lại đúng món ăn với cùng tùy chọn và ghi chú, hệ thống sẽ thực hiện cộng dồn số lượng thay vì tạo bản ghi trùng lặp. Bảng \textit{cart\_item\_options} lưu các tùy chọn thêm (như tăng cơm, thêm phô mai) với khóa ngoại liên kết trực tiếp \textit{cart\_item\_id} và kiểm tra \textit{CHECK (extra\_price >= 0)}.
-  \item \emph{Phân hệ lưu trữ đơn hàng ngoại tuyến} (\textit{orders}, \textit{order\_items}, \textit{order\_item\_options}):
-  Bảng \textit{orders} sử dụng khóa chính \textit{id} là chuỗi định danh toàn cầu (GUID/UUID) đồng nhất với định danh trên máy chủ SQL Server và Firebase Realtime Database. Bảng lưu trữ đầy đủ mã nhận món \textit{pickup\_code}, ngày nhận món, trạng thái đơn, phương thức và trạng thái thanh toán, tổng tiền và thời điểm đồng bộ \textit{synced\_at}. Cấu trúc này cho phép sinh viên mở xem lại hóa đơn, mã QR nhận món đã đặt ngay cả khi thiết bị mất hoàn toàn kết nối Internet tại quầy căn-tin. Hai bảng phụ thuộc \textit{order\_items} và \textit{order\_item\_options} lưu cấu trúc chi tiết từng món và tùy chọn trong đơn hàng.
-  \item \emph{Phân hệ lịch sử tìm kiếm} (\textit{search\_history}):
-  Lưu trữ các từ khóa tìm kiếm gần đây của từng sinh viên với ràng buộc \textit{UNIQUE (user\_id, keyword)} và thời điểm tìm kiếm \textit{searched\_at}, hỗ trợ gợi ý nhanh khi người dùng nhập từ khóa.
+  \item \emph{Giỏ hàng đa người dùng (\textit{cart\_items}, \textit{cart\_item\_options}):} Ràng buộc \textit{CHECK (unit\_price >= 0)}, \textit{CHECK (quantity BETWEEN 1 AND 50)} và \textit{UNIQUE (user\_id, food\_id, options\_key, note)} để cộng dồn số lượng món trùng tùy chọn.
+  \item \emph{Hóa đơn ngoại tuyến (\textit{orders}, \textit{order\_items}, \textit{order\_item\_options}):} Chia sẻ khóa chính GUID đồng bộ với SQL Server và Firebase RTDB, lưu mã nhận món, trạng thái, thanh toán và thời điểm đồng bộ \textit{synced\_at} giúp xem lại hóa đơn ngay cả khi mất Internet hoàn toàn.
+  \item \emph{Lịch sử tìm kiếm (\textit{search\_history}):} Lưu từ khóa gần nhất theo \textit{user\_id} với ràng buộc \textit{UNIQUE (user\_id, keyword)}.
 \end{itemize}
-
-\textbf{3. Tối ưu hóa hiệu năng với chỉ mục B-Tree và thực thi theo lô (Batch):}
-Để đảm bảo tốc độ phản hồi dưới 16ms (đạt chuẩn 60 fps cho giao diện mượt mà), hệ thống thiết lập các chỉ mục B-Tree chuyên biệt trên các cột thường xuyên xuất hiện trong mệnh đề lọc \textit{WHERE} và sắp xếp \textit{ORDER BY}:
-\begin{itemize}
-  \item Chỉ mục \textit{idx\_cart\_items\_user} trên bảng \textit{cart\_items(user\_id)}: Giúp nạp toàn bộ giỏ hàng của một tài khoản gần như tức thì.
-  \item Chỉ mục \textit{idx\_orders\_user\_created} trên \textit{orders(user\_id, created\_at DESC)}: Tối ưu hóa truy vấn phân trang danh sách đơn hàng xếp từ mới nhất đến cũ nhất.
-  \item Các chỉ mục khóa ngoại \textit{idx\_cart\_item\_options\_item}, \textit{idx\_order\_items\_order} và \textit{idx\_order\_item\_options\_item} tăng tốc độ truy vấn kết nối bảng (\textit{JOIN}) và xóa phân tầng.
-\end{itemize}
-Trong quá trình khởi tạo cấu trúc bảng (\textit{\_onCreate}), hệ thống sử dụng đối tượng \textit{batch = db.batch()} để gom toàn bộ 6 câu lệnh tạo bảng và 5 câu lệnh tạo chỉ mục vào một đợt thực thi duy nhất (\textit{batch.commit(noResult: true)}), giảm số lần ghi đĩa vật lý từ 11 lần xuống còn đúng 1 lần.
-
-\textbf{4. Mô hình đối tượng truy cập dữ liệu DAO và an toàn truy vấn:}
-Thay vì viết trực tiếp các câu lệnh truy vấn rải rác trên giao diện, kiến trúc mã nguồn đóng gói toàn bộ thao tác cơ sở dữ liệu vào ba lớp DAO chuyên trách: \textit{CartDao}, \textit{OrderDao} và \textit{SearchHistoryDao}.
-\begin{itemize}
-  \item \emph{Tính nguyên tử trong giao tác (\textit{db.transaction}):} Trong \textit{CartDao.add()}, khi người dùng thêm món vào giỏ, phương thức bao bọc việc kiểm tra món trùng, cập nhật số lượng hoặc chèn bản ghi mới cùng danh sách tùy chọn bên trong một giao tác \textit{transaction}. Nếu xảy ra lỗi giữa chừng, toàn bộ thao tác sẽ được hoàn nguyên (rollback), đảm bảo không bao giờ xuất hiện tình trạng món ăn có tùy chọn trong bảng phụ nhưng mất bản ghi trong bảng chính.
-  \item \emph{Ngăn ngừa tuyệt đối tấn công SQL Injection:} Mọi câu truy vấn trong DAO đều sử dụng cơ chế tham số hóa dữ liệu (parameterized queries) với các dấu hỏi chấm (\textit{?}) và danh sách đối số \textit{whereArgs} (ví dụ: \textit{where: 'user\_id = ?', whereArgs: [userId]}). Thư viện \textit{sqflite} sẽ tự động thoát ký tự (escape) và gán kiểu dữ liệu an toàn, ngăn chặn triệt để mọi nguy cơ bị tiêm mã độc qua chuỗi nhập liệu.
-\end{itemize}
+Hệ thống thiết lập 5 chỉ mục B-Tree (như \textit{idx\_cart\_items\_user}, \textit{idx\_orders\_user\_created} và các chỉ mục khóa ngoại), gom 6 lệnh tạo bảng và 5 lệnh tạo chỉ mục vào một lô \textit{db.batch()} duy nhất trong \textit{\_onCreate}. Toàn bộ thao tác được đóng gói trong 3 lớp DAO (\textit{CartDao}, \textit{OrderDao}, \textit{SearchHistoryDao}) dùng tham số hóa (\textit{whereArgs}) chống SQL Injection và bọc thao tác thêm giỏ hàng trong giao dịch nguyên tử \textit{db.transaction()}.
 
 \section{Nền tảng Firebase trong hệ thống thời gian thực}
 
-Trong môi trường phục vụ căn-tin trường học, bài toán cốt lõi là giải quyết sự trễ thông tin giữa sinh viên và nhân viên nhà bếp. Khi sinh viên thanh toán đơn hàng thành công, nhà bếp cần nhận thông báo chuẩn bị món ngay lập tức; ngược lại, khi đầu bếp bấm hoàn thành món ăn, màn hình điện thoại của sinh viên phải tức thì chuyển sang trạng thái sẵn sàng mời nhận món mà không bắt buộc sinh viên phải thao tác kéo để làm mới (pull-to-refresh). Để đáp ứng yêu cầu độ trễ thấp và bảo mật danh tính người dùng, hệ thống tích hợp nền tảng đám mây Firebase của Google~\cite{firebase_auth_docs,firebase_rtdb_docs}, bao gồm hai phân hệ chủ chốt: Firebase Authentication và Firebase Realtime Database.
+Hệ thống tích hợp bộ dịch vụ Google Firebase~\cite{firebase_auth_docs,firebase_rtdb_docs} để quản trị định danh an toàn và đẩy trạng thái chế biến hai chiều giữa bếp với sinh viên.
 
 \subsection{Dịch vụ xác thực Firebase Authentication}
 
-\textbf{1. Nguyên lý vận hành và bảo mật định danh:}
-Firebase Authentication là giải pháp quản lý danh tính dưới dạng dịch vụ (BaaS -- Backend-as-a-Service). Thay vì phải tự xây dựng cơ chế mã hóa mật khẩu, bảng băm (salt/hash) và quản lý phiên (session) trên máy chủ ứng dụng -- vốn tiềm ẩn nhiều rủi ro bảo mật nếu cấu hình sai -- hệ thống giao phó hoàn toàn trách nhiệm lưu trữ thông tin đăng nhập cho hạ tầng bảo mật của Google.
-
-Ứng dụng triển khai xác thực tài khoản qua phương thức thư điện tử và mật khẩu (\textit{email/password}). Để bảo đảm tính độc lập và khả năng kiểm thử tự động của mã nguồn di động, toàn bộ giao tiếp với SDK được trừu tượng hóa qua giao diện \textit{AuthService} và cài đặt cụ thể trong lớp \textit{FirebaseAuthService} (\textit{auth\_service.dart}):
-\begin{itemize}
-  \item \emph{Luồng trạng thái phiên liên tục (\textit{authStateChanges}):} Phương thức trả về một \textit{Stream<AuthUser?>} phát tín hiệu trạng thái người dùng tức thì khi ứng dụng khởi chạy và bất cứ khi nào có hành động đăng nhập, đăng xuất hoặc thu hồi phiên.
-  \item \emph{Bản địa hóa ngôn ngữ hiển thị:} Lớp cài đặt cấu hình \textit{\_auth.setLanguageCode('vi')}, bảo đảm toàn bộ thư điện tử đặt lại mật khẩu hoặc thông báo bảo mật gửi về hộp thư sinh viên đều hiển thị bằng tiếng Việt chuẩn xác.
-  \item \emph{Ánh xạ mã lỗi thân thiện (\textit{AuthFailure}):} Các ngoại lệ từ Firebase SDK (như \textit{user-not-found}, \textit{wrong-password}, \textit{email-already-in-use}) được chuyển đổi sang thông điệp tiếng Việt gần gũi kèm trường thông tin lỗi (\textit{field: 'email'} hoặc \textit{'password'}), giúp giao diện đánh dấu đúng ô nhập liệu sai sót.
-\end{itemize}
-
-\textbf{2. Chuỗi mã thông báo Firebase ID Token và phân quyền vai trò (Custom Claims):}
-Sau khi đăng nhập thành công, thiết bị nhận về một chuỗi mã xác thực định dạng JWT (JSON Web Token) mang chữ ký số RSA của Google gọi là Firebase ID Token. Mã thông báo này có hạn sử dụng 1 giờ và được SDK tự động làm mới ngầm:
-\begin{itemize}
-  \item Khi ứng dụng di động gửi yêu cầu đến máy chủ REST API, mã thông báo này được gắn vào tiêu đề \textit{Authorization: Bearer <ID\_Token>}. Máy chủ ASP.NET Core sử dụng khóa công khai của Google để giải mã và kiểm tra tính hợp lệ mà không cần gọi truy vấn ngược lại máy chủ xác thực.
-  \item Để phân quyền người dùng trong môi trường học đường, hệ thống tích hợp thuộc tính mở rộng (Custom Claims) vào mã thông báo JWT với trường \textit{role} nhận một trong ba giá trị: \textit{student} (sinh viên), \textit{staff} (nhân viên quầy) hoặc \textit{admin} (quản trị viên). Khi nhân viên được quản trị viên cấp quyền, phương thức \textit{idToken(forceRefresh: true)} được kích hoạt để buộc làm mới token và tải ngay lập tức các quyền hạn mới mà không cần đăng nhập lại từ đầu.
-\end{itemize}
+\textit{FirebaseAuthService} trừu tượng hóa SDK xác thực qua email/mật khẩu, cài đặt tiếng Việt (\textit{setLanguageCode('vi')}) cho email khôi phục mật khẩu, phát dòng phiên \textit{authStateChanges()} và ánh xạ các mã lỗi (\textit{user-not-found}, \textit{wrong-password}) thành đối tượng \textit{AuthFailure} kèm tên trường lỗi tương ứng. Sau khi đăng nhập, ứng dụng nhận \textit{Firebase ID Token} (JWT có hạn 1 giờ, SDK tự động làm mới) chứa thuộc tính \textit{Custom Claims} (\textit{role: student/staff/admin}) để gửi kèm trong mọi lời gọi REST API; khi thay đổi quyền hạn, \textit{idToken(forceRefresh: true)} được kích hoạt để cập nhật claim mới tức thì.
 
 \subsection{Cơ sở dữ liệu thời gian thực Firebase Realtime Database}
 
-\textbf{1. Cấu trúc cây JSON và giao thức đồng bộ WebSocket:}
-Firebase Realtime Database (RTDB) là cơ sở dữ liệu NoSQL dạng tài liệu lưu trữ toàn bộ dữ liệu dưới dạng một cây JSON phân nhánh duy nhất. Khác với mô hình yêu cầu -- phản hồi (Request-Response) của HTTP truyền thống, RTDB duy trì một kết nối hai chiều liên tục (persistent bidirectional connection) dựa trên giao thức WebSocket giữa thiết bị di động và máy chủ đám mây.
-
-Mọi biến động dữ liệu tại một nút bất kỳ trên cây JSON sẽ được máy chủ phát sóng (broadcast) tức thì dưới dạng các gói tin nhị phân siêu nhẹ đến toàn bộ các máy khách đang đăng ký lắng nghe (listen) nút đó. Ứng dụng tổ chức cây dữ liệu thời gian thực theo ba nhánh chính:
-\begin{itemize}
-  \item \textit{/orders/\{orderId\}}: Lưu trữ trạng thái động của đơn hàng (\textit{status: pending, cooking, ready, completed, cancelled}), thời gian cập nhật và mã nhận món.
-  \item \textit{/notifications/\{userId\}}: Lưu trữ các thông báo đẩy nội bộ dành riêng cho từng sinh viên (như thông báo mời nhận món, thông báo khuyến mại mới).
-  \item Bảng điều phối đơn của căn-tin: Toàn bộ danh sách đơn hàng đang hoạt động trong ngày được tổng hợp theo thời gian thực để hiển thị trên màn hình quản lý Kanban của nhân viên quầy.
-\end{itemize}
-
-\textbf{2. Nguyên lý bảo mật đơn chiều (Write-Restricted Architecture):}
-Để ngăn ngừa tình trạng sinh viên gian lận bằng cách chỉnh sửa trạng thái đơn hàng (ví dụ: tự ý đổi trạng thái đơn từ ``chưa thanh toán'' sang ``đã hoàn thành''), hệ thống áp dụng nguyên tắc: \emph{Máy chủ Backend là nơi duy nhất có thẩm quyền ghi dữ liệu lên Firebase Realtime Database}.
-
-Tại tệp cấu hình quy tắc bảo mật (\textit{database.rules.json}), hệ thống thiết lập chỉ thị \textit{".write": false} trên toàn bộ cơ sở dữ liệu. Thiết bị di động chỉ được cấp quyền đọc (\textit{".read"}) có điều kiện thông qua việc kiểm tra mã định danh \textit{auth.uid} và vai trò \textit{auth.token.role}:
-\begin{itemize}
-  \item Sinh viên chỉ được phép đọc các đơn hàng có trường \textit{userId} trùng khớp với mã định danh tài khoản của chính mình (\textit{auth.uid == data.child('userId').val()}).
-  \item Chỉ người dùng sở hữu đặc quyền \textit{auth.token.role == 'staff'} hoặc \textit{'admin'} mới được phép đọc toàn bộ nút \textit{/orders} để vận hành bảng điều phối bếp.
-\end{itemize}
-
-\textbf{3. Tối ưu hóa lắng nghe luồng và bộ nhớ đệm ngoại tuyến:}
-Trong mã nguồn di động (\textit{realtime\_service.dart}), các luồng dữ liệu thời gian thực được tinh chỉnh tối ưu thông qua hai giải pháp kỹ thuật chuyên sâu:
-\begin{itemize}
-  \item \emph{Kích hoạt bộ nhớ đệm đĩa cục bộ:} Hệ thống bật cơ chế lưu trữ bền vững qua phương thức \textit{setPersistenceEnabled(true)} kết hợp định mức bộ đệm 10MB (\textit{setPersistenceCacheSizeBytes}), giúp dữ liệu thời gian thực được lưu trữ trực tiếp trên thiết bị. Khi mạng chập chờn hoặc mất sóng ngắn hạn trong khuôn viên, giao diện vẫn hiển thị trạng thái đơn hàng gần nhất mà không gặp màn hình trắng.
-  \item \emph{Chuyển giao lệnh hủy lắng nghe tức thì bằng cú pháp \textit{yield*}:} Thay vì dùng vòng lặp \textit{await for} (vốn chỉ đóng luồng ở lần lặp kế tiếp và dễ gây treo listener khi chuyển màn hình), lớp \textit{FirebaseRealtimeService} sử dụng cú pháp ủy thác luồng \textit{yield*} trên luồng sự kiện \textit{onValue}. Nhờ đó, ngay khi widget giao diện bị hủy (dispose), yêu cầu hủy lắng nghe được truyền thẳng xuống hạ tầng SDK, ngăn chặn triệt để lỗi biệt lệ \textit{permission-denied} xuất hiện trong console khi người dùng bấm đăng xuất.
-\end{itemize}
+Firebase Realtime Database (RTDB) duy trì kết nối WebSocket hai chiều thường trực theo cấu trúc cây JSON phẳng ở hai nhánh \textit{/orders/\{orderId\}} và \textit{/notifications/\{userId\}}. Hệ thống áp dụng nguyên tắc bảo mật ghi một chiều trong \textit{database.rules.json}: thiết lập \textit{".write": false} trên toàn cây để chặn client tự ý sửa trạng thái đơn hoặc trạng thái thanh toán; chỉ máy chủ ASP.NET Core được quyền ghi qua Admin SDK. Sinh viên chỉ được phép đọc các đơn hàng có \textit{studentId} trùng \textit{auth.uid}, còn nhân viên và quản trị viên được đọc toàn bộ bảng điều phối. Kết hợp bộ đệm đĩa 10 MB (\textit{setPersistenceEnabled(true)}) và toán tử \textit{yield*}, giao diện \textit{StreamBuilder} cập nhật tức thì dưới 100 ms và giải phóng kết nối sạch sẽ khi thoát màn hình.
 
 \section{Dịch vụ web RESTful và giao tiếp mạng bất đồng bộ}
 
-Bên cạnh luồng dữ liệu tức thời từ Firebase, toàn bộ nghiệp vụ lõi (đặt món, xử lý kho, áp dụng mã giảm giá, tính toán doanh thu và lưu trữ dữ liệu bền vững) được xử lý thông qua dịch vụ giao diện lập trình ứng dụng RESTful API. Phần này phân tích các nguyên lý thiết kế API, chuẩn hóa lỗi quốc tế và kiến trúc giao tiếp bất đồng bộ trên ứng dụng di động.
-
 \subsection{Nguyên lý thiết kế REST API và chuẩn lỗi RFC 9457 ProblemDetails}
 
-\textbf{1. Kiến trúc RESTful và chuẩn hóa mã trạng thái HTTP:}
-Hệ thống tuân thủ nghiêm ngặt phong cách kiến trúc REST (Representational State Transfer) phi trạng thái (Stateless). Mọi tài nguyên nghiệp vụ đều được định danh thông qua các danh từ chuẩn hóa (ví dụ: \textit{/api/foods}, \textit{/api/orders}, \textit{/api/categories}) và thao tác thông qua các phương thức HTTP tiêu chuẩn:
-\begin{itemize}
-  \item \textit{GET}: Truy xuất danh sách hoặc thông tin chi tiết của tài nguyên mà không làm thay đổi trạng thái hệ thống (tính bất biến và an toàn).
-  \item \textit{POST}: Tạo mới một tài nguyên (ví dụ: tạo đơn hàng mới, gửi đánh giá món ăn).
-  \item \textit{PUT} và \textit{PATCH}: Cập nhật toàn phần hoặc cập nhật từng phần thông tin tài nguyên.
-  \item \textit{DELETE}: Xóa tài nguyên (hệ thống kết hợp xóa mềm bảo toàn dữ liệu).
-\end{itemize}
-Máy chủ phản hồi trạng thái xử lý thông qua các mã trạng thái HTTP chuẩn xác: \textit{200 OK} (thành công), \textit{201 Created} (tạo tài nguyên thành công), \textit{400 Bad Request} (dữ liệu nhập liệu không hợp lệ), \textit{401 Unauthorized} (chưa đăng nhập hoặc token hết hạn), \textit{403 Forbidden} (không có quyền truy cập vai trò), \textit{404 Not Found} (không tìm thấy tài nguyên), \textit{409 Conflict} (xung đột tài nguyên do đồng thời thao tác) và \textit{500 Internal Server Error} (lỗi máy chủ nội bộ).
+Mọi nghiệp vụ lõi (thực đơn, báo giá, tạo đơn, đánh giá, thống kê) giao tiếp theo kiến trúc RESTful phi trạng thái trên các tài nguyên danh từ chuẩn hóa (\textit{/api/foods}, \textit{/api/orders}) qua 5 phương thức HTTP (\textit{GET, POST, PUT, PATCH, DELETE}), sử dụng JSON \textit{camelCase}, thời gian UTC và các mã trạng thái chuẩn (\textit{200, 201, 400, 401, 403, 404, 409, 422, 500}).
 
-\textbf{2. Chuẩn hóa cấu trúc thông báo lỗi RFC 9457 ProblemDetails:}
-Trong phát triển ứng dụng di động thực tế, việc máy chủ phản hồi lỗi dưới các định dạng tùy tiện (như văn bản thô, trang mã HTML hoặc chuỗi JSON không thống nhất) gây khó khăn lớn cho ứng dụng di động trong việc bóc tách và thông báo tới người dùng. 
-
-Hệ thống Smart Campus Canteen áp dụng tiêu chuẩn quốc tế IETF RFC 9457 (thay thế RFC 7807)~\cite{rfc9457} về cấu trúc chuẩn hóa cho phản hồi lỗi HTTP (\textit{application/}\allowbreak\textit{problem+json}). Khi xảy ra sự cố, máy chủ luôn phản hồi một đối tượng JSON có cấu trúc thống nhất:
-\begin{center}
-\textit{\{ status, title, detail, code, traceId, errors, instance \}}
-\end{center}
-Trong đó:
-\begin{itemize}
-  \item \textit{status}: Mã trạng thái HTTP dạng số nguyên (ví dụ: 400, 404).
-  \item \textit{title} và \textit{detail}: Tiêu đề lỗi ngắn gọn và mô tả chi tiết lỗi bằng tiếng Việt dành cho người dùng.
-  \item \textit{code}: Mã lỗi nghiệp vụ chuẩn hóa (như \textit{ACCOUNT\_LOCKED}, \textit{PROFILE\_NOT\_FOUND}, \textit{CONCURRENCY\_\allowbreak CONFLICT}). Ứng dụng di động căn cứ vào mã này để điều hướng xử lý, hoàn toàn không phụ thuộc vào chuỗi câu chữ hiển thị.
-  \item \textit{errors}: Danh sách lỗi chi tiết theo từng ô nhập liệu trong biểu mẫu, hỗ trợ giao diện đánh dấu đỏ trực tiếp dưới chân từng ô nhập (ví dụ lỗi định dạng số điện thoại hoặc độ dài họ tên).
-  \item \textit{traceId}: Mã định danh phiên vết truy cứu lỗi, hỗ trợ đội ngũ lập trình viên đối soát sự cố trên nhật ký máy chủ nhanh chóng.
-\end{itemize}
+Toàn bộ phản hồi lỗi tuân thủ đặc tả IETF RFC 9457 (\textit{application/}\allowbreak\textit{problem+json})~\cite{rfc9457} với cấu trúc thống nhất \textit{\{ status, title, detail, code, traceId, errors, instance \}}. Trên ứng dụng Flutter, phương thức tạo \textit{ApiException.fromResponse} xử lý bốn thành phần cốt lõi sau:
+\begin{enumerate}
+  \item \textbf{Mã lỗi nghiệp vụ ổn định (\textit{code}):} Phân nhánh logic tự động (như \textit{ACCOUNT\_LOCKED}, \textit{PROFILE\_NOT\_FOUND}, \textit{CONCURRENCY\_CONFLICT}, \textit{ITEM\_SOLD\_OUT}) thay vì phụ thuộc vào so sánh chuỗi mô tả.
+  \item \textbf{Thông điệp người dùng (\textit{detail} / \textit{title}):} Hiển thị trực tiếp thông báo tiếng Việt thân thiện khi không có ngoại lệ mạng cục bộ (\textit{NETWORK\_ERROR}, \textit{TIMEOUT}).
+  \item \textbf{Lỗi theo từng trường nhập liệu (\textit{errors}):} Ánh xạ thành bảng băm \textit{fieldErrors} để biểu mẫu đăng ký và quản trị tô đỏ chính xác ô nhập vi phạm.
+  \item \textbf{Dữ liệu bổ sung và mã truy vết (\textit{extras}, \textit{traceId}):} Tách riêng các khóa mở rộng (như danh sách món xung đột hoặc trạng thái cho phép chuyển tiếp) và lưu mã truy vết phục vụ kiểm tra nhật ký máy chủ.
+\end{enumerate}
 
 \subsection{Xác thực Bearer Token và quản lý trạng thái với FutureBuilder}
 
-\textbf{1. Kiến trúc lớp kết nối mạng ApiClient:}
-Lớp \textit{ApiClient} (\textit{api\_client.dart}) đóng vai trò là cổng giao tiếp HTTP tập trung duy nhất của toàn bộ ứng dụng di động:
-\begin{itemize}
-  \item \emph{Cơ chế gán tự động mã Bearer Token:} Trước mỗi yêu cầu gửi đi, \textit{ApiClient} gọi hàm ủy thác \textit{TokenProvider} để lấy mã Firebase ID Token mới nhất của người dùng hiện tại và gắn tự động vào tiêu đề \textit{Authorization: Bearer <token>}. Lập trình viên tại các tầng màn hình không cần bận tâm đến việc truyền thủ công token ở từng lời gọi hàm.
-  \item \emph{Xử lý ngoại lệ tự động (\textit{ApiException}):} Toàn bộ các phản hồi có mã trạng thái lỗi ($\ge 400$) được \textit{ApiClient} tự động giải mã thông qua phương thức xuất xưởng \textit{ApiException.fromResponse}, chuyển đổi đối tượng ProblemDetails thành ngoại lệ Dart có cấu trúc mạnh mẽ.
-  \item \emph{Bộ truyền phát lỗi xác thực toàn cục (\textit{authErrors}):} Khi phát hiện các lỗi đặc biệt như phiên hết hạn (\textit{401}), tài khoản bị khóa (\textit{ACCOUNT\_LOCKED}) hoặc tài khoản chưa hoàn tất hồ sơ (\textit{PROFILE\_NOT\_FOUND}), \textit{ApiClient} phát tín hiệu lỗi qua luồng phát thanh \textit{StreamController<ApiException>.broadcast()}. Nhờ đó, lớp quản lý xác thực trung tâm \textit{AuthProvider} có thể lập tức bắt giữ và điều hướng người dùng về màn hình phù hợp mà không đòi hỏi từng màn hình riêng lẻ phải viết mã bắt lỗi lặp lại.
-\end{itemize}
-
-\textbf{2. Quản lý trạng thái bất đồng bộ và kiểm soát giao diện State Views:}
-Trong quá trình truy xuất dữ liệu từ xa, thời gian trễ mạng là yếu tố không thể tránh khỏi. Để duy trì trải nghiệm người dùng tích cực và không để xuất hiện màn hình ``chết'' không có phản hồi, ứng dụng kết hợp widget \textit{FutureBuilder<T>} với bộ thành phần giao diện trạng thái chuyên dụng (\textit{state\_views.dart}):
-\begin{itemize}
-  \item \emph{Quản lý vòng đời trạng thái mạng (\textit{ConnectionState}):} Hệ thống kiểm soát chặt chẽ các giai đoạn: \textit{ConnectionState.waiting} (đang tải -- hiển thị vòng xoay tiến trình \textit{CircularProgressIndicator} hoặc giao diện khung xương \textit{Skeleton}), \textit{ConnectionState.hasError} (gặp sự cố) và \textit{ConnectionState.hasData} (đã có dữ liệu thành công).
-  \item \emph{Giao diện báo lỗi có khả năng tự phục hồi (\textit{ErrorView}):} Khi xảy ra lỗi mạng, \textit{ErrorView} tự động kiểm tra thuộc tính \textit{error.isNetwork}. Nếu là sự cố mất kết nối, hệ thống hiển thị biểu tượng cảnh báo Wi-Fi kèm lời nhắc kiểm tra đường truyền; nếu là lỗi máy chủ, hệ thống hiển thị thông báo nghiệp vụ kèm nút bấm ``Thử lại'' (\textit{onRetry}) cho phép người dùng kích hoạt tải lại dữ liệu mà không cần thoát màn hình.
-  \item \emph{Giao diện trạng thái rỗng (\textit{EmptyState}):} Khi danh sách trả về không có dữ liệu (ví dụ: giỏ hàng trống, chưa có đơn hàng nào hoặc không tìm thấy món ăn phù hợp), hệ thống hiển thị hình ảnh minh họa sinh động, tiêu đề hướng dẫn và nút bấm hành động mời quay lại thực đơn để tiếp tục mua sắm.
-\end{itemize}
+Lớp \textit{ApiClient} (\textit{api\_client.dart}) là cổng HTTP duy nhất của ứng dụng di động: tự động lấy token từ \textit{TokenProvider} gắn vào \textit{Authorization: Bearer <token>}, đặt timeout 15 giây, giải mã bằng \textit{jsonDecode}, ánh xạ lỗi RFC 9457 thành \textit{ApiException} và phát tín hiệu lỗi xác thực (\textit{401}, khóa tài khoản, thiếu hồ sơ) qua broadcast stream \textit{authErrors} để \textit{AuthProvider} xử lý tập trung. Trên giao diện, widget dùng chung \textit{AsyncValueView<T>} bao bọc \textit{FutureBuilder} để quản lý thống nhất các trạng thái mạng: đang chờ tải (\textit{SkeletonList}), lỗi có nút Thử lại (\textit{ErrorView}), dữ liệu rỗng (\textit{EmptyState}) và hiển thị dữ liệu.
 
 \section{Công nghệ phía máy chủ và tích hợp thanh toán số}
 
-Một hệ sinh thái ứng dụng di động hoàn chỉnh đòi hỏi nền tảng phía máy chủ vững chắc, có khả năng mở rộng cao và đảm bảo tính nhất quán của dữ liệu nghiệp vụ. Đồng thời, xu hướng hạn chế tiền mặt trong các trường đại học đặt ra yêu cầu cấp thiết về việc tích hợp giải pháp thanh toán điện tử không chạm. Phần này phân tích nền tảng công nghệ backend ASP.NET Core kết hợp hệ quản trị cơ sở dữ liệu SQL Server và giải pháp tích hợp cổng thanh toán payOS chuẩn VietQR.
-
 \subsection{Nền tảng ASP.NET Core Web API, Entity Framework Core và SQL Server}
 
-\textbf{1. Nền tảng .NET 10 và kiến trúc dịch vụ hiện đại:}
-Dịch vụ máy chủ Smart Campus Canteen được xây dựng trên nền tảng .NET 10 LTS mới nhất kết hợp ngôn ngữ lập trình C\# 14~\cite{mslearn_aspnet}. Đây là nền tảng máy chủ đa nền tảng có hiệu năng xử lý hàng đầu thế giới hiện nay, hỗ trợ biên dịch mã gốc và tối ưu hóa bộ nhớ đệm:
-\begin{itemize}
-  \item \emph{Kiến trúc bộ điều khiển hướng dịch vụ (Controller-based Architecture):} Các yêu cầu mạng từ thiết bị di động được tiếp nhận tại các bộ điều khiển (\textit{Controllers}), sau đó chuyển tiếp qua lớp dịch vụ nghiệp vụ (\textit{Services}) và tương tác dữ liệu thông qua tầng ngữ cảnh cơ sở dữ liệu (\textit{Data}).
-  \item \emph{Cơ chế tiêm phụ thuộc (Dependency Injection -- DI):} Toàn bộ các dịch vụ hệ thống (như quản lý món ăn \textit{FoodService}, quản lý giỏ hàng \textit{OrderService}, cổng thanh toán \textit{PaymentService}) đều được đăng ký và giải quyết vòng đời thông qua bộ chứa DI tích hợp sẵn của ASP.NET Core, bảo đảm mã nguồn dễ bảo trì, linh hoạt hoán đổi và kiểm thử đơn vị độc lập.
-  \item \emph{Nguồn đồng hồ thời gian thống nhất (\textit{TimeProvider}):} Khác với các hệ thống truyền thống thường sử dụng \textit{DateTime.UtcNow} rải rác, dự án sử dụng đối tượng trừu tượng \textit{TimeProvider} được tiêm qua DI làm nguồn thời gian duy nhất cho toàn hệ thống. Điều này bảo đảm tính đồng nhất khi tính toán suất ăn trong ngày, đồng thời cho phép nhóm phát triển dễ dàng giả lập thời gian khi kiểm thử các trường hợp chuyển ngày hoặc hết hạn phiếu giảm giá.
-\end{itemize}
-
-\textbf{2. Quản trị dữ liệu với Entity Framework Core 10 và SQL Server:}
-Hệ cơ sở dữ liệu quan hệ phía máy chủ sử dụng Microsoft SQL Server kết hợp khung ánh xạ đối tượng -- quan hệ Entity Framework Core (EF Core 10) theo phương pháp tiếp cận mã nguồn trước (Code-First)~\cite{mslearn_efcore}. Lược đồ dữ liệu được tổ chức thành 14 bảng quan hệ chặt chẽ trong lớp ngữ cảnh \textit{CanteenDbContext}:
-\begin{itemize}
-  \item \emph{Nhóm người dùng và phân quyền:} Bảng \textit{Users} lưu trữ thông tin sinh viên và nhân viên.
-  \item \emph{Nhóm danh mục và thực đơn:} Bảng \textit{Categories}, \textit{Foods}, \allowbreak \textit{FoodOptionGroups}, \textit{FoodOptions} và \textit{Favorites} (danh sách món yêu thích của sinh viên).
-  \item \emph{Nhóm khuyến mại:} Bảng \textit{Vouchers} lưu trữ các mã giảm giá kèm điều kiện áp dụng.
-  \item \emph{Nhóm quản lý đơn hàng và thanh toán:} Bảng \textit{Orders}, \textit{OrderItems}, \textit{OrderItemOptions}, bảng nhật ký trạng thái \textit{OrderStatusHistory} và bảng lịch sử giao dịch \textit{Payments}.
-  \item \emph{Nhóm tương tác người dùng:} Bảng \textit{Reviews} (đánh giá sao và nhận xét món ăn) và bảng \textit{Notifications} (thông báo người dùng).
-\end{itemize}
-
-\textbf{3. Đồng bộ thời gian chuẩn UTC và kiểm soát đồng thời lạc quan (RowVersion):}
-Trong quá trình vận hành, hệ thống áp dụng hai cơ chế kỹ thuật cốt lõi nhằm bảo đảm tính toàn vẹn tuyệt đối của dữ liệu:
-\begin{itemize}
-  \item \emph{Chuẩn hóa thời gian lưu trữ:} Toàn bộ thuộc tính ngày giờ được cấu hình lưu trữ dưới dạng \textit{datetime2(3)} trong cơ sở dữ liệu SQL Server. Thông qua bộ chuyển đổi quy ước \textit{UtcDateTimeConverter}, hệ thống bảo đảm mọi mốc thời gian khi ghi xuống đĩa đều ở múi giờ quốc tế chuẩn UTC và khi tuần tự hóa sang JSON trả về ứng dụng di động đều mang hậu tố \textit{"Z"}. Điều này loại bỏ hoàn toàn nguy cơ lệch 7 múi giờ (UTC+7) giữa máy chủ và điện thoại.
-  \item \emph{Kiểm soát đồng thời lạc quan (Optimistic Concurrency Control):} Vào giờ cao điểm, hiện tượng hàng chục sinh viên cùng lúc đặt mua một món ăn chỉ còn đúng 1 suất cuối cùng rất dễ xảy ra. Nếu không kiểm soát, số lượng suất ăn trong kho sẽ bị âm (Lost Update). Để giải quyết triệt để, thực thể món ăn \textit{Food} được tích hợp cột phiên bản dòng \textit{RowVersion} kiểu mảng byte (\textit{byte[]}). Mỗi khi một giao dịch cập nhật món ăn thành công, SQL Server sẽ tự động tăng giá trị phiên bản này. Nếu một giao dịch khác cố tình cập nhật dựa trên dữ liệu phiên bản cũ, EF Core sẽ ném ngoại lệ xung đột \textit{DbUpdateConcurrencyException}, máy chủ lập tức từ chối và phản hồi mã lỗi \textit{409 Conflict} để ứng dụng di động thông báo sinh viên chọn món khác.
-  \item \emph{Cơ chế xóa mềm (Soft Delete):} Các thực thể quan trọng được gắn thuộc tính \textit{IsDeleted}. Khi người dùng bấm xóa, hệ thống chỉ đổi trạng thái cờ và sử dụng bộ lọc toàn cục \textit{HasQueryFilter(e => !e.IsDeleted)} để ẩn tài nguyên khỏi các truy vấn thông thường, bảo đảm dữ liệu kế toán và lịch sử báo cáo tài chính không bị xáo trộn.
-\end{itemize}
+Máy chủ phụ trợ phát triển trên .NET 10 LTS theo kiến trúc phân lớp Controllers -- Services -- Data cùng bộ chứa tiêm phụ thuộc (DI) tích hợp sẵn và nguồn thời gian trừu tượng \textit{TimeProvider} giúp kiểm thử độc lập các kịch bản hết hạn voucher hay chuyển ngày~\cite{mslearn_aspnet}. Tầng dữ liệu dùng Entity Framework Core 10 tiếp cận Code-First ánh xạ 14 bảng trên Microsoft SQL Server~\cite{mslearn_efcore} (\textit{Users}; nhóm thực đơn \textit{Categories, Foods, FoodOptionGroups, FoodOptions, Favorites}; khuyến mãi \textit{Vouchers}; đơn hàng \textit{Orders, OrderItems, OrderItemOptions, OrderStatusHistory, Payments}; tương tác \textit{Reviews, Notifications}). Hệ thống cài đặt chuẩn hóa thời gian UTC (\textit{datetime2(3)} và \textit{UtcDateTimeConverter}), xóa mềm toàn cục (\textit{HasQueryFilter}) và kiểm soát đồng thời lạc quan bằng cột \textit{RowVersion} (\textit{byte[]}) nhằm ngăn bán âm suất tồn khi nhiều sinh viên đặt cùng lúc (trả HTTP 409 Conflict).
 
 \subsection{Cổng thanh toán payOS và chuẩn VietQR}
 
-\textbf{1. Tiêu chuẩn mã thanh toán quốc gia VietQR:}
-VietQR là tiêu chuẩn nhận diện thanh toán chuyển khoản bằng mã QR quốc gia do Công ty Cổ phần Thanh toán Quốc gia Việt Nam (NAPAS) cùng các ngân hàng thương mại thống nhất ban hành. Khác với các ví điện tử đòi hỏi người dùng phải cài đặt ứng dụng thanh toán riêng và chịu phí trung gian, VietQR tương thích trực tiếp với ứng dụng ngân hàng di động (Mobile Banking) của hơn 40 ngân hàng tại Việt Nam.
+Hệ thống tích hợp cổng thanh toán payOS (SDK 2.x) qua lớp \textit{PayOsGateway} để tạo liên kết giao dịch và hiển thị mã chuyển khoản VietQR chuẩn quốc gia NAPAS 247 tương thích hầu hết ứng dụng ngân hàng tại Việt Nam~\cite{payos_docs}. Để đảm bảo không bỏ sót giao dịch ngay cả khi vận hành trong mạng nội bộ không mở cổng công khai, luồng xác nhận thanh toán phối hợp hai lớp cơ chế song song:
+\begin{enumerate}
+  \item \textbf{Kênh bất đồng bộ thời gian thực (Webhook + Firebase):} Tính toàn vẹn của yêu cầu tạo liên kết và gói tin Webhook xác nhận thanh toán được kiểm chứng bằng chữ ký số HMAC-SHA256 từ khóa bí mật (\textit{ChecksumKey}). Khi nhận Webhook hợp lệ, máy chủ cập nhật trạng thái đơn sang đã thanh toán và đẩy sự kiện tức thì lên Firebase RTDB để màn hình \textit{PaymentScreen} chuyển trạng thái ngay lập tức.
+  \item \textbf{Kênh dự phòng đối soát chủ động:} Trên ứng dụng di động, \textit{PaymentScreen} thiết lập bộ đếm chu kỳ (\textit{Timer.periodic}, mặc định 15 giây) gọi lại máy chủ kết hợp nút đối soát chủ động (\textit{payment/sync}), bảo đảm cập nhật kịp thời khi kết nối Firebase bị gián đoạn tạm thời hoặc khi trình diễn trên mạng LAN nội bộ.
+\end{enumerate}
 
-Mã VietQR chứa đầy đủ thông tin: ngân hàng thụ hưởng (mã định danh BIN), số tài khoản căn-tin, số tiền thanh toán chính xác và nội dung chuyển khoản mã hóa mã định danh đơn hàng. Sinh viên chỉ cần dùng bất kỳ ứng dụng ngân hàng nào trên điện thoại để quét mã và xác nhận chuyển khoản trong vài giây.
+Bảng~\ref{tab:so_sanh_luu_tru_c1} tổng hợp vai trò phối hợp của ba tầng lưu trữ dữ liệu trong hệ sinh thái.
 
-\textbf{2. Tích hợp cổng payOS và bảo mật chữ ký HMAC-SHA256:}
-Để tự động hóa hoàn toàn quy trình đối soát giao dịch chuyển khoản ngân hàng (vốn trước đây nhân viên phải kiểm tra thủ công biến động số dư qua tin nhắn SMS), hệ thống Smart Campus Canteen tích hợp dịch vụ cổng thanh toán trực tuyến payOS thông qua gói thư viện SDK chính thức (\textit{PayOS} 2.x)~\cite{payos_docs}.
-
-Kiến trúc cổng thanh toán được triển khai trong lớp \textit{PayOsGateway} (\textit{PayOsGateway.cs}):
-\begin{itemize}
-  \item \emph{Bảo mật tính toàn vẹn với HMAC-SHA256:} Mọi yêu cầu tạo liên kết thanh toán gửi đến hệ thống payOS đều được ký số bằng mã băm bí mật (\textit{ChecksumKey}). Chuỗi khóa băm bảo đảm rằng các thông tin quan trọng (số tiền, mã đơn hàng) không thể bị can thiệp hay thay đổi trên đường truyền mạng.
-  \item \emph{Tạo liên kết thanh toán động:} Khi sinh viên chọn hình thức chuyển khoản tại màn hình \textit{CheckoutScreen}, máy chủ gọi phương thức \textit{CreateLinkAsync} để tạo một giao dịch thanh toán duy nhất trên hệ thống payOS. Kết quả trả về gồm đường dẫn thanh toán an toàn và chuỗi dữ liệu mã QR chuẩn VietQR để hiển thị trực tiếp trên màn hình điện thoại sinh viên (\textit{PaymentScreen}).
-\end{itemize}
-
-\textbf{3. Quy trình đồng bộ trạng thái thanh toán thời gian thực:}
-Quy trình xác nhận thanh toán vận hành hoàn toàn tự động theo cơ chế song song hai lớp:
-\begin{itemize}
-  \item \emph{Xác thực tức thời qua Webhook:} Ngay khi sinh viên hoàn tất lệnh chuyển tiền trên ứng dụng ngân hàng, hệ thống cổng thanh toán payOS sẽ phát một yêu cầu HTTP POST (Webhook) đến điểm cuối công khai của máy chủ căn-tin. SDK tự động xác thực tính hợp lệ của chữ ký số trong gói tin Webhook để chống tấn công giả mạo (spoofing). Nếu hợp lệ, hệ thống tự động cập nhật trạng thái đơn hàng sang ``Đã thanh toán'', đồng thời kích hoạt cập nhật trạng thái trên Firebase Realtime Database để màn hình của sinh viên lập tức nhảy sang giao diện ``Đặt món thành công'' kèm mã nhận món.
-  \item \emph{Cơ chế đối soát định kỳ nền (\textit{PaymentStatusPoller}):} Để phòng ngừa sự cố đường truyền mạng khiến máy chủ không nhận được Webhook từ ngân hàng, hệ thống kích hoạt dịch vụ chạy ngầm định kỳ kiểm tra trạng thái các đơn hàng đang chờ thanh toán. Cơ chế này bảo đảm mọi giao dịch của sinh viên đều được ghi nhận chuẩn xác và công bằng.
-\end{itemize}
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Phân công vai trò ba tầng lưu trữ dữ liệu trong hệ thống}\label{tab:so_sanh_luu_tru_c1}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.4cm}|>{\raggedright\arraybackslash}m{3.2cm}|L|}
+\hline
+\textbf{Nền tảng lưu trữ} & \textbf{Phạm vi dữ liệu} & \textbf{Vai trò và ưu điểm kỹ thuật} \\ \hline
+SQL Server (EF Core) & 14 bảng nghiệp vụ lõi & Nguồn chân lý duy nhất; đảm bảo giao dịch ACID, khóa lạc quan \textit{RowVersion} và thống kê doanh thu. \\ \hline
+SQLite (\textit{sqflite}) & 6 bảng cục bộ trên máy & Lưu giỏ hàng theo \textit{userId}, lịch sử tìm kiếm và hóa đơn ngoại tuyến khi mất sóng Wi-Fi/4G. \\ \hline
+Firebase RTDB & Cây JSON phẳng \textit{/orders}, \textit{/notifications} & Kênh đẩy sự kiện WebSocket độ trễ $<100\text{ ms}$; chỉ Backend có quyền ghi qua Admin SDK. \\ \hline
+\end{tabularx}
+\end{table}}
 
 \section{Kết luận chương}
 
-Chương 1 đã tổng hợp có hệ thống cơ sở lý thuyết và các công nghệ chủ đạo được lựa chọn để phát triển hệ thống Smart Campus Canteen. Việc kết hợp framework Flutter và ngôn ngữ Dart ở phía máy khách mang lại khả năng xây dựng giao diện thích ứng đa kích thước màn hình theo chuẩn Material Design 3, đồng thời tối ưu hóa luồng dữ liệu thông qua mô hình Provider và cơ chế điều hướng an toàn kiểu. Bên cạnh đó, giải pháp lưu trữ cục bộ SQLite đóng vai trò bảo đảm khả năng hoạt động ngoại tuyến, duy trì trải nghiệm liên tục cho người dùng khi gặp sự cố gián đoạn kết nối mạng.
-
-Ở tầng dịch vụ và máy chủ, sự phối hợp giữa nền tảng thời gian thực Firebase (xác thực người dùng và đồng bộ đơn hàng tức thì) với hệ thống backend ASP.NET Core Web API, Entity Framework Core và SQL Server tạo nên một kiến trúc phân tầng vững chắc, bảo đảm tính toàn vẹn dữ liệu, kiểm soát đồng thời và hỗ trợ thanh toán số VietQR tự động qua payOS. Những nền tảng công nghệ được nghiên cứu trong chương này là cơ sở kỹ thuật cốt lõi để nhóm thực hiện phân tích yêu cầu, thiết kế kiến trúc hệ thống và xây dựng cơ sở dữ liệu chi tiết trong Chương 2.
+Chương 1 đã hệ thống hóa cơ sở lý thuyết và các công nghệ nền tảng của đề tài \textit{Smart Campus Canteen}, làm rõ cơ chế kết xuất và bất đồng bộ của Flutter/Dart, thiết kế thích ứng Material Design 3, quản lý trạng thái Provider, SQLite ngoại tuyến, Firebase xác thực và thời gian thực, chuẩn REST API RFC 9457 trên ASP.NET Core 10 và thanh toán VietQR qua payOS. Những cơ sở này định hướng trực tiếp cho quá trình phân tích yêu cầu và thiết kế hệ thống chi tiết trong Chương 2.

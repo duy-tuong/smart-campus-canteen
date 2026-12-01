@@ -8,73 +8,34 @@
 \section*{1. Kết quả đạt được}
 \addcontentsline{toc}{section}{1. Kết quả đạt được}
 
-Sau quá trình nghiên cứu lý thuyết, khảo sát nghiệp vụ thực tế tại căn-tin Trường Đại học Đồng Tháp và triển khai lập trình toàn diện, đề tài \textit{Smart Campus Canteen} đã hoàn thành đầy đủ các mục tiêu đề ra ban đầu, đáp ứng xuất sắc toàn bộ các tiêu chí kỹ thuật của môn học Lập trình thiết bị di động. Các kết quả then chốt đạt được bao gồm:
-
-\textbf{1. Xây dựng ứng dụng di động Flutter đa vai trò hoàn chỉnh:}
+Sau quá trình khảo sát nghiệp vụ, thiết kế hệ thống và lập trình triển khai toàn diện, đề tài \textit{Smart Campus Canteen} đã hoàn thành đầy đủ các mục tiêu đặt ra ban đầu và đáp ứng xuất sắc các yêu cầu kỹ thuật của học phần Lập trình thiết bị di động:
 \begin{itemize}
-  \item Hiện thực hóa thành công ứng dụng di động vận hành trên cùng một bộ mã nguồn duy nhất cho cả 3 nhóm đối tượng: Sinh viên (\textit{Student}), Nhân viên căn-tin (\textit{Staff}) và Quản trị viên (\textit{Admin}).
-  \item Cơ chế cổng điều hướng tập trung \textit{AuthGate} kết hợp giải mã vai trò (\textit{Custom Claims}) giúp tự động phân luồng giao diện chuẩn xác ngay sau khi đăng nhập, bảo đảm tính an toàn và bảo mật phân quyền nghiêm ngặt.
-\end{itemize}
-
-\textbf{2. Đáp ứng xuất sắc toàn bộ 4 tiêu chí kỹ thuật trọng tâm của môn học:}
-\begin{itemize}
-  \item \textbf{Giao diện người dùng \& Responsive:} Thiết kế chuẩn mực theo Material Design 3; ứng dụng hiệu quả các widget nền tảng kết hợp cuộn lười tối ưu \textit{ListView.builder} và \textit{GridView.builder}; chuyển đổi linh hoạt mô hình điều hướng \textit{NavigationBar} $\leftrightarrow$ \textit{NavigationRail} và bố cục 3 cột Kanban qua \textit{LayoutBuilder}; thích ứng màn hình xoay ngang với \textit{OrientationBuilder}; khống chế cỡ chữ hệ thống chống tràn khung qua \textit{MediaQuery}; co giãn chữ số hóa đơn qua \textit{FittedBox}; và hỗ trợ hoàn hảo hai chủ đề Sáng/Tối (\textit{Light/Dark Mode}) lưu trữ trạng thái qua \textit{shared\_preferences}.
-  \item \textbf{Lưu trữ dữ liệu cục bộ SQLite \& Ngoại tuyến:} Cài đặt trọn vẹn 6 bảng dữ liệu qua thư viện \textit{sqflite} và \textit{path\_provider}; kích hoạt cơ chế toàn vẹn khóa ngoại \textit{PRAGMA foreign\_keys = ON} để xóa dây chuyền (\textit{CASCADE}); hiện thực hóa đầy đủ 4 thao tác CRUD trên 3 lớp DAO (\textit{CartDao, OrderDao, SearchHistoryDao}); tích hợp thuật toán gộp món trùng thông minh qua khóa \textit{options\_key}; và bảo đảm khả năng hoạt động ngoại tuyến mượt mà, cho phép sinh viên xem lại lịch sử hóa đơn ngay cả khi mất sóng Internet hoàn toàn.
-  \item \textbf{Xác thực an toàn \& Đồng bộ thời gian thực qua Firebase:} Quản lý phiên đăng nhập và vòng đời xác thực thông qua Stream \textit{authStateChanges()}; thiết lập đường ống truyền dữ liệu thời gian thực hai chiều giữa khách hàng và khu vực chế biến bếp thông qua Firebase Realtime Database; ứng dụng kỹ thuật Stream bất đồng bộ với toán tử ủy quyền \textit{yield*} giúp khắc phục triệt để lỗi rò rỉ bộ lắng nghe (\textit{listener}) và ngoại lệ \textit{permission-denied} khi đăng xuất; và tự động làm mới giao diện người dùng tức thì bằng \textit{StreamBuilder}.
-  \item \textbf{Giao tiếp RESTful API \& Xử lý bất đồng bộ đáng tin cậy:} Đóng gói tầng mạng qua \textit{ApiClient} tự động gắn JWT Bearer Token và kiểm soát thời gian chờ 15 giây; giải mã JSON và bóc tách chuẩn lỗi quốc tế RFC 9457 \textit{ProblemDetails} thành đối tượng ngoại lệ phân cấp \textit{ApiException}; chuẩn hóa mô hình xử lý trạng thái bất đồng bộ qua widget dùng chung \textit{AsyncValueView}; tích hợp mã chống trùng lặp giao dịch \textit{Idempotency-Key} (UUIDv4); và kiểm soát xung đột dữ liệu đồng thời qua mã HTTP 409 (\textit{RowVersion}).
-\end{itemize}
-
-\textbf{3. Tích hợp thanh toán số hiện đại và trực quan hóa dữ liệu:}
-\begin{itemize}
-  \item Tích hợp cổng thanh toán trực tuyến payOS, tự động sinh mã phản hồi nhanh VietQR chuẩn NAPAS 247 kèm bộ đếm ngược 15 phút, tự động chuyển trạng thái đơn hàng khi nhận tín hiệu Webhook xác nhận qua chữ ký bảo mật HMAC-SHA256.
-  \item Xây dựng màn hình điều phối bếp Kanban trực quan với thao tác chuyển trạng thái 1 chạm và phát sóng thông báo nhận món tức thì.
-  \item Trực quan hóa số liệu kinh doanh căn-tin qua biểu đồ vector chuyên nghiệp bằng thư viện \textit{fl\_chart}.
-\end{itemize}
-
-\textbf{4. Chất lượng kiểm thử và hiệu năng thực nghiệm vượt trội:}
-\begin{itemize}
-  \item Xây dựng hệ thống \textbf{188 bài kiểm thử tự động} trên ứng dụng di động Flutter và \textbf{216 bài kiểm thử} trên máy chủ ASP.NET Core (kết nối SQL Server thật), đạt tỷ lệ vượt qua tuyệt đối $100\%$.
-  \item Vượt qua bài kiểm thử quét giao diện tự động \textit{responsive\_sweep\_test} trên 5 cấu hình màn hình khắc nghiệt kết hợp phóng to chữ $130\%$ mà không xảy ra bất kỳ lỗi tràn khung nào.
-  \item Ứng dụng duy trì tốc độ dựng khung hình mượt mà ổn định ở mức 60 FPS (thời gian xử lý khung hình $<16.6\text{ ms}$), độ trễ phát sóng Firebase dưới $85\text{ ms}$, và tối ưu hóa dung lượng gói cài đặt APK cho kiến trúc \textit{arm64-v8a} chỉ còn xấp xỉ 22 MB.
+  \item \textbf{Ứng dụng di động Flutter đa vai trò trên một mã nguồn:} Tích hợp liền mạch quy trình phục vụ cho cả 3 nhóm người dùng (\textit{Sinh viên}, \textit{Nhân viên căn-tin}, \textit{Quản trị viên}) thông qua cổng điều phối trung tâm \textit{AuthGate} dựa trên trạng thái xác thực và hồ sơ máy chủ.
+  \item \textbf{Giao diện Material Design 3 \& Thích ứng đa màn hình:} Khai thác đầy đủ các widget nền tảng (\textit{Container}, \textit{Column}, \textit{Row}, \textit{Card}, \textit{ListTile}), cuộn lười \textit{ListView.builder} và \textit{GridView.builder}; hoán đổi linh hoạt thanh điều hướng \textit{NavigationBar} $\leftrightarrow$ \textit{NavigationRail} và bố cục 3 cột Kanban qua \textit{LayoutBuilder}; tách bố cục hai cột khi xoay ngang qua \textit{OrientationBuilder}; giới hạn cỡ chữ hệ thống bằng \textit{MediaQuery}; co giãn chữ số tránh tràn khung với \textit{FittedBox}; cùng hai chủ đề Sáng/Tối mở rộng qua \textit{ThemeExtension<AppColors>} lưu bền vững bằng \textit{shared\_preferences}.
+  \item \textbf{Lưu trữ cục bộ SQLite \& Hoạt động ngoại tuyến:} Cài đặt hoàn chỉnh 6 bảng dữ liệu qua \textit{sqflite} và \textit{path\_provider}, kích hoạt \textit{PRAGMA foreign\_keys = ON} cho xóa dây chuyền (\textit{ON DELETE CASCADE}), thực thi đủ 4 thao tác CRUD trên 3 lớp DAO (\textit{CartDao}, \textit{OrderDao}, \textit{SearchHistoryDao}) với giao dịch nguyên tử \textit{db.transaction()} và thuật toán gộp món trùng qua khóa \textit{options\_key}. Sinh viên vẫn xem được hóa đơn và mã nhận món ngay cả khi mất sóng Internet.
+  \item \textbf{Xác thực \& Đồng bộ thời gian thực Firebase:} Duy trì phiên đăng nhập qua \textit{authStateChanges()}, truyền tiến độ đơn hàng và bảng bếp Kanban tức thì dưới 100 ms qua Firebase Realtime Database; áp dụng thành công toán tử ủy quyền luồng \textit{yield*} giúp hủy listener sạch sẽ và triệt tiêu hoàn toàn ngoại lệ \textit{permission-denied} khi đăng xuất.
+  \item \textbf{RESTful API, Thanh toán VietQR \& Kiểm thử toàn diện:} Đóng gói tầng mạng \textit{ApiClient} xử lý chuẩn lỗi RFC 9457, chuẩn hóa trạng thái bất đồng bộ qua \textit{AsyncValueView}, chống lặp đơn hàng bằng \textit{Idempotency-Key} và chống ghi đè bằng \textit{RowVersion} (HTTP 409). Hệ thống tích hợp hoàn chỉnh thanh toán chuyển khoản VietQR qua payOS, trực quan hóa doanh thu bằng biểu đồ \textit{fl\_chart}, vượt qua \textbf{188/188 bài kiểm thử Flutter} (kèm quét giao diện trên 5 kích thước màn hình) và \textbf{216/216 ca kiểm thử Backend} trên SQL Server thật, duy trì 60 FPS và tối ưu APK \textit{arm64-v8a} còn 22 MB.
 \end{itemize}
 
 \section*{2. Hạn chế}
 \addcontentsline{toc}{section}{2. Hạn chế}
 
-Bên cạnh những kết quả tích cực đã đạt được, nhóm nghiên cứu nhìn nhận một cách khách quan rằng hệ thống vẫn còn tồn tại một số hạn chế nhất định do giới hạn về mặt thời gian thực hiện học phần và điều kiện hạ tầng thử nghiệm:
-
+Bên cạnh những kết quả tích cực đạt được, do giới hạn về thời gian thực hiện học phần và điều kiện hạ tầng, hệ thống vẫn tồn tại năm hạn chế khách quan:
 \begin{enumerate}
-  \item \textbf{Chưa hỗ trợ thông báo đẩy hệ thống khi ứng dụng đóng hoàn toàn (FCM Push Notifications):}
-  Hiện tại, cơ chế thông báo trạng thái đơn hàng và chuông báo nhận món vận hành dựa trên kết nối Stream WebSocket của Firebase Realtime Database. Cơ chế này hoạt động hoàn hảo khi ứng dụng đang mở ở tiền cảnh (\textit{Foreground}) hoặc chạy nền nhẹ (\textit{Background}). Tuy nhiên, khi người dùng vuốt tắt ứng dụng hoàn toàn hoặc thiết bị rơi vào chế độ tiết kiệm pin sâu (\textit{Doze Mode}), hệ điều hành Android sẽ ngắt kết nối socket, dẫn đến việc sinh viên không nhận được thông báo biểu ngữ trên màn hình khóa nếu chưa tích hợp dịch vụ Firebase Cloud Messaging (FCM).
-
-  \item \textbf{Phụ thuộc vào môi trường chuyển tiếp mạng đối với Webhook thanh toán payOS:}
-  Cổng thanh toán điện tử payOS đòi hỏi một địa chỉ máy chủ có IP công khai hoặc tên miền Internet chuẩn (\textit{Public Webhook URL}) để gửi gói tin HTTP POST xác nhận giao dịch. Trong quá trình phát triển và thử nghiệm cục bộ tại trường học, máy chủ ASP.NET Core vận hành trong mạng nội bộ (LAN), do đó việc tiếp nhận Webhook tự động cần sự hỗ trợ của các công cụ tạo đường hầm mạng (\textit{tunneling}) như ngrok, hoặc phải dựa vào cơ chế đồng bộ thủ công định kỳ (\textit{Manual Sync/Polling}) từ phía ứng dụng.
-
-  \item \textbf{Chưa tiến hành kiểm thử thực tế trên hệ điều hành iOS và thiết bị máy tính bảng vật lý:}
-  Mặc dù mã nguồn Flutter được thiết kế theo chuẩn đa nền tảng và đã vượt qua bài kiểm thử quét giao diện tự động \textit{responsive\_sweep\_test}, việc thử nghiệm trực tiếp trên phần cứng vật lý trong khuôn khổ đề tài mới chỉ được thực hiện trên các dòng điện thoại thông minh Android. Quá trình kiểm thử giao diện máy tính bảng của nhân viên bếp chủ yếu được giả lập thông qua máy ảo Android Emulator kích thước lớn.
-
-  \item \textbf{Hệ thống máy chủ dịch vụ phụ trợ vận hành ở môi trường cục bộ (Localhost):}
-  Toàn bộ dịch vụ máy chủ Web API và hệ quản trị cơ sở dữ liệu Microsoft SQL Server hiện được triển khai trên máy trạm cục bộ thuộc mạng nội bộ của trường, chưa được triển khai đóng gói lên các nền tảng điện toán đám mây công cộng (\textit{Cloud Hosting}) có tên miền chứng chỉ SSL/TLS chính thức.
-
-  \item \textbf{Gói cài đặt APK sử dụng chứng chỉ ký số thử nghiệm (Debug Keystore):}
-  Nhằm tạo điều kiện thuận lợi cho việc cài đặt trực tiếp và chấm điểm trong buổi bảo vệ đề tài, tệp tin \textit{app-arm64-v8a-release.apk} được cấu hình ký số bằng khóa gỡ lỗi mặc định, chưa tiến hành quy trình tạo khóa ký số thương mại an toàn (\textit{Release Keystore}) theo đúng tiêu chuẩn xuất xưởng lên cửa hàng ứng dụng Google Play Store.
+  \item \textbf{Chưa có thông báo đẩy hệ thống khi ứng dụng đóng hoàn toàn (FCM):} Đồng bộ thời gian thực qua WebSocket của Firebase Realtime Database chỉ duy trì khi ứng dụng đang mở tiền cảnh hoặc chạy nền nhẹ; khi người dùng đóng hẳn ứng dụng, thiết bị chưa nhận được biểu ngữ thông báo trên màn hình khóa.
+  \item \textbf{Phụ thuộc đường hầm mạng đối với Webhook payOS:} Vì máy chủ API hiện vận hành cục bộ trong mạng LAN nội bộ nên chưa có địa chỉ tên miền công khai cho payOS gửi Webhook trực tiếp; khi demo thực tế cần sử dụng công cụ chuyển tiếp mạng hoặc đồng bộ chủ động từ phía ứng dụng.
+  \item \textbf{Chưa kiểm thử trên thiết bị iOS và máy tính bảng vật lý:} Quá trình thử nghiệm thực tế mới tiến hành trên điện thoại Android và máy ảo Android kích thước lớn; mã nguồn chưa được biên dịch và thử nghiệm trực tiếp trên iOS.
+  \item \textbf{Hạ tầng máy chủ và cơ sở dữ liệu vận hành cục bộ:} Dịch vụ ASP.NET Core Web API và SQL Server hiện triển khai trên máy trạm cục bộ thay vì máy chủ đám mây công cộng có chứng chỉ SSL/TLS chính thức.
+  \item \textbf{Tệp cài đặt APK ký bằng khóa gỡ lỗi và ảnh minh họa mẫu:} Bản APK phân phối demo sử dụng khóa ký debug mặc định (\textit{Debug Keystore}), và hình ảnh món ăn trên thực đơn mẫu được khai thác từ tư liệu mở Creative Commons phục vụ minh họa.
 \end{enumerate}
 
 \section*{3. Hướng phát triển}
 \addcontentsline{toc}{section}{3. Hướng phát triển}
 
-Từ những kết quả đã đạt được và các điểm hạn chế đã nhận diện, nhóm nghiên cứu đề xuất các định hướng phát triển và nâng cấp hệ thống trong tương lai nhằm đưa sản phẩm vào phục vụ thực tiễn rộng rãi:
-
+Từ những hạn chế đã nhận diện, đề tài định hướng bốn bước phát triển mở rộng trong giai đoạn tiếp theo:
 \begin{enumerate}
-  \item \textbf{Tích hợp dịch vụ thông báo đẩy nền Firebase Cloud Messaging (FCM):}
-  Xây dựng hệ thống dịch vụ thông báo đẩy chuyên nghiệp thông qua giao thức FCM HTTP v1 kết hợp với bộ công cụ \textit{firebase\_messaging} và \textit{flutter\_local\_notifications}. Khi nhân viên bếp chuyển trạng thái món sang ``Sẵn sàng giao'', máy chủ backend sẽ tự động phát lệnh gửi thông báo đẩy đến thiết bị sinh viên, bảo đảm chuông báo và biểu ngữ thông báo luôn xuất hiện kịp thời trên màn hình khóa ngay cả khi ứng dụng đã đóng hoàn toàn.
-
-  \item \textbf{Triển khai toàn diện hạ tầng lên môi trường điện toán đám mây (Cloud Migration):}
-  Đóng gói toàn bộ hệ thống máy chủ ASP.NET Core 10 Web API bằng Docker Container và triển khai lên các dịch vụ đám mây công cộng như Microsoft Azure App Service hoặc AWS ECS. Đồng thời, chuyển dịch cơ sở dữ liệu sang Azure SQL Database có chứng chỉ bảo mật HTTPS toàn vẹn. Việc sở hữu tên miền công khai cố định sẽ giúp hệ thống tiếp nhận các luồng tín hiệu Webhook từ payOS một cách ổn định, tự động và tức thì 24/7.
-
-  \item \textbf{Mở rộng biên dịch sang hệ điều hành iOS và phát hành ứng dụng chính thức:}
-  Hoàn thiện cấu hình định danh ứng dụng trên Apple Developer Program, tối ưu hóa giao diện người dùng theo phong cách chuẩn mực Human Interface Guidelines (HIG) của Apple và tiến hành xuất xưởng đồng thời ứng dụng trên cả hai kho ứng dụng lớn nhất thế giới là Google Play Store và Apple App Store.
-
-  \item \textbf{Nâng cấp mô hình đa căn-tin và thuật toán đề xuất món ăn thông minh (AI Recommendation):}
-  Mở rộng kiến trúc phần mềm từ mô hình phục vụ một căn-tin đơn lẻ sang hệ sinh thái quản lý tập trung nhiều chuỗi quầy ăn uống phân tán trong toàn bộ khuôn viên trường học (\textit{Multi-tenant Canteen}). Đồng thời, tích hợp mô hình trí tuệ nhân tạo học máy (\textit{Machine Learning}) phân tích thói quen ăn uống, lịch sử đặt món và thời khóa biểu học tập của sinh viên để đưa ra các gợi ý thực đơn dinh dưỡng cá nhân hóa và hỗ trợ tính năng đặt trước suất ăn định kỳ theo tuần.
+  \item \textbf{Tích hợp Firebase Cloud Messaging (FCM):} Kết hợp FCM HTTP v1 với \textit{firebase\_messaging} và \textit{flutter\_local\_notifications} để phát chuông báo mời nhận món ngay cả khi ứng dụng đã bị đóng hoàn toàn.
+  \item \textbf{Triển khai hạ tầng điện toán đám mây:} Đóng gói backend bằng Docker Container đưa lên nền tảng cloud (Microsoft Azure hoặc AWS) với cơ sở dữ liệu quản trị tập trung và tên miền HTTPS cố định nhằm tiếp nhận Webhook payOS ổn định 24/7.
+  \item \textbf{Hoàn thiện phiên bản iOS và ký số phát hành:} Kiểm thử thực tế trên thiết bị iPhone/iPad, tinh chỉnh trải nghiệm theo chuẩn Human Interface Guidelines và hoàn tất chứng chỉ ký số để xuất bản lên Google Play Store và Apple App Store.
+  \item \textbf{Mở rộng mô hình đa căn-tin và tính năng thông minh:} Hỗ trợ quản lý nhiều căn-tin hoặc nhiều quầy độc lập trong khuôn viên trường, cho phép đặt lịch suất ăn định kỳ theo tuần và gợi ý món ăn cá nhân hóa dựa trên lịch sử đặt hàng.
 \end{enumerate}

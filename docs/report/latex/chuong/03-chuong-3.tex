@@ -1,127 +1,86 @@
 \chapter{Cài đặt, kiểm thử và đánh giá kết quả thực nghiệm}\label{chap:cai_dat_kiem_thu}
 
-Chương 3 trình bày toàn bộ quá trình hiện thực hóa giải pháp phần mềm, triển khai mã nguồn trên nền tảng di động Flutter, tích hợp hệ thống dịch vụ phụ trợ ASP.NET Core 10 Web API, kiểm thử tự động toàn diện và đánh giá kết quả thực nghiệm của đề tài \textit{Smart Campus Canteen}. Toàn bộ nội dung cài đặt được bám sát theo khung tiêu chí đánh giá nghiệp vụ của môn học Lập trình thiết bị di động, cung cấp minh chứng cụ thể từ các lớp mã nguồn thực tế và hệ thống hình ảnh chụp trực tiếp từ ứng dụng.
+Chương này trình bày quá trình hiện thực hóa hệ thống \textit{Smart Campus Canteen} trên nền tảng Flutter và máy chủ ASP.NET Core 10, đối chiếu từng phân hệ kỹ thuật với mã nguồn thực tế, minh họa giao diện qua ảnh chụp trực tiếp trên thiết bị, cùng kết quả kiểm thử tự động và đánh giá hiệu năng thực nghiệm.
 
 \section{Môi trường phát triển và cấu hình công nghệ cài đặt}
 
 \subsection{Môi trường phát triển ứng dụng di động Flutter}
 
-Ứng dụng di động được xây dựng trên nền tảng Flutter SDK phiên bản mới nhất, kết hợp cùng ngôn ngữ lập trình Dart hiện đại với cơ chế an toàn kiểu dữ liệu (\textit{Sound Null Safety}). Quy trình biên dịch và đóng gói ứng dụng tuân thủ chuỗi công cụ Android Toolchain chính quy, sử dụng hệ thống Gradle hiện đại hóa theo ngôn ngữ Kotlin DSL (\textit{build.gradle.kts}). Chi tiết môi trường phần cứng, công cụ phần mềm và phiên bản các gói thư viện phụ thuộc cốt lõi được đặc tả trong Bảng~\ref{tab:moi_truong_flutter}.
+Ứng dụng di động được phát triển trên Flutter SDK 3.44.0 với ngôn ngữ Dart 3.12.1 (\textit{Sound Null Safety}), biên dịch Android thông qua Gradle Kotlin DSL (\textit{build.gradle.kts}). Cấu hình môi trường và danh sách đầy đủ các thư viện phụ thuộc cốt lõi được tổng hợp trong Bảng~\ref{tab:moi_truong_flutter}.
 
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Cấu hình môi trường phát triển và phiên bản thư viện di động}\label{tab:moi_truong_flutter}
 \vspace{4pt}
-\begin{tabularx}{\textwidth}{|m{4.0cm}|m{4.0cm}|L|}
+\begin{tabularx}{\textwidth}{|m{4.0cm}|m{3.8cm}|L|}
 \hline
-\textbf{Thành phần công nghệ} & \textbf{Phiên bản sử dụng} & \textbf{Vai trò và phạm vi đảm nhiệm trong dự án} \\
-\hline
-Hệ điều hành máy trạm & Windows 11 Pro 64-bit & Môi trường phát triển, biên dịch và chạy giả lập. \\
-\hline
-Flutter Framework SDK & 3.44.0 (kênh stable) & Khung phát triển ứng dụng di động đa nền tảng. \\
-\hline
-Ngôn ngữ Dart & 3.12.1 & Ngôn ngữ lập trình cốt lõi, hỗ trợ cú pháp bất đồng bộ. \\
-\hline
-Android SDK \& Platform & Android 14.0 (API 34) & Bộ công cụ phát triển phần mềm di động Android. \\
-\hline
-Máy ảo thử nghiệm & Pixel 7 (API 34) & Thiết bị giả lập kiểm thử giao diện và tương tác. \\
-\hline
-Gói quản lý trạng thái & \textit{provider} 6.1.5+1 & Quản lý trạng thái phân tán qua \textit{ChangeNotifier}. \\
-\hline
-Gói mạng \& Giao tiếp REST & \textit{http} 1.6.0 & Thực hiện yêu cầu HTTP GET, POST, PUT, PATCH, DELETE. \\
-\hline
-Cơ sở dữ liệu cục bộ & \textit{sqflite} 2.4.6 & Hệ quản trị CSDL SQLite lưu trữ ngoại tuyến cục bộ. \\
-\hline
-Truy cập đường dẫn cục bộ & \textit{path\_provider} 2.1.6 & Định vị thư mục lưu trữ tài liệu an toàn trên thiết bị. \\
-\hline
-Dịch vụ xác thực Firebase & \textit{firebase\_auth} 7.0.1 & Quản lý phiên đăng nhập, ID Token và phân quyền. \\
-\hline
-Dữ liệu thời gian thực & \textit{firebase\_database} 13.0.1 & Lắng nghe đồng bộ đơn hàng qua Stream WebSocket. \\
-\hline
-Lưu trữ tùy chọn cấu hình & \textit{shared\_preferences} 2.5.6 & Lưu trữ khóa-giá trị: Chủ đề Sáng/Tối, IP máy chủ API. \\
-\hline
-Mã hóa QR \& Thanh toán & \textit{qr\_flutter} 4.1.0 & Hiển thị mã VietQR động thanh toán payOS trên màn hình. \\
-\hline
-Trực quan hóa số liệu & \textit{fl\_chart} 1.3.1 & Vẽ biểu đồ cột doanh thu và xu hướng bán hàng. \\
-\hline
-Định dạng bản địa hóa & \textit{intl} 0.20.2 & Bản địa hóa tiền tệ VNĐ và thời gian múi giờ Việt Nam. \\
-\hline
+\textbf{Thành phần công nghệ} & \textbf{Phiên bản sử dụng} & \textbf{Vai trò và phạm vi đảm nhiệm} \\ \hline
+Hệ điều hành & Windows 11 Pro 64-bit & Môi trường phát triển, biên dịch và chạy giả lập. \\ \hline
+Flutter / Dart SDK & 3.44.0 (stable) / 3.12.1 & Khung phát triển đa nền tảng và ngôn ngữ lập trình lõi. \\ \hline
+Android SDK / Máy ảo & Android 14 (API 34) / Pixel 7 & Bộ công cụ biên dịch Android và thiết bị giả lập kiểm thử. \\ \hline
+\textit{provider} & 6.1.5+1 & Quản lý trạng thái phân tán theo mô hình \textit{ChangeNotifier}. \\ \hline
+\textit{http} & 1.6.0 & Giao tiếp REST API (\textit{GET, POST, PUT, PATCH, DELETE}). \\ \hline
+\textit{sqflite} / \textit{path\_provider} & 2.4.6 / 2.1.6 & Lưu trữ CSDL SQLite cục bộ trong thư mục riêng tư ứng dụng. \\ \hline
+\textit{firebase\_auth} & 7.0.1 & Xác thực tài khoản, ID Token và phân quyền Custom Claims. \\ \hline
+\textit{firebase\_database} & 13.0.1 & Đồng bộ trạng thái đơn hàng và thông báo qua WebSocket. \\ \hline
+\textit{shared\_preferences} & 2.5.6 & Lưu cấu hình chủ đề Sáng/Tối và địa chỉ IP máy chủ API. \\ \hline
+\textit{qr\_flutter} / \textit{fl\_chart} & 4.1.0 / 1.3.1 & Dựng mã VietQR payOS và trực quan hóa biểu đồ doanh thu. \\ \hline
+\textit{intl} & 0.20.2 & Định dạng tiền tệ VNĐ và quy đổi giờ Việt Nam (UTC+7). \\ \hline
 \end{tabularx}
-\end{table}
+\end{table}}
 
-\subsection{Môi trường máy chủ dịch vụ phụ trợ và cơ sở dữ liệu}
+\subsection{Môi trường máy chủ phụ trợ và cơ sở dữ liệu}
 
-Hệ thống máy chủ phụ trợ cung cấp giao diện lập trình ứng dụng RESTful API và điều phối các kết nối nghiệp vụ phức tạp. Máy chủ được thiết lập trên nền tảng .NET 10 mới nhất với mô hình xử lý bất đồng bộ cao độ, kết nối trực tiếp với Microsoft SQL Server 2022 và các dịch vụ đám mây công cộng:
-\begin{itemize}
-  \item \textbf{Khung ứng dụng máy chủ:} ASP.NET Core 10 Web API (\textit{net10.0}), biên dịch dưới dạng ứng dụng 64-bit tối ưu hóa tốc độ thực thi (\textit{AOT-ready}).
-  \item \textbf{Tầng truy cập dữ liệu (ORM):} Microsoft Entity Framework Core 10 (\textit{Microsoft.EntityFrameworkCore.SqlServer 10.0.15}), tiếp cận theo phương pháp \textit{Code-First} kết hợp tạo lập bảng tự động (\textit{Database Migrations}).
-  \item \textbf{Cơ sở dữ liệu quan hệ doanh nghiệp:} Microsoft SQL Server 2022 (phiên bản LocalDB/Express phục vụ phát triển, Developer Edition phục vụ kiểm thử tích hợp), quản lý toàn diện 14 bảng quan hệ nghiệp vụ chuẩn hóa.
-  \item \textbf{Dịch vụ xác thực tập trung:} Firebase Authentication kết hợp bộ thư viện quản trị \textit{FirebaseAdmin 3.7.1} trên máy chủ để gắn quyền vai trò (\textit{Custom User Claims}) phục vụ phân quyền tức thì.
-  \item \textbf{Cơ sở dữ liệu thời gian thực:} Google Firebase Realtime Database kết nối với máy chủ qua giao thức mạng an toàn, đảm nhiệm vai trò trung chuyển trạng thái đơn hàng và phát tín hiệu chuông báo chế biến.
-  \item \textbf{Cổng thanh toán tự động:} Tích hợp bộ công cụ phát triển phần mềm \textit{payOS 2.1.1} chính thức, kết nối trực tiếp đến cổng thanh toán số NAPAS 247 qua chuẩn mã VietQR chuẩn hóa.
-\end{itemize}
+Máy chủ dịch vụ vận hành trên nền tảng \textbf{ASP.NET Core 10 Web API} (\textit{net10.0}), kết nối cơ sở dữ liệu \textbf{Microsoft SQL Server 2022} thông qua \textbf{Entity Framework Core 10.0.15} theo phương pháp Code-First (tự động Migration 14 bảng và nạp dữ liệu mẫu). Các thư viện và gói phụ thuộc phía máy chủ cùng bộ kiểm thử tích hợp được tổng hợp chi tiết trong Bảng~\ref{tab:moi_truong_backend}.
 
-\section{Hiện thực hóa các phân hệ di động theo tiêu chí đánh giá}
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình nền tảng máy chủ ASP.NET Core và thư viện phụ trợ}\label{tab:moi_truong_backend}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{4.9cm}|m{2.6cm}|L|}
+\hline
+\textbf{Thành phần / Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò trong kiến trúc máy chủ} \\ \hline
+\textit{.NET SDK / ASP.NET Core} & 10.0 (\textit{net10.0}) & Môi trường thực thi hiệu năng cao, hỗ trợ \textit{TimeProvider} trừu tượng và kiến trúc DI tích hợp. \\ \hline
+\textit{Microsoft.\allowbreak EntityFrameworkCore.\allowbreak SqlServer} & 10.0.15 & Trình ánh xạ ORM Code-First, thực thi \textit{RowVersion}, xóa mềm \textit{HasQueryFilter} và giao dịch ACID. \\ \hline
+\textit{Microsoft.\allowbreak AspNetCore.\allowbreak Authentication.\allowbreak JwtBearer} & 10.0.15 & Xác thực chữ ký RSA công khai cho \textit{Firebase ID Token} và phân quyền RBAC. \\ \hline
+\textit{FirebaseAdmin} & 3.7.1 & Cấp phát \textit{Custom Claims} vai trò và đẩy sự kiện thời gian thực qua \textit{FirebaseDbService}. \\ \hline
+\textit{payOS} & 2.1.1 & Sinh liên kết giao dịch VietQR chuẩn NAPAS 247 và kiểm chứng chữ ký Webhook HMAC-SHA256. \\ \hline
+\textit{Scalar.AspNetCore} & 2.21.0 & Sinh tài liệu tương tác OpenAPI trực quan phục vụ kiểm thử nhanh các điểm cuối REST API. \\ \hline
+\textit{xUnit / WebApplicationFactory} & 2.9.3 / 10.0.15 & Khung kiểm thử tích hợp chạy trên SQL Server thật kết hợp \textit{FakeTimeProvider} (10.11.0). \\ \hline
+\end{tabularx}
+\end{table}}
+
+\section{Hiện thực hóa các phân hệ di động theo yêu cầu đề tài}
 
 \subsection{Phân hệ giao diện người dùng và thích ứng đa thiết bị}
 
-Giao diện người dùng của ứng dụng Smart Campus Canteen được xây dựng hoàn toàn dựa trên triết lý thiết kế Material Design 3, khai thác tối đa sức mạnh của hệ thống Widget đa dạng trong Flutter nhằm đem lại trải nghiệm mượt mà, trực quan và chuẩn mực công thái học di động:
-
-\textbf{1. Ứng dụng hệ thống Widget cơ bản và tối ưu cuộn lười:}
+Giao diện ứng dụng được xây dựng hoàn toàn theo chuẩn Material Design 3, phối hợp đồng bộ các kỹ thuật bố cục thích ứng đa màn hình như tổng hợp trong Bảng~\ref{tab:doi_chieu_rubric_ui}:
 \begin{itemize}
-  \item Toàn bộ các màn hình chức năng khai thác chặt chẽ các widget nền tảng như \textit{Container}, \textit{Column}, \textit{Row}, \textit{Card}, \textit{ListTile} và \textit{Padding}. Các thẻ đơn hàng trong màn hình \textit{orders\_screen.dart} và giao diện hồ sơ cá nhân \textit{account\_screen.dart} được cấu trúc mạch lạc với độ bo góc chuẩn \textit{AppRadius.card} (12dp) và đổ bóng nhẹ theo độ nổi \textit{Elevation 1}.
-  \item Danh sách các món ăn trong thực đơn (\textit{menu\_screen.dart}) và trung tâm quản lý danh mục (\textit{manage\_hub\_screen.dart}) được hiện thực hóa thông qua \textit{GridView.builder}, kết hợp cơ chế tính toán động số cột hiển thị dựa trên bề rộng màn hình.
-  \item Danh sách giỏ hàng, lịch sử đơn hàng, thông báo biến động số dư và danh sách quản trị người dùng (\textit{users\_screen.dart}) áp dụng triệt để \textit{ListView.builder} kết hợp bộ điều khiển cuộn \textit{ScrollController}. Cơ chế này bảo đảm phân trang tải lười dữ liệu (\textit{Infinite Scrolling}) khi cuộn đến cuối trang, đồng thời giải phóng tức thì các đối tượng đồ họa nằm ngoài khung nhìn nhằm tiết kiệm tối đa bộ nhớ RAM.
+  \item \textbf{Hệ thống Widget cơ bản \& Cuộn lười tối ưu:} Mọi màn hình sử dụng hợp lý \textit{Container}, \textit{Column}, \textit{Row}, \textit{Card}, \textit{ListTile} (điển hình ở \textit{orders\_screen.dart} và \textit{account\_screen.dart}). Thực đơn dạng lưới nhiều cột dùng \textit{GridView.builder} (\textit{menu\_screen.dart:132}), còn giỏ hàng, lịch sử đơn và danh sách người dùng dùng \textit{ListView.builder} (\textit{users\_screen.dart:28}) kết hợp \textit{ScrollController} hỗ trợ tải phân trang vô hạn và tiết kiệm bộ nhớ RAM.
+  \item \textbf{Thích ứng cấu trúc với \textit{LayoutBuilder}:} Khung vỏ bọc \textit{ResponsiveShell} (Listing~\ref{lst:responsive_shell}) đọc bề rộng khả dụng từ \textit{LayoutBuilder} để hoán đổi giữa \textit{NavigationBar} đáy (khi $<600\text{ dp}$) và \textit{NavigationRail} cạnh trái (khi $\ge 600\text{ dp}$). Đồng thời, màn hình bếp \textit{order\_board\_screen.dart} tự chuyển từ 3 tab cuộn trên điện thoại sang 3 cột Kanban đặt cạnh nhau trên máy tính bảng.
+  \item \textbf{Kiểm soát ngữ cảnh với \textit{MediaQuery}, \textit{OrientationBuilder} \& \textit{FittedBox}:} Lớp gốc \textit{app.dart:35} dùng \textit{MediaQuery} khóa tỷ lệ phóng chữ hệ thống chống vỡ khung, còn \textit{auth\_layout.dart:85} bù trừ \textit{viewInsets} khi bàn phím ảo xuất hiện. Khi xoay ngang thiết bị, \textit{OrientationBuilder} tách đôi màn hình thành 2 cột song song tại chi tiết món (\textit{food\_detail\_screen.dart:175}) và theo dõi đơn (\textit{order\_screen.dart:372}). Các chuỗi mã nhận món cỡ lớn và tổng tiền hóa đơn (\textit{checkout\_screen.dart:410}, \textit{stats\_screen.dart}) được bọc trong \textit{FittedBox} (\textit{BoxFit.scaleDown}) chống tràn biên.
+  \item \textbf{Đa chủ đề Sáng/Tối Material 3:} Lớp \textit{AppTheme} (\textit{app\_theme.dart}) và \textit{ThemeExtension<AppColors>} (\textit{app\_colors.dart}) định nghĩa bảng màu Sáng/Tối và màu trạng thái đơn hàng; lựa chọn người dùng được lưu bền vững bằng \textit{shared\_preferences} trong \textit{SettingsProvider}.
 \end{itemize}
 
-\textbf{2. Xử lý thích ứng với LayoutBuilder và Breakpoints:}
-Khung vỏ bọc điều hướng toàn cục \textit{ResponsiveShell} (\textit{lib/core/responsive/responsive\_shell.dart}) sử dụng widget \textit{LayoutBuilder} để lắng nghe biến thiên kích thước giới hạn (\textit{BoxConstraints.maxWidth}) và chuyển đổi linh hoạt mô hình điều hướng:
-\begin{itemize}
-  \item Khi độ rộng màn hình thuộc phân đoạn hẹp (\textit{Compact} $<600\text{ dp}$): Ứng dụng hiển thị thanh điều hướng phía đáy (\textit{NavigationBar}) với 4 thẻ chức năng thuận tiện cho thao tác một tay bằng ngón cái.
-  \item Khi độ rộng màn hình thuộc phân đoạn vừa và rộng (\textit{Medium \& Expanded} $\ge 600\text{ dp}$ trên máy tính bảng hoặc màn hình ngang): Bố cục tự động chuyển sang thanh điều hướng dạng cột đứng bên trái (\textit{NavigationRail}), tối ưu hóa không gian hiển thị nội dung chính bên phải.
-  \item Tại màn hình vận hành bếp (\textit{order\_board\_screen.dart}), \textit{LayoutBuilder} quyết định chuyển đổi giữa giao diện 3 tab cuộn (trên điện thoại) sang chế độ hiển thị song song 3 cột Kanban đồng thời (trên máy tính bảng bếp), giúp đầu bếp quan sát toàn cục quy trình chế biến mà không cần bấm chuyển qua lại.
-\end{itemize}
-
-\textbf{3. Đo lường ngữ cảnh với MediaQuery và OrientationBuilder:}
-\begin{itemize}
-  \item Lớp cấu hình gốc \textit{app.dart} sử dụng \textit{MediaQuery} để kiểm soát tỷ lệ phóng to phông chữ hệ thống (\textit{textScaler.clamp}), ngăn chặn hiện tượng người dùng cài đặt cỡ chữ hệ thống quá lớn làm vỡ bố cục giao diện (\textit{RenderFlex overflowed}). Trong biểu mẫu xác thực (\textit{auth\_layout.dart}), \textit{MediaQuery.viewInsetsOf(context).bottom} được tận dụng để tự động dâng cao vùng nhập liệu khi bàn phím ảo xuất hiện.
-  \item Widget \textit{OrientationBuilder} được tích hợp tại màn hình chi tiết món ăn (\textit{food\_detail\_screen.dart:175}) và theo dõi tiến độ đơn hàng (\textit{order\_screen.dart:372}): khi người dùng xoay ngang thiết bị, hình ảnh minh họa món ăn hoặc mã QR nhận món sẽ tự động bố trí cố định ở nửa màn hình bên trái, trong khi toàn bộ danh sách chi tiết tùy chọn, ghi chú và thanh toán hiển thị cuộn ở nửa bên phải.
-\end{itemize}
-
-\textbf{4. Cân chỉnh tỷ lệ với FittedBox và Chủ đề Sáng/Tối:}
-\begin{itemize}
-  \item Mã số nhận đơn hàng cỡ lớn (\textit{Order Code}) và tổng số tiền thanh toán tại màn hình \textit{checkout\_screen.dart:410} được bao bọc trong \textit{FittedBox} với chế độ co giãn tự động (\textit{BoxFit.scaleDown}), bảo đảm chuỗi chữ số tiền hàng trăm triệu đồng hoặc mã đơn hàng dài không bao giờ bị cắt cụt hay tràn khỏi khung viền thẻ.
-  \item Hệ thống giao diện hỗ trợ toàn diện hai chế độ hiển thị Sáng (\textit{Light Mode}) và Tối (\textit{Dark Mode}) thông qua lớp \textit{AppTheme} chuẩn Material 3. Các màu ngữ nghĩa trạng thái đơn hàng được mở rộng chuẩn hóa bằng kỹ thuật \textit{ThemeExtension<OrderStatusTheme>}, cho phép màu sắc hiển thị hài hòa, dịu mắt khi sử dụng trong môi trường thiếu sáng. Người dùng có thể tùy chọn chủ đề trong màn hình Hồ sơ và giá trị này được lưu trữ bền vững qua \textit{shared\_preferences}.
-\end{itemize}
-
-Chi tiết đối chiếu các yêu cầu kỹ thuật của tiêu chí Giao diện với mã nguồn dự án được tổng hợp cụ thể trong Bảng~\ref{tab:doi_chieu_rubric_ui}.
-
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Bảng đối chiếu tiêu chí Giao diện và Responsive với mã nguồn}\label{tab:doi_chieu_rubric_ui}
 \vspace{4pt}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.5cm}|>{\raggedright\arraybackslash}m{4.8cm}|L|}
 \hline
-\textbf{Tiêu chí kỹ thuật} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\
-\hline
-Widget cơ bản \& Bố cục & \textit{orders\_\allowbreak screen.dart}, \textit{account\_\allowbreak screen.dart} & Sử dụng \textit{Card}, \textit{ListTile}, \textit{Container}, \textit{Column}, \textit{Row} thiết kế thẻ đơn và giao diện tài khoản. \\
-\hline
-Cuộn lười danh sách \& lưới & \textit{menu\_\allowbreak screen.dart:\allowbreak 132}, \textit{users\_\allowbreak screen.dart:\allowbreak 28} & Sử dụng \textit{GridView.builder} cho lưới món ăn và \textit{ListView.builder} có phân trang cuộn vô hạn. \\
-\hline
-Thích ứng \textit{LayoutBuilder} & \textit{responsive\_\allowbreak shell.dart:\allowbreak 44}, \textit{order\_\allowbreak board\_\allowbreak screen.dart} & Chuyển đổi \textit{NavigationBar} $\leftrightarrow$ \textit{NavigationRail}; chuyển đổi 3 tab $\leftrightarrow$ 3 cột Kanban bếp. \\
-\hline
-Ngữ cảnh \textit{MediaQuery} & \textit{app.dart:35}, \textit{auth\_\allowbreak layout.dart:\allowbreak 85} & Khống chế \textit{textScaler} chống tràn khung; bù trừ khoảng trống bàn phím ảo \textit{viewInsets}. \\
-\hline
-Xoay ngang \textit{Orientation} & \textit{food\_\allowbreak detail\_\allowbreak screen.dart:\allowbreak 175}, \textit{order\_\allowbreak screen.dart:\allowbreak 372} & Tách đôi màn hình ngang: hình ảnh/mã nhận món bên trái, danh sách chi tiết cuộn bên phải. \\
-\hline
-Co giãn \textit{FittedBox} & \textit{checkout\_\allowbreak screen.dart:\allowbreak 410}, \textit{stats\_\allowbreak screen.dart} & Co giãn chống tràn dòng chữ cho mã nhận món cỡ lớn và tổng tiền thanh toán hóa đơn. \\
-\hline
-Chủ đề Sáng/Tối (M3) & \textit{app\_\allowbreak theme.dart}, \textit{settings\_\allowbreak provider.dart} & Cấu hình \textit{ThemeData} Sáng/Tối, gắn \textit{ThemeExtension}, lưu trạng thái vào \textit{shared\_preferences}. \\
-\hline
+\textbf{Tiêu chí kỹ thuật} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\ \hline
+Widget cơ bản \& Bố cục & \textit{orders\_\allowbreak screen.dart}, \textit{account\_\allowbreak screen.dart} & Sử dụng \textit{Card}, \textit{ListTile}, \textit{Container}, \textit{Column}, \textit{Row} thiết kế thẻ đơn và tài khoản. \\ \hline
+Cuộn lười danh sách \& lưới & \textit{menu\_\allowbreak screen.dart:\allowbreak 132}, \textit{users\_\allowbreak screen.dart:\allowbreak 28} & Dùng \textit{GridView.builder} cho lưới món ăn 2--5 cột và \textit{ListView.builder} phân trang vô hạn. \\ \hline
+Thích ứng \textit{LayoutBuilder} & \textit{responsive\_\allowbreak shell.dart:\allowbreak 44}, \textit{order\_\allowbreak board\_\allowbreak screen.dart} & Chuyển đổi \textit{NavigationBar} $\leftrightarrow$ \textit{NavigationRail}; chuyển 3 tab $\leftrightarrow$ 3 cột Kanban bếp. \\ \hline
+Ngữ cảnh \textit{MediaQuery} & \textit{app.dart:35}, \textit{auth\_\allowbreak layout.dart:\allowbreak 85} & Khống chế \textit{textScaler} chống tràn khung; bù trừ khoảng trống bàn phím ảo \textit{viewInsets}. \\ \hline
+Xoay ngang \textit{Orientation} & \textit{food\_\allowbreak detail\_\allowbreak screen.dart:\allowbreak 175}, \textit{order\_\allowbreak screen.dart:\allowbreak 372} & Tách đôi màn hình ngang: ảnh món/mã nhận món bên trái, danh sách chi tiết bên phải. \\ \hline
+Co giãn \textit{FittedBox} & \textit{checkout\_\allowbreak screen.dart:\allowbreak 410}, \textit{stats\_\allowbreak screen.dart} & Co giãn chống tràn dòng chữ cho mã nhận món cỡ lớn và tổng tiền thanh toán. \\ \hline
+Chủ đề Sáng/Tối (M3) & \textit{app\_\allowbreak theme.dart}, \textit{settings\_\allowbreak provider.dart} & Cấu hình \textit{ThemeData} Sáng/Tối, gắn \textit{ThemeExtension}, lưu vào \textit{shared\_preferences}. \\ \hline
 \end{tabularx}
-\end{table}
-
-Đoạn mã nguồn tại Listing~\ref{lst:responsive_shell} minh họa kỹ thuật áp dụng \textit{LayoutBuilder} để phân tách trải nghiệm điều hướng giữa màn hình điện thoại hẹp và máy tính bảng rộng.
+\end{table}}
 
 \begin{lstlisting}[caption={Hiện thực hóa LayoutBuilder chuyển đổi điều hướng trong responsive\_shell.dart},label={lst:responsive_shell}]
 @override
@@ -130,46 +89,27 @@ Widget build(BuildContext context) {
     builder: (context, constraints) {
       final size = ScreenSize.fromWidth(constraints.maxWidth);
       final body = IndexedStack(index: selectedIndex, children: pages);
-
       if (size.isCompact) {
         return Scaffold(
           body: body,
           bottomNavigationBar: NavigationBar(
             selectedIndex: selectedIndex,
             onDestinationSelected: onDestinationSelected,
-            destinations: [
-              for (final d in destinations)
-                NavigationDestination(
-                  icon: _withBadge(d.icon, d.badgeCount),
-                  selectedIcon: _withBadge(d.selectedIcon, d.badgeCount),
-                  label: d.label,
-                ),
-            ],
+            destinations: _buildNavDestinations(),
           ),
         );
       }
-
       return Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onDestinationSelected,
-              labelType: NavigationRailLabelType.all,
-              leading: railLeading,
-              destinations: [
-                for (final d in destinations)
-                  NavigationRailDestination(
-                    icon: _withBadge(d.icon, d.badgeCount),
-                    selectedIcon: _withBadge(d.selectedIcon, d.badgeCount),
-                    label: Text(d.label),
-                  ),
-              ],
-            ),
-            const VerticalDivider(thickness: 1, width: 1),
-            Expanded(child: body),
-          ],
-        ),
+        body: Row(children: [
+          NavigationRail(
+            selectedIndex: selectedIndex,
+            labelType: NavigationRailLabelType.all,
+            onDestinationSelected: onDestinationSelected,
+            destinations: _buildRailDestinations(),
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: body),
+        ]),
       );
     },
   );
@@ -178,85 +118,40 @@ Widget build(BuildContext context) {
 
 \subsection{Phân hệ lưu trữ cục bộ SQLite và cơ chế ngoại tuyến}
 
-Nhằm bảo đảm tính sẵn sàng cao của ứng dụng trong môi trường sóng di động chập chờn tại khuôn viên trường học, ứng dụng tích hợp hệ quản trị cơ sở dữ liệu SQLite trực tiếp trên thiết bị di động thông qua gói \textit{sqflite} và \textit{path\_provider}:
-
-\textbf{1. Quản lý kết nối và khởi tạo cấu trúc cơ sở dữ liệu:}
-Lớp \textit{DatabaseHelper} (\textit{lib/data/local/database\_helper.dart}) được cài đặt theo mẫu hình Singleton an toàn đơn luồng. Khi ứng dụng khởi chạy lần đầu, tệp cơ sở dữ liệu \textit{smart\_canteen.db} được tạo lập tại vùng nhớ an toàn do hệ điều hành cấp phát. Điểm kỹ thuật mấu chốt là hệ thống luôn kích hoạt cơ chế toàn vẹn khóa ngoại trong hàm cấu hình kết nối:
-\begin{quote}
-\textit{await db.execute('PRAGMA foreign\_keys = ON;');}
-\end{quote}
-Ràng buộc này bảo đảm quy tắc xóa dây chuyền (\textit{ON DELETE CASCADE}) vận hành chính xác: khi một món ăn trong giỏ hàng hoặc một đơn hàng bị xóa, toàn bộ các dòng tùy chọn chi tiết liên kết tương ứng trong các bảng con sẽ tự động được thu hồi sạch sẽ, không để lại dữ liệu rác.
-
-\textbf{2. Hiện thực hóa trọn vẹn thao tác CRUD trên 3 nhóm nghiệp vụ:}
-Cơ sở dữ liệu cục bộ gồm 6 bảng, được phân quyền truy xuất thông qua 3 đối tượng truy cập dữ liệu (Data Access Object -- DAO) chuyên trách:
+Tệp CSDL \textit{canteen.db} được quản lý qua Singleton \textit{DatabaseHelper} (\textit{lib/data/local/database\_helper.dart}), lưu trong vùng nhớ riêng tư lấy từ \textit{path\_provider} và luôn kích hoạt \textit{await db.execute('PRAGMA foreign\_keys = ON;')} khi mở kết nối để xóa dây chuyền \textit{ON DELETE CASCADE} trên 6 bảng cục bộ. Toàn bộ thao tác CRUD được tách thành 3 lớp DAO theo từng \textit{userId} (Bảng~\ref{tab:doi_chieu_rubric_sqlite}):
 \begin{itemize}
-  \item \textbf{Quản lý giỏ hàng (\textit{CartDao}):}
-    \begin{itemize}
-      \item \textit{Create:} Phương thức \textit{add()} tiếp nhận đối tượng \textit{CartItem}. Hệ thống tự động truy vấn kiểm tra xem món ăn này đã tồn tại trong giỏ với cùng tập tùy chọn (\textit{options\_key}) và cùng ghi chú hay chưa. Nếu đã tồn tại, ứng dụng thực hiện cộng dồn số lượng (\textit{tối đa 50 món}); nếu chưa, tạo một bản ghi mới trong bảng \textit{cart\_items} và lưu danh sách tùy chọn vào bảng \textit{cart\_item\_options} bên trong một giao dịch an toàn (\textit{db.transaction}).
-      \item \textit{Read:} Phương thức \textit{getItems(userId)} đọc toàn bộ giỏ hàng thuộc về đúng người dùng đăng nhập hiện tại, sắp xếp theo thời gian thêm vào trước hiển thị trước; phương thức \textit{countItems(userId)} đếm nhanh số lượng để hiển thị huy hiệu đỏ trên thanh điều hướng.
-      \item \textit{Update:} Cập nhật tăng/giảm số lượng món ăn (\textit{updateQuantity}) hoặc cập nhật ghi chú dặn dò khẩu vị của sinh viên (\textit{updateNote}).
-      \item \textit{Delete:} Xóa từng món ăn (\textit{remove}) hoặc dọn sạch toàn bộ giỏ hàng sau khi tạo đơn thành công (\textit{clear}).
-    \end{itemize}
-  \item \textbf{Lưu trữ đơn hàng ngoại tuyến (\textit{OrderDao}):}
-    \begin{itemize}
-      \item \textit{Create/Update:} Phương thức \textit{upsertDetail()} tiếp nhận dữ liệu đơn hàng trả về từ máy chủ và lưu trữ bền vững vào 3 bảng \textit{orders}, \textit{order\_items}, \textit{order\_item\_options}. Khi trạng thái đơn hàng biến động qua kết nối thời gian thực, phương thức \textit{updateStatus()} cập nhật lại trạng thái mới nhất vào SQLite.
-      \item \textit{Read:} Phương thức \textit{getOrders(userId)} và \textit{getOrder(id)} truy vấn lịch sử đơn hàng từ bộ nhớ cục bộ. Đây chính là xương sống cho khả năng xem hóa đơn khi mất mạng.
-      \item \textit{Delete:} Hỗ trợ dọn dẹp các đơn hàng quá hạn hoặc xóa bỏ đơn lưu vết khi người dùng đăng xuất.
-    \end{itemize}
-  \item \textbf{Lịch sử tìm kiếm thông minh (\textit{SearchHistoryDao}):}
-    \begin{itemize}
-      \item Tự động lưu từ khóa tìm kiếm món ăn gần nhất của sinh viên, hỗ trợ tự động gợi ý nhanh khi nhấp vào thanh tìm kiếm, cập nhật lại mốc thời gian nếu từ khóa được tìm lặp lại và hỗ trợ xóa từng từ hoặc xóa sạch lịch sử.
-    \end{itemize}
+  \item \textbf{Giỏ hàng (\textit{CartDao}):} Khôi phục giỏ khi mở lại app theo tài khoản; tự động gộp số lượng các món trùng cấu hình tùy chọn qua \textit{options\_key} bên trong giao dịch nguyên tử \textit{db.transaction()} (Listing~\ref{lst:cart_dao_add}, tối đa 50 suất/dòng).
+  \item \textbf{Hóa đơn ngoại tuyến (\textit{OrderDao}):} Ghi lưu chi tiết đơn hàng đặt thành công vào 3 bảng \textit{orders}, \textit{order\_items}, \textit{order\_item\_options} và cập nhật trạng thái khi nhận tín hiệu Firebase, cho phép sinh viên xem lại lịch sử hóa đơn và mã nhận món khi mất mạng.
+  \item \textbf{Lịch sử tìm kiếm (\textit{SearchHistoryDao}):} Lưu từ khóa tìm kiếm gần nhất, gợi ý nhanh khi nhập và làm mới mốc thời gian nếu trùng từ khóa cũ.
 \end{itemize}
 
-Chi tiết đối chiếu các hàm CRUD trong từng lớp DAO được thể hiện tại Bảng~\ref{tab:doi_chieu_rubric_sqlite}.
-
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Bảng đối chiếu thao tác CRUD trên CSDL cục bộ SQLite}\label{tab:doi_chieu_rubric_sqlite}
 \vspace{4pt}
-\begin{tabularx}{\textwidth}{|m{2.8cm}|m{2.8cm}|m{2.8cm}|m{2.8cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{2.8cm}|m{2.6cm}|m{2.6cm}|m{2.8cm}|L|}
 \hline
-\textbf{Nhóm dữ liệu} & \textbf{Tạo mới (Create)} & \textbf{Truy vấn (Read)} & \textbf{Cập nhật (Update)} & \textbf{Xóa bỏ (Delete)} \\
-\hline
-Giỏ hàng (\textit{CartDao}) & \textit{add()}: thêm món, tự động gộp số lượng món trùng. & \textit{getItems()}: nạp giỏ theo \textit{userId}; \textit{countItems()}. & \textit{updateQuantity()}: tăng giảm số; \textit{updateNote()}. & \textit{remove()}: xóa món; \textit{clear()}: dọn sạch giỏ hàng. \\
-\hline
-Hóa đơn (\textit{OrderDao}) & \textit{upsertDetail()}: ghi lưu hóa đơn từ máy chủ. & \textit{getOrders()}: xem lịch sử đơn khi mất mạng Internet. & \textit{updateStatus()}: đồng bộ trạng thái đơn từ Firebase. & \textit{delete()}: xóa đơn; \textit{deleteAll()}: dọn dẹp bộ nhớ đệm. \\
-\hline
-Lịch sử tìm kiếm (\textit{SearchHistoryDao}) & \textit{add()}: lưu từ khóa tìm kiếm mới nhất. & \textit{recent()}: gợi ý từ khóa tìm kiếm gần đây. & \textit{add()}: làm mới thời gian nếu trùng từ khóa cũ. & \textit{remove()}: xóa từ khóa; \textit{clear()}: xóa toàn bộ lịch sử. \\
-\hline
+\textbf{Phân hệ DAO} & \textbf{Tạo (Create)} & \textbf{Đọc (Read)} & \textbf{Cập nhật (Update)} & \textbf{Xóa (Delete)} \\ \hline
+\textit{CartDao} & \textit{add()} (gộp món trùng) & \textit{getItems()}, \textit{countItems()} & \textit{update\allowbreak Quantity()}, \textit{updateNote()} & \textit{remove()}, \textit{clear()} \\ \hline
+\textit{OrderDao} & \textit{upsertDetail()} & \textit{getOrders()} (xem offline) & \textit{updateStatus()} & \textit{delete()}, \textit{deleteAll()} \\ \hline
+\textit{Search\allowbreak HistoryDao} & \textit{add()} (lưu từ khóa) & \textit{recent()} (gợi ý nhanh) & \textit{add()} (cập nhật giờ) & \textit{remove()}, \textit{clear()} \\ \hline
 \end{tabularx}
-\end{table}
-
-Đoạn mã nguồn tại Listing~\ref{lst:cart_dao_add} minh họa cơ chế thêm món vào giỏ hàng với thuật toán gộp món trùng thông minh và bảo vệ toàn vẹn dữ liệu qua Transaction trong SQLite.
+\end{table}}
 
 \begin{lstlisting}[caption={Thuật toán gộp món trùng và ghi dữ liệu SQLite qua Transaction trong cart\_dao.dart},label={lst:cart_dao_add}]
 Future<int> add(CartItem item) async {
   final db = await _helper.database;
   return db.transaction((txn) async {
-    // 1. Tim kiem mon an da ton tai voi cung options_key va note
-    final existing = await txn.query(
-      'cart_items',
+    final existing = await txn.query('cart_items', columns: ['id', 'quantity'],
       where: 'user_id = ? AND food_id = ? AND options_key = ? AND note = ?',
-      whereArgs: [item.userId, item.foodId, item.optionsKey, item.note],
-      limit: 1,
-    );
-
-    // 2. Neu da co: cong don so luong (gioi han toi da 50)
+      whereArgs: [item.userId, item.foodId, item.optionsKey, item.note ?? ''], limit: 1);
     if (existing.isNotEmpty) {
       final id = existing.first['id'] as int;
-      final currentQty = existing.first['quantity'] as int;
-      final newQty = (currentQty + item.quantity).clamp(1, maxQuantity);
-      await txn.update(
-        'cart_items',
-        {'quantity': newQty, 'updated_at': DateTime.now().toUtc().toIso8601String()},
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      final qty = ((existing.first['quantity'] as int) + item.quantity).clamp(1, maxQuantity);
+      await txn.update('cart_items', {'quantity': qty}, where: 'id = ?', whereArgs: [id]);
       return id;
     }
-
-    // 3. Neu chua co: tao moi ban ghi trong cart_items
     final id = await txn.insert('cart_items', item.toMap());
     for (final opt in item.options) {
       await txn.insert('cart_item_options', opt.toMap(id));
@@ -268,73 +163,31 @@ Future<int> add(CartItem item) async {
 
 \subsection{Phân hệ xác thực và đồng bộ thời gian thực qua Firebase}
 
-Dịch vụ đám mây Google Firebase đóng vai trò bản lề trong việc bảo mật tài khoản và mang đến trải nghiệm thời gian thực liền mạch giữa khách hàng và khu vực chế biến:
-
-\textbf{1. Xác thực người dùng và phân luồng điều hướng tập trung qua AuthGate:}
+Hệ thống sử dụng \textit{FirebaseAuthService} lắng nghe dòng sự kiện \textit{authStateChanges()} kết hợp cổng điều phối \textit{AuthGate} (gọi \textit{GET /api/users/me}) để phân luồng giao diện chính xác theo vai trò. Ở phân hệ đồng bộ thời gian thực (\textit{FirebaseRealtimeService}), nhóm đã xử lý triệt để lỗi rò rỉ bộ lắng nghe khi người dùng đăng xuất:
 \begin{itemize}
-  \item Lớp \textit{AuthService} (\textit{lib/data/firebase/auth\_service.dart}) bao bọc các hàm chức năng của thư viện \textit{firebase\_auth}, hỗ trợ đăng ký tài khoản mới bằng Email/Mật khẩu, đăng nhập hệ thống và gửi email đặt lại mật khẩu hoàn toàn bằng tiếng Việt.
-  \item Trạng thái phiên đăng nhập được theo dõi liên tục thông qua Stream \textit{authStateChanges()}. Khi người dùng mở ứng dụng, lớp cổng điều hướng tập trung \textit{AuthGate} (\textit{lib/screens/auth/auth\_gate.dart}) sử dụng widget \textit{StreamBuilder<User?>} để kiểm soát luồng hiển thị:
-    \begin{itemize}
-      \item Nếu đối tượng người dùng là \textit{null}: Tự động điều hướng về màn hình Đăng nhập (\textit{LoginScreen}).
-      \item Nếu đã xác thực: Gọi tiếp API nội bộ \textit{GET /api/users/me} để lấy thông tin hồ sơ và vai trò người dùng (\textit{role}). Dựa vào vai trò giải mã được từ mã thông báo xác thực (\textit{Custom Claims}), hệ thống tự động đưa sinh viên vào giao diện Đặt món (\textit{HomeShell}), đưa nhân viên vào Bảng điều phối bếp (\textit{StaffShell}) hoặc chuyển hướng tới màn hình Hoàn thiện hồ sơ nếu sinh viên mới đăng ký tài khoản lần đầu.
-    \end{itemize}
+  \item Ban đầu, nếu dùng vòng lặp \textit{await for (final event in db.ref(...).onValue)} bên trong hàm \textit{async*}, bộ lắng nghe không tự hủy ngay lúc người dùng bấm đăng xuất mà treo lại tới lần sự kiện kế tiếp, gây ra ngoại lệ \textit{permission-denied} rơi vào generator đã đóng.
+  \item Giải pháp dứt điểm là dùng toán tử ủy quyền luồng \textit{yield*} kết hợp \textit{.map()} (Listing~\ref{lst:realtime_yield}), giúp lệnh hủy đăng ký từ widget \textit{StreamBuilder} truyền thẳng xuống luồng nguồn của Firebase ngay lập tức (Bảng~\ref{tab:doi_chieu_rubric_firebase}).
 \end{itemize}
 
-\textbf{2. Kiến trúc Stream bất đồng bộ với kỹ thuật ủy quyền yield* trong Realtime Database:}
-Lớp \textit{FirebaseRealtimeService} (\textit{lib/data/firebase/realtime\_service.dart}) đảm nhiệm việc thiết lập các đường ống truyền dữ liệu liên tục kết nối tới các nhánh dữ liệu trên Firebase Realtime Database:
-\begin{itemize}
-  \item \textit{watchOrder(orderId):} Lắng nghe biến động trạng thái của một đơn hàng cụ thể.
-  \item \textit{watchMyOrders(uid):} Lắng nghe danh sách toàn bộ các đơn hàng đang xử lý thuộc về tài khoản sinh viên.
-  \item \textit{watchBoard():} Dành riêng cho nhân viên bếp, lắng nghe toàn bộ các đơn hàng đang chờ nấu trên hệ thống theo thứ tự đơn đặt trước phục vụ trước.
-  \item \textit{watchNotifications(uid):} Lắng nghe các thông báo biến động đơn hàng và tin tức căn-tin theo thời gian thực.
-\end{itemize}
-
-\textbf{3. Bài học kiến trúc cốt lõi: Khắc phục lỗi rò rỉ listener bằng yield* thay vì await for:}
-Trong quá trình thử nghiệm thực tế hệ thống, nhóm phát triển đã phát hiện một khiếm khuyết nghiêm trọng liên quan đến vòng đời của hàm bất đồng bộ \textit{async*}:
-\begin{itemize}
-  \item \textit{Hiện tượng lỗi:} Ban đầu, các phương thức lắng nghe Stream được lập trình theo cú pháp lặp truyền thống:
-    \begin{quote}
-    \textit{await for (final event in db.ref(...).onValue) \{ yield transform(event); \}}
-    \end{quote}
-    Khi người dùng thực hiện thao tác đăng xuất (\textit{Sign Out}), mã thông báo Firebase Auth bị hủy bỏ. Tuy nhiên, vòng lặp \textit{await for} không giải phóng bộ lắng nghe (\textit{event listener}) của Firebase ngay lập tức mà phải đợi đến khi có một sự kiện \textit{yield} tiếp theo phát sinh. Do Firebase duy trì kết nối WebSocket thường trực, bộ lắng nghe bị treo lại trên nút cơ sở dữ liệu. Ngay khi phiên đăng nhập biến mất, quy tắc an toàn \textit{database.rules.json} từ chối quyền truy cập và phát sinh ngoại lệ \textit{permission-denied}. Ngoại lệ này rơi vào luồng generator đã bị hủy khiến ứng dụng gặp lỗi \textit{Unhandled Exception}.
-  \item \textit{Giải pháp kiến trúc dứt điểm:} Nhóm nghiên cứu đã tái cấu trúc toàn bộ các hàm lắng nghe sang sử dụng toán tử ủy quyền Stream \textit{yield*}:
-    \begin{quote}
-    \textit{yield* db.ref(...).onValue.map((event) => transform(event));}
-    \end{quote}
-    Cơ chế của \textit{yield*} ủy quyền trực tiếp việc đăng ký và hủy đăng ký cho luồng nguồn của Firebase. Ngay khoảnh khắc người dùng bấm đăng xuất hoặc Widget bị hủy khỏi cây giao diện (\textit{dispose}), luồng tiêu thụ bị ngắt kết nối kéo theo bộ lắng nghe Firebase bị thu hồi sạch sẽ ngay tức thì, triệt tiêu hoàn toàn lỗi vi phạm quyền truy cập.
-\end{itemize}
-
-Chi tiết đối chiếu các thành phần Firebase được tổng hợp trong Bảng~\ref{tab:doi_chieu_rubric_firebase}.
-
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Bảng đối chiếu tiêu chí Firebase Authentication và Realtime Database}\label{tab:doi_chieu_rubric_firebase}
 \vspace{4pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.5cm}|>{\raggedright\arraybackslash}m{4.8cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.4cm}|>{\raggedright\arraybackslash}m{4.8cm}|L|}
 \hline
-\textbf{Thành phần Firebase} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\
-\hline
-Xác thực phiên qua Stream & \textit{auth\_\allowbreak service.dart:\allowbreak 54}, \textit{auth\_\allowbreak gate.dart:\allowbreak 42} & Lắng nghe \textit{authStateChanges()}; dùng \textit{StreamBuilder} tự động phân luồng điều hướng vai trò. \\
-\hline
-Kỹ thuật Stream \textit{async*/yield*} & \textit{realtime\_\allowbreak service.dart:\allowbreak 41--85} & Cài đặt \textit{watchOrder}, \textit{watchBoard}, \textit{watchMyOrders} bằng \textit{yield*} giải phóng listener tức thì. \\
-\hline
-Hiển thị UI thời gian thực & \textit{order\_\allowbreak screen.dart:\allowbreak 258}, \textit{home\_\allowbreak shell.dart:\allowbreak 41} & Dùng \textit{StreamBuilder} cập nhật tiến độ đơn hàng tự động và hiển thị huy hiệu đỏ thông báo chưa đọc. \\
-\hline
-Bảo mật phân quyền Rules & \textit{database.rules.json} & Kiểm tra \textit{auth.token.role}; sinh viên chỉ đọc đơn của mình, nhân viên đọc toàn bộ đơn hàng. \\
-\hline
-Lưu đệm ngoại tuyến RTDB & \textit{realtime\_\allowbreak service.dart:\allowbreak 30} & Kích hoạt \textit{setPersistenceEnabled(true)} và cấu hình bộ đệm tối đa 10 MB cho thiết bị. \\
-\hline
+\textbf{Thành phần Firebase} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\ \hline
+Xác thực qua Stream & \textit{auth\_\allowbreak service.dart}, \textit{auth\_\allowbreak gate.dart} & Lắng nghe \textit{authStateChanges()}; dùng \textit{StreamBuilder} tự phân luồng vai trò. \\ \hline
+Stream \textit{async*/yield*} & \textit{realtime\_\allowbreak service.dart:\allowbreak 41--85} & Cài đặt \textit{watchOrder}, \textit{watchBoard}, \textit{watchMyOrders} hủy listener tức thì bằng \textit{yield*}. \\ \hline
+Hiển thị UI realtime & \textit{order\_\allowbreak screen.dart:\allowbreak 258}, \textit{home\_\allowbreak shell.dart:\allowbreak 41} & Dùng \textit{StreamBuilder} cập nhật tiến độ đơn hàng và huy hiệu thông báo chưa đọc. \\ \hline
+Bảo mật Rules & \textit{firebase/\allowbreak database.\allowbreak rules.json} & Khóa ghi từ client (\textit{.write: false}); phân quyền đọc theo \textit{uid} và \textit{role}. \\ \hline
+Lưu đệm RTDB & \textit{realtime\_\allowbreak service.dart:\allowbreak 30} & Bật \textit{setPersistenceEnabled(true)} với bộ nhớ đệm ngoại tuyến tối đa 10 MB. \\ \hline
 \end{tabularx}
-\end{table}
-
-Đoạn mã nguồn tại Listing~\ref{lst:realtime_yield} minh họa phương thức lắng nghe đơn hàng trực tiếp bằng toán tử \textit{yield*} giải phóng bộ nhớ triệt để.
+\end{table}}
 
 \begin{lstlisting}[caption={Kỹ thuật lắng nghe Stream bằng toán tử yield* trong realtime\_service.dart},label={lst:realtime_yield}]
 @override
 Stream<OrderLive?> watchOrder(String orderId) async* {
-  // Dung yield* uy quyen truc tiep cho stream cua Firebase:
-  // Listener tu dong huy NGAY khi man hinh thoat khoi Stream,
-  // loai bo hoan toan loi permission-denied khi nguoi dung dang xuat.
   yield* _db.ref('orders/$orderId').onValue.map((event) {
     final value = normalizeRtdb(event.snapshot.value);
     return value is Map<String, dynamic> ? OrderLive.fromMap(orderId, value) : null;
@@ -344,122 +197,68 @@ Stream<OrderLive?> watchOrder(String orderId) async* {
 
 \subsection{Phân hệ giao tiếp RESTful API và xử lý bất đồng bộ}
 
-Khả năng giao tiếp mạng đáng tin cậy giữa ứng dụng Flutter và máy chủ phụ trợ ASP.NET Core được chuẩn hóa thông qua tầng dịch vụ mạng chuyên trách:
+Lớp \textit{ApiClient} (\textit{lib/data/remote/api\_client.dart}) đóng gói đầy đủ 5 phương thức HTTP (GET, POST, PUT, PATCH, DELETE), tự động gắn tiêu đề \textit{Authorization: Bearer}, giới hạn chờ 15 giây, giải mã JSON qua \textit{jsonDecode} và chuyển chuẩn lỗi RFC 9457 thành \textit{ApiException(code, message, fieldErrors)}. Trên giao diện, widget dùng chung \textit{AsyncValueView<T>} (Listing~\ref{lst:async_value_view}) xử lý đầy đủ mọi trạng thái của \textit{FutureBuilder} (đang tải khung xương, lỗi kèm nút Thử lại, dữ liệu rỗng và hiển thị dữ liệu), luôn tuân thủ nguyên tắc tạo \textit{Future} trong \textit{initState} hoặc Provider (Bảng~\ref{tab:doi_chieu_rubric_api}). Để đảm bảo an toàn thực tế, quy trình tạo đơn gửi kèm khóa \textit{Idempotency-Key} (UUIDv4) và cập nhật món/đơn xử lý xung đột \textit{RowVersion} (HTTP 409).
 
-\textbf{1. Đóng gói tầng mạng và chuẩn hóa lỗi nghiệp vụ qua ApiClient:}
-Lớp \textit{ApiClient} (\textit{lib/data/remote/api\_client.dart}) đóng vai trò là cửa ngõ tập trung điều phối mọi yêu cầu HTTP (\textit{GET, POST, PUT, PATCH, DELETE}):
-\begin{itemize}
-  \item Tự động gắn mã thông báo ủy quyền \textit{Authorization: Bearer <ID\_Token>} lấy từ phiên Firebase Auth hiện hành vào tiêu đề của mọi gói tin.
-  \item Cấu hình thời gian chờ mạng (\textit{Timeout}) nghiêm ngặt ở mức 15 giây, ngăn chặn hiện tượng ứng dụng bị treo vô hạn khi đường truyền bị suy hao.
-  \item Giải mã gói tin phản hồi qua hàm \textit{jsonDecode}. Khi máy chủ trả về mã trạng thái lỗi ($\ge 400$), lớp \textit{ApiClient} tự động bóc tách cấu trúc lỗi máy đọc theo tiêu chuẩn quốc tế RFC 9457 (\textit{ProblemDetails}) và ánh xạ thành đối tượng ngoại lệ \textit{ApiException(code, message, fieldErrors)}. Nhờ đó, giao diện người dùng có thể bóc tách chính xác từng trường nhập liệu bị sai sót để hiển thị cảnh báo đỏ trực quan.
-\end{itemize}
-
-\textbf{2. Xử lý bất đồng bộ giao diện với FutureBuilder và widget AsyncValueView:}
-Để triệt tiêu hiện tượng mã nguồn giao diện bị trùng lặp và phân tán khi xử lý các trạng thái kết nối mạng, dự án xây dựng widget dùng chung \textit{AsyncValueView<T>} (\textit{lib/widgets/async\_value\_view.dart}):
-\begin{itemize}
-  \item Xử lý bao quát toàn bộ 5 trạng thái kết nối của \textit{FutureBuilder}: trạng thái đang kết nối (\textit{waiting / active}) hiển thị hiệu ứng khung xương tải lười (\textit{SkeletonList}); trạng thái hoàn tất nhưng có lỗi (\textit{done + hasError}) hiển thị màn hình báo lỗi thân thiện kèm nút bấm Thử lại (\textit{onRetry}); trạng thái hoàn tất nhưng tập dữ liệu rỗng (\textit{done + empty}) hiển thị hình minh họa hộp thư rỗng; và trạng thái thành công nạp dữ liệu vào hàm dựng (\textit{builder}).
-  \item \textbf{Nguyên tắc bất biến:} Đối tượng \textit{Future} luôn được khởi tạo từ trước trong phương thức \textit{initState()} của \textit{StatefulWidget} hoặc lưu trữ bên trong \textit{Provider}, tuyệt đối không khởi tạo trực tiếp trong hàm \textit{build()} nhằm tránh việc ứng dụng gửi yêu cầu API lặp đi lặp lại vô tận mỗi khi giao diện vẽ lại.
-\end{itemize}
-
-\textbf{3. Các cơ chế nâng cao bảo đảm độ tin cậy giao dịch:}
-\begin{itemize}
-  \item \textbf{Khóa chống trùng lặp Idempotency-Key:} Khi sinh viên xác nhận đặt hàng, ứng dụng tự động sinh một mã định danh ngẫu nhiên chuẩn UUIDv4 gửi kèm trong tiêu đề HTTP \textit{Idempotency-Key}. Nếu người dùng bấm liên tiếp nút đặt hàng do mạng chậm, máy chủ nhận diện cùng một khóa và chỉ xử lý giao dịch duy nhất một lần, trả về kết quả đơn hàng ban đầu mà không sinh đôi đơn hàng.
-  \item \textbf{Kiểm soát xung đột đồng thời qua mã HTTP 409:} Khi hai nhân viên cùng chỉnh sửa thông tin món ăn hoặc trạng thái đơn hàng, cơ chế khóa lạc quan \textit{RowVersion} từ SQL Server sẽ phát hiện sự sai lệch phiên bản và trả về mã lỗi HTTP 409 Conflict. Ứng dụng tự động thông báo dữ liệu đã bị thay đổi bởi người khác và mời nhân viên tải lại dữ liệu mới nhất.
-\end{itemize}
-
-Chi tiết đối chiếu tiêu chí REST API và xử lý bất đồng bộ được thể hiện trong Bảng~\ref{tab:doi_chieu_rubric_api}.
-
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Bảng đối chiếu tiêu chí REST API và Xử lý bất đồng bộ}\label{tab:doi_chieu_rubric_api}
 \vspace{4pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.5cm}|>{\raggedright\arraybackslash}m{4.8cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.4cm}|>{\raggedright\arraybackslash}m{4.8cm}|L|}
 \hline
-\textbf{Tiêu chí kỹ thuật} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\
-\hline
-Giao thức HTTP chuẩn hóa & \textit{api\_\allowbreak client.dart:\allowbreak 43--52} & Đóng gói phương thức GET, POST, PUT, PATCH, DELETE có gán Bearer Token tự động. \\
-\hline
-Giải mã \textit{jsonDecode} \& RFC 9457 & \textit{api\_\allowbreak client.dart:\allowbreak 145} & Giải mã JSON, chuyển đổi \textit{ProblemDetails} thành \textit{ApiException(code, message, fieldErrors)}. \\
-\hline
-Mô hình \textit{FutureBuilder} dùng chung & \textit{async\_\allowbreak value\_\allowbreak view.dart:\allowbreak 13--52} & Đóng gói đầy đủ các trạng thái \textit{ConnectionState}: đang tải, lỗi, rỗng và nạp dữ liệu. \\
-\hline
-Khóa bất biến chống trùng & \textit{checkout\_\allowbreak screen.dart:\allowbreak 250} & Tự động sinh \textit{Idempotency-Key} (UUIDv4) gửi trong tiêu đề yêu cầu tạo đơn hàng. \\
-\hline
-Phát hiện xung đột đồng thời & \textit{order\_\allowbreak board\_\allowbreak screen.dart} & Tiếp nhận mã HTTP 409 từ backend và kích hoạt cơ chế tải lại dữ liệu tức thì. \\
-\hline
+\textbf{Tiêu chí kỹ thuật} & \textbf{Vị trí tệp tin mã nguồn} & \textbf{Minh chứng hiện thực hóa cụ thể} \\ \hline
+HTTP \& \textit{jsonDecode} & \textit{api\_\allowbreak client.dart:\allowbreak 43--145} & Đủ 5 phương thức HTTP, Bearer Token, giải mã RFC 9457 \textit{ProblemDetails}. \\ \hline
+\textit{FutureBuilder} & \textit{async\_\allowbreak value\_\allowbreak view.dart:\allowbreak 13--52} & Đóng gói đủ \textit{ConnectionState}; dùng ở báo giá (\textit{checkout}), đánh giá, thống kê. \\ \hline
+\textit{Idempotency-Key} & \textit{checkout\_\allowbreak screen.dart:\allowbreak 250} & Sinh UUIDv4 gửi kèm header chống tạo trùng đơn khi mạng yếu bấm lặp lại. \\ \hline
+Xung đột HTTP 409 & \textit{order\_\allowbreak board\_\allowbreak screen.dart} & Nhận diện sai lệch \textit{RowVersion} từ backend và hỗ trợ tải lại dữ liệu tức thì. \\ \hline
 \end{tabularx}
-\end{table}
-
-Đoạn mã nguồn tại Listing~\ref{lst:async_value_view} minh họa cấu trúc của widget \textit{AsyncValueView} chuẩn hóa việc xử lý trạng thái bất đồng bộ.
+\end{table}}
 
 \begin{lstlisting}[caption={Đóng gói FutureBuilder xử lý toàn diện ConnectionState trong async\_value\_view.dart},label={lst:async_value_view}]
-class AsyncValueView<T> extends StatelessWidget {
-  const AsyncValueView({
-    super.key,
-    required this.future,
-    required this.builder,
-    this.onRetry,
-    this.isEmpty,
-    this.empty,
-    this.loading,
-  });
-
-  final Future<T>? future;
-  final Widget Function(BuildContext context, T data) builder;
-  final VoidCallback? onRetry;
-  final bool Function(T data)? isEmpty;
-  final Widget? empty;
-  final Widget? loading;
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<T>(
-      future: future,
-      builder: (context, snapshot) {
-        switch (snapshot.connectionState) {
-          case ConnectionState.none:
-          case ConnectionState.waiting:
-          case ConnectionState.active:
-            return loading ?? const SkeletonList();
-          case ConnectionState.done:
-            if (snapshot.hasError) {
-              return ErrorView(error: snapshot.error!, onRetry: onRetry);
-            }
-            final data = snapshot.data as T;
-            if (isEmpty?.call(data) ?? false) {
-              return empty ?? const EmptyState(
-                icon: Icons.inbox_outlined,
-                title: 'Chua co du lieu',
-              );
-            }
-            return builder(context, data);
-        }
-      },
-    );
-  }
+@override
+Widget build(BuildContext context) {
+  return FutureBuilder<T>(
+    future: future,
+    builder: (context, snapshot) {
+      switch (snapshot.connectionState) {
+        case ConnectionState.none:
+        case ConnectionState.waiting:
+        case ConnectionState.active:
+          return loading ?? const SkeletonList();
+        case ConnectionState.done:
+          if (snapshot.hasError) return ErrorView(error: snapshot.error!, onRetry: onRetry);
+          final data = snapshot.data as T;
+          if (isEmpty?.call(data) ?? false) {
+            return empty ?? const EmptyState(icon: Icons.inbox_outlined, title: 'Chua co du lieu');
+          }
+          return builder(context, data);
+      }
+    },
+  );
 }
 \end{lstlisting}
 
-\subsection{Các phân hệ chức năng nâng cao và giá trị thực tiễn}
+\subsection{Các phân hệ chức năng nâng cao}
 
-Bên cạnh 4 tiêu chí cốt lõi của môn học, ứng dụng tích hợp các phân hệ nâng cao mang lại giá trị vận hành thực tế cho căn-tin trường học:
-
-\textbf{1. Tích hợp thanh toán trực tuyến VietQR qua cổng payOS:}
-Sinh viên lựa chọn thanh toán chuyển khoản sẽ được hệ thống khởi tạo liên kết thanh toán an toàn. Ứng dụng sử dụng thư viện \textit{qr\_flutter} dựng mã phản hồi nhanh VietQR chuẩn NAPAS 247 trực tiếp trên màn hình di động (\textit{checkout\_screen.dart}). Mã QR chứa sẵn số tài khoản, số tiền và nội dung chuyển khoản mã hóa. Một bộ đếm ngược thời gian thực 15 phút được kích hoạt; ngay khi sinh viên quét mã chuyển khoản thành công từ bất kỳ ứng dụng ngân hàng nào, máy chủ nhận Webhook và phát sóng sang Firebase, màn hình ứng dụng của sinh viên tự động chuyển sang trạng thái ``Đã thanh toán'' mà không cần người dùng thao tác bấm xác nhận.
-
-\textbf{2. Bảng điều phối bếp Kanban thời gian thực (Kitchen Display System):}
-Màn hình \textit{order\_board\_screen.dart} được thiết kế tối ưu cho máy tính bảng gắn tại bếp nấu. Các đơn hàng mới phát sinh tự động xuất hiện tại cột ``Chờ nấu'' kèm âm báo thông báo. Đầu bếp chỉ cần chạm 1 lần vào thẻ đơn để chuyển sang ``Đang nấu'' và chạm lần nữa để chuyển sang ``Sẵn sàng giao''. Toàn bộ thao tác chuyển đổi được phản ánh tức thì lên thiết bị sinh viên trong thời gian dưới 100ms.
-
-\textbf{3. Trực quan hóa dữ liệu kinh doanh bằng biểu đồ vector fl\_chart:}
-Màn hình thống kê \textit{stats\_screen.dart} tích hợp thư viện đồ họa vector \textit{fl\_chart}. Ứng dụng trực quan hóa doanh số căn-tin thông qua biểu đồ cột doanh thu 7 ngày gần nhất, tỷ trọng các nhóm món ăn bán chạy và chỉ số tăng trưởng kinh doanh, cung cấp góc nhìn phân tích chuẩn xác cho ban quản trị.
+Ngoài bốn trụ cột kỹ thuật cốt lõi, hệ thống hoàn thiện ba phân hệ nâng cao mang lại giá trị vận hành thực tiễn cao:
+\begin{itemize}
+  \item \textbf{Thanh toán VietQR động qua cổng payOS:} Sinh viên chọn chuyển khoản sẽ nhận mã QR chuẩn NAPAS 247 vẽ trực tiếp bằng \textit{qr\_flutter} (\textit{payment\_screen.dart}) kèm đồng hồ đếm ngược 15 phút và nút đồng bộ thủ công khi chạy mạng LAN; ngay khi máy chủ tiếp nhận Webhook hợp lệ (xác thực HMAC-SHA256), ứng dụng tự động chuyển sang màn hình đặt hàng thành công.
+  \item \textbf{Bảng điều phối bếp Kanban thời gian thực:} Màn hình \textit{order\_board\_screen.dart} hiển thị 3 tab trên điện thoại hoặc 3 cột song song trên máy tính bảng bếp, cho phép lọc đơn theo mã nhận món hoặc tên sinh viên và chuyển trạng thái một chạm, cập nhật tới điện thoại khách hàng dưới 100 ms.
+  \item \textbf{Trực quan hóa thống kê doanh thu bằng \textit{fl\_chart}:} Màn hình \textit{stats\_screen.dart} và \textit{stats\_charts.dart} hiển thị các thẻ KPI tổng quan (so sánh kỳ trước), biểu đồ cột doanh thu theo ngày/tuần/tháng, top món bán chạy, phân bố đơn theo 24 giờ và tỷ trọng danh mục.
+\end{itemize}
 
 \section{Kết quả giao diện ứng dụng thực tế}
 
-Hệ thống giao diện thực tế của ứng dụng Smart Campus Canteen được chụp trực tiếp từ môi trường chạy thử nghiệm trên máy ảo Pixel 7 và điện thoại vật lý, phân rã theo luồng nghiệp vụ của từng tác nhân:
+Hệ thống giao diện thực tế được chụp trực tiếp trên máy ảo Pixel 7 và điện thoại Android vật lý cho cả ba vai trò người dùng ở hai chủ đề Sáng/Tối và hướng xoay ngang.
 
 \subsection{Luồng trải nghiệm dành cho Sinh viên (Khách hàng)}
 
-Hình~\ref{fig:screens_student_1} và Hình~\ref{fig:screens_student_2} minh họa toàn bộ hành trình trải nghiệm của sinh viên từ lúc mở ứng dụng, khám phá món ăn, đưa vào giỏ hàng, thực hiện thanh toán trực tuyến và giám sát tiến độ chế biến:
+Các Hình~\ref{fig:screens_student_1}--\ref{fig:screens_student_3} minh họa trọn vẹn chín màn hình cốt lõi trong hành trình sử dụng của sinh viên, chia thành ba chặng tương tác liên hoàn:
+\begin{itemize}
+  \item \textbf{Khởi tạo phiên và chọn món (Hình~\ref{fig:screens_student_1}):} Màn hình đăng nhập tối giản theo bảng màu cam thương hiệu cho phép đổi nhanh IP máy chủ khi trình diễn LAN; màn hình Thực đơn bố trí thanh tìm kiếm không dấu, dải chip danh mục và lưới thẻ món hiển thị giá, điểm sao; màn hình Chi tiết món trình bày nhóm tùy chọn bắt buộc/tùy chọn kèm ô nhập ghi chú khẩu vị.
+  \item \textbf{Giỏ hàng SQLite, Thanh toán QR và Giám sát đơn (Hình~\ref{fig:screens_student_2}):} Giỏ hàng cục bộ tự động gộp món trùng tùy chọn và cho phép tăng/giảm số lượng tức thì; màn hình Thanh toán hiển thị bảng báo giá chuẩn từ máy chủ, chọn mã voucher, quét mã VietQR động kèm đồng hồ đếm ngược 15 phút; màn hình Theo dõi đơn cập nhật thanh tiến trình 5 bước theo thời gian thực ngay dưới mã nhận món.
+  \item \textbf{Lưu đệm ngoại tuyến và Cá nhân hóa (Hình~\ref{fig:screens_student_3}):} Danh sách Đơn hàng đọc trước từ SQLite khi mất sóng và cho phép đặt lại đơn cũ một chạm; Trung tâm thông báo gom các cập nhật trạng thái và phản hồi đánh giá từ căn-tin; màn hình Tài khoản tích hợp chuyển đổi chủ đề Sáng/Tối/Tự động, món yêu thích và chỉnh sửa hồ sơ.
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -512,7 +311,7 @@ Hình~\ref{fig:screens_student_1} và Hình~\ref{fig:screens_student_2} minh h�
 \begin{minipage}[b]{0.31\textwidth}
   \centering
   \includegraphics[width=\textwidth]{06\_orders.png}
-  \caption*{(a) Lịch sử đơn hàng (Offline)}
+  \caption*{(a) Lịch sử đơn (Offline)}
 \end{minipage}
 \hfill
 \begin{minipage}[b]{0.31\textwidth}
@@ -527,12 +326,16 @@ Hình~\ref{fig:screens_student_1} và Hình~\ref{fig:screens_student_2} minh h�
   \caption*{(c) Hồ sơ cá nhân \& Cài đặt}
 \end{minipage}
 \vspace{4pt}
-\caption{Giao diện sinh viên: Lịch sử đơn hàng, Hộp thông báo và Hồ sơ cá nhân}\label{fig:screens_student_3}
+\caption{Giao diện sinh viên: Lịch sử đơn ngoại tuyến, Thông báo và Hồ sơ cá nhân}\label{fig:screens_student_3}
 \end{figure}
 
-\subsection{Luồng trải nghiệm dành cho Nhân viên căn-tin và Bếp}
+\subsection{Luồng trải nghiệm dành cho Nhân viên căn-tin}
 
-Hình~\ref{fig:screens_staff} minh họa giao diện điều hành của nhân viên căn-tin, bao gồm Bảng điều phối bếp Kanban, Trung tâm quản lý nghiệp vụ và Biểu mẫu cập nhật món ăn:
+Các Hình~\ref{fig:screens_staff}--\ref{fig:screens_staff_stats} minh họa sáu màn hình vận hành nghiệp vụ của nhân viên căn-tin trong quy trình phục vụ hằng ngày:
+\begin{itemize}
+  \item \textbf{Điều phối chế biến và quản trị thực đơn (Hình~\ref{fig:screens_staff}):} Bảng Kanban bếp gom đơn theo ba trạng thái (\textit{Đã nhận -- Đang nấu -- Sẵn sàng}) với nút chuyển bước một chạm kèm hộp thoại xác nhận lý do khi cần hủy đơn; Trung tâm quản lý tập trung lối vào Danh mục, Món ăn, Mã giảm giá, Kiểm duyệt đánh giá và Báo cáo; màn hình Quản lý thực đơn hỗ trợ bật/tắt công tắc còn hàng tức thì.
+  \item \textbf{Biên tập món ăn và Phân tích kinh doanh (Hình~\ref{fig:screens_staff_stats}):} Biểu mẫu thêm/sửa món hỗ trợ chụp hoặc chọn ảnh trực tiếp trên thiết bị và đính kèm mã \textit{RowVersion} chống ghi đè đồng thời; màn hình Thống kê doanh thu trực quan hóa KPI tăng trưởng, biểu đồ cột doanh thu theo ngày/tuần/tháng và phân bố đơn theo khung giờ bằng thư viện \textit{fl\_chart}.
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -545,16 +348,16 @@ Hình~\ref{fig:screens_staff} minh họa giao diện điều hành của nhân v
 \begin{minipage}[b]{0.31\textwidth}
   \centering
   \includegraphics[width=\textwidth]{11\_staff\_manage.png}
-  \caption*{(b) Trung tâm quản lý nghiệp vụ}
+  \caption*{(b) Trung tâm quản lý}
 \end{minipage}
 \hfill
 \begin{minipage}[b]{0.31\textwidth}
   \centering
   \includegraphics[width=\textwidth]{12\_staff\_menu.png}
-  \caption*{(c) Quản trị thực đơn còn/hết}
+  \caption*{(c) Bật/tắt món còn/hết}
 \end{minipage}
 \vspace{4pt}
-\caption{Giao diện nhân viên: Bảng Kanban điều phối, Danh mục quản lý và Bật/Tắt món ăn}\label{fig:screens_staff}
+\caption{Giao diện nhân viên: Bảng Kanban điều phối và Quản trị thực đơn}\label{fig:screens_staff}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -574,15 +377,19 @@ Hình~\ref{fig:screens_staff} minh họa giao diện điều hành của nhân v
 \begin{minipage}[b]{0.31\textwidth}
   \centering
   \includegraphics[width=\textwidth]{15\_stats\_charts.png}
-  \caption*{(c) Biểu đồ doanh thu fl\_chart}
+  \caption*{(c) Biểu đồ doanh thu \textit{fl\_chart}}
 \end{minipage}
 \vspace{4pt}
 \caption{Giao diện nhân viên: Cập nhật món ăn và Phân tích biểu đồ doanh thu}\label{fig:screens_staff_stats}
 \end{figure}
 
-\subsection{Luồng trải nghiệm dành cho Quản trị viên và Thích ứng giao diện Tối}
+\subsection{Luồng Quản trị viên, Chế độ Tối và Màn hình xoay ngang}
 
-Hình~\ref{fig:screens_admin_dark} minh họa phân hệ quản trị tài khoản người dùng và khả năng thích ứng linh hoạt của giao diện ở Chế độ Tối (\textit{Dark Mode}) và chế độ Xoay ngang (\textit{Landscape}):
+Các Hình~\ref{fig:screens_admin_dark}--\ref{fig:screens_landscape} xác minh hai khía cạnh hoàn thiện của ứng dụng gồm phân quyền quản trị cao cấp và khả năng thích ứng đa thiết bị/chủ đề:
+\begin{itemize}
+  \item \textbf{Quản trị người dùng và Giao diện Tối (Hình~\ref{fig:screens_admin_dark}):} Quản trị viên tra cứu toàn bộ tài khoản theo vai trò hoặc từ khóa, chuyển đổi quyền hạn (\textit{Student/Staff/Admin}) hoặc khóa/mở khóa tài khoản tức thời kèm tự động làm mới Custom Claims; thực đơn ở chế độ Tối sử dụng nền xám than ấm \textit{\#14110F} dịu mắt nhưng vẫn giữ độ tương phản sắc nét cho giá tiền và nút cam CTA.
+  \item \textbf{Thích ứng xoay ngang và Máy tính bảng (Hình~\ref{fig:screens_landscape}):} Màn hình theo dõi đơn hàng khi xoay ngang tự tách đôi vùng mã nhận món khổng lồ (\textit{FittedBox}) bên trái và dòng thời gian chi tiết bên phải (\textit{OrientationBuilder}); trên màn hình rộng máy tính bảng, \textit{ResponsiveShell} mở rộng thanh điều hướng \textit{NavigationRail} cạnh trái và dàn lưới thực đơn nhiều cột cân đối (\textit{LayoutBuilder}).
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -601,7 +408,7 @@ Hình~\ref{fig:screens_admin_dark} minh họa phân hệ quản trị tài kho�
 \begin{minipage}[b]{0.31\textwidth}
   \centering
   \includegraphics[width=\textwidth]{21\_dark\_menu.png}
-  \caption*{(c) Thực đơn chế độ Tối}
+  \caption*{(c) Thực đơn Dark Mode}
 \end{minipage}
 \vspace{4pt}
 \caption{Giao diện Quản trị viên và Thích ứng chủ đề Tối (Dark Mode)}\label{fig:screens_admin_dark}
@@ -612,7 +419,7 @@ Hình~\ref{fig:screens_admin_dark} minh họa phân hệ quản trị tài kho�
 \begin{minipage}[b]{0.48\textwidth}
   \centering
   \includegraphics[width=\textwidth]{23\_dark\_tracking\_landscape.png}
-  \caption*{(a) Theo dõi đơn xoay ngang (OrientationBuilder)}
+  \caption*{(a) Theo dõi đơn xoay ngang (\textit{OrientationBuilder})}
 \end{minipage}
 \hfill
 \begin{minipage}[b]{0.48\textwidth}
@@ -626,84 +433,87 @@ Hình~\ref{fig:screens_admin_dark} minh họa phân hệ quản trị tài kho�
 
 \section{Kiểm thử hệ thống và đảm bảo chất lượng}
 
-\subsection{Chiến lược kiểm thử tự động toàn diện}
+Chiến lược kiểm thử tự động được thiết kế cách ly phụ thuộc mạng để chạy nhanh và lặp lại tin cậy: trên Flutter, lớp HTTP được giả lập qua \textit{MockClient}, dịch vụ thời gian thực dùng \textit{FakeRealtimeService} và lớp SQLite DAO chạy trực tiếp trên SQLite thật trong bộ nhớ qua \textit{sqflite\_common\_ffi}.
 
-Chất lượng và độ ổn định của hệ sinh thái Smart Campus Canteen được bảo đảm bằng phương pháp kiểm thử tự động đa tầng. Ứng dụng di động Flutter và máy chủ Web API đều được trang bị hệ thống kiểm thử tự động toàn diện, vận hành độc lập với môi trường mạng bên ngoài thông qua cơ chế cách ly tài nguyên:
 \begin{itemize}
-  \item \textbf{Cơ chế Mocking mạng và dịch vụ ngoại vi:} Trong các ca kiểm thử giao diện Flutter, lớp mạng \textit{http.Client} được thay thế bằng \textit{MockClient}. Lớp giả lập này tiếp nhận các yêu cầu HTTP và trả về các chuỗi JSON tương ứng với dữ liệu mẫu chuẩn của backend. Các dịch vụ Firebase Auth và Realtime Database được thay thế bằng lớp giả lập cục bộ \textit{FakeRealtimeService}, cho phép kiểm soát chính xác sự kiện phát sóng dữ liệu mà không cần kết nối mạng Internet.
-  \item \textbf{Kiểm thử CSDL SQLite với sqflite\_common\_ffi:} Riêng đối với các ca kiểm thử tầng truy cập dữ liệu DAO cục bộ, dự án sử dụng thư viện \textit{sqflite\_common\_ffi} trên nền tảng máy tính phát triển. Điều này cho phép thực thi mã kiểm thử trực tiếp trên engine SQLite nguyên bản trong bộ nhớ RAM (\textit{in-memory database}), kiểm tra chính xác các ràng buộc khóa ngoại, câu lệnh SQL truy vấn và cơ chế giao dịch.
+  \item \textbf{Ứng dụng Flutter (188/188 bài kiểm thử đạt 100\%):} Thực thi bằng lệnh \textit{flutter test} trong xấp xỉ 45 giây (Bảng~\ref{tab:thong_ke_test_flutter}), kèm \textit{flutter analyze} đạt 0 cảnh báo. Điểm nổi bật là bài kiểm thử \textit{responsive\_sweep\_test.dart} tự động mở toàn bộ các tab của cả 3 vai trò trên 5 cấu hình khắc nghiệt: $320\times 640\text{ dp}$ (chữ 130\%, Sáng), $780\times 360\text{ dp}$ (ngang, Tối), $800\times 1280\text{ dp}$ (tablet dọc, chữ 130\%, Tối), $1280\times 800\text{ dp}$ (tablet ngang, Sáng) và $1600\times 1000\text{ dp}$ (Tối), bảo đảm tuyệt đối không xảy ra ngoại lệ tràn bố cục (\textit{RenderFlex overflow}).
+  \item \textbf{Máy chủ Backend (216/216 ca kiểm thử đạt 100\%):} Thực thi bằng xUnit trên SQL Server thật tại \textit{backend/tests/CanteenApi.Tests/} (Bảng~\ref{tab:thong_ke_test_backend}), xác minh toàn bộ nghiệp vụ từ tính giá báo giá khớp đơn đặt hàng, chống trùng \textit{Idempotency-Key}, khóa lạc quan \textit{RowVersion} (HTTP 409), xác thực Webhook payOS HMAC-SHA256 đến đồng bộ điểm sao đánh giá khi gửi song song.
 \end{itemize}
 
-\subsection{Kết quả kiểm thử tự động trên Flutter (188 bài kiểm thử)}
-
-Toàn bộ hệ thống kiểm thử di động gồm \textbf{188 bài kiểm thử tự động} được tổ chức chặt chẽ theo 4 phân nhóm chuyên biệt. Lệnh thực thi \textit{flutter test} hoàn tất $100\%$ các bài kiểm thử thành công trong thời gian xấp xỉ 45 giây mà không ghi nhận bất kỳ cảnh báo lỗi nào. Chi tiết phân bố các ca kiểm thử được tổng hợp trong Bảng~\ref{tab:thong_ke_test_flutter}.
-
+{\renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
 \caption{Bảng phân nhóm 188 bài kiểm thử tự động trên ứng dụng Flutter}\label{tab:thong_ke_test_flutter}
 \vspace{4pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.8cm}|>{\centering\arraybackslash}m{2.0cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{4.0cm}|>{\centering\arraybackslash}m{2.0cm}|L|}
 \hline
-\textbf{Nhóm kiểm thử} & \textbf{Số lượng} & \textbf{Nội dung và phạm vi bao phủ kiểm thử} \\
-\hline
-Tầng dữ liệu cục bộ \& Mạng (\textit{test/data}) & 42 tests & Kiểm tra đủ 4 thao tác CRUD trên cả 6 bảng SQLite; kiểm tra ràng buộc xóa dây chuyền (\textit{CASCADE}); thuật toán gộp món trùng; kiểm tra lớp \textit{ApiClient} gắn Bearer Token và giải mã lỗi \textit{ProblemDetails}. \\
-\hline
-Tầng mô hình \& Tiện ích (\textit{test/core}) & 38 tests & Kiểm tra tính đúng đắn của hàm chuyển đổi \textit{fromJson/toJson}; định dạng tiền tệ VNĐ; chuyển đổi giờ UTC sang giờ Việt Nam; thuật toán tính giá chiết khấu voucher; sinh mã \textit{Idempotency-Key}. \\
-\hline
-Tầng quản lý trạng thái (\textit{test/providers}) & 36 tests & Kiểm thử quy trình đăng nhập, đăng xuất và đồng bộ hồ sơ trong \textit{AuthProvider}; lưu trữ và khôi phục giỏ hàng sau khi mở lại ứng dụng; cơ chế cập nhật trạng thái đơn từ Firebase ghi đệm vào SQLite. \\
-\hline
-Kiểm thử toàn luồng giao diện (\textit{test/screens}) & 72 tests & Kiểm thử toàn bộ 9 luồng nghiệp vụ tương tác của người dùng: đăng ký, đặt món, thanh toán QR, theo dõi đơn, gửi đánh giá, bảng điều phối bếp (bao gồm kiểm thử xung đột HTTP 409), quản trị món và tài khoản. \\
-\hline
-\textbf{Tổng cộng} & \textbf{188 tests} & \textbf{Tỷ lệ thực thi thành công: 188/188 tests (100\% Pass).} \\
-\hline
+\textbf{Nhóm kiểm thử} & \textbf{Số lượng} & \textbf{Nội dung và phạm vi bao phủ kiểm thử} \\ \hline
+Dữ liệu cục bộ \& Mạng (\textit{test/data}) & 42 tests & Đủ 4 thao tác CRUD trên 6 bảng SQLite, xóa dây chuyền \textit{CASCADE}, gộp món trùng; \textit{ApiClient} gắn Bearer Token, đọc lỗi \textit{ProblemDetails} và kiểm soát timeout. \\ \hline
+Mô hình \& Tiện ích (\textit{test/core}) & 38 tests & Chuyển đổi \textit{fromJson/toJson}, định dạng tiền VNĐ, quy đổi giờ VN, công thức chiết khấu voucher và sinh mã \textit{Idempotency-Key}. \\ \hline
+Quản lý trạng thái (\textit{test/providers}) & 36 tests & Quy trình đăng nhập/đăng xuất trong \textit{AuthProvider}, khôi phục giỏ hàng SQLite và đồng bộ trạng thái đơn realtime. \\ \hline
+Kiểm thử toàn luồng UI (\textit{test/screens}) & 72 tests & Đủ 8 bộ kiểm thử giao diện end-to-end (kèm xử lý xung đột HTTP 409) và quét responsive 5 kích thước màn hình. \\ \hline
+\textbf{Tổng cộng} & \textbf{188 tests} & \textbf{Tỷ lệ thành công: 188/188 tests (100\% Pass), 0 cảnh báo phân tích tĩnh.} \\ \hline
 \end{tabularx}
-\end{table}
+\end{table}}
 
-\textbf{Kiểm thử quét thích ứng đa màn hình (Responsive Sweep Test):}
-Một điểm nhấn kỹ thuật quan trọng trong bộ kiểm thử của dự án là tệp kiểm thử tự động \textit{test/screens/responsive\_sweep\_test.dart}. Bài kiểm thử này tự động dựng toàn bộ các màn hình và thẻ điều hướng của cả 3 vai trò người dùng chạy lần lượt trên 5 cấu hình kích thước và ngữ cảnh hiển thị khắc nghiệt:
-\begin{enumerate}
-  \item Màn hình điện thoại nhỏ ($320\times 640\text{ dp}$), phóng to chữ hệ thống lên mức cực hạn $130\%$ (\textit{textScaleFactor = 1.3}), giao diện Sáng.
-  \item Màn hình điện thoại xoay ngang ($780\times 360\text{ dp}$), tỷ lệ chữ $100\%$, giao diện Tối.
-  \item Màn hình máy tính bảng đặt dọc ($800\times 1280\text{ dp}$), chữ phóng to $130\%$, giao diện Tối.
-  \item Màn hình máy tính bảng đặt ngang ($1280\times 800\text{ dp}$), tỷ lệ chữ $100\%$, giao diện Sáng.
-  \item Màn hình siêu rộng ($1600\times 1000\text{ dp}$), giao diện Tối.
-\end{enumerate}
-Do cơ chế của Flutter xem mọi hiện tượng tràn khung chữ (\textit{RenderFlex overflowed by ... pixels}) là một ngoại lệ nghiêm trọng (\textit{Exception}), bài kiểm thử tự động này xác nhận toàn bộ 100% các màn hình của dự án đều co giãn mượt mà, không xảy ra bất kỳ lỗi vỡ giao diện nào.
+Các bộ kiểm thử giao diện trong thư mục \textit{test/screens} được tổ chức thành 8 kịch bản độc lập bám sát vai trò người dùng:
+\begin{itemize}
+  \item \textbf{Xác thực và Thực đơn (\textit{auth\_flow\_test.dart}, \textit{menu\_flow\_test.dart}):} Kiểm chứng điều hướng \textit{AuthGate} (đăng nhập, hoàn tất hồ sơ, khóa tài khoản), lọc danh mục, tìm kiếm tiếng Việt không dấu, gộp tùy chọn và yêu thích món.
+  \item \textbf{Đặt món và Đơn hàng thời gian thực (\textit{checkout\_flow\_test.dart}, \textit{orders\_flow\_test.dart}):} Xác nhận báo giá tự động, tạo đơn kèm \textit{Idempotency-Key}, cập nhật thanh toán VietQR tức thì qua \textit{FakeRealtimeService}, hủy đơn, đặt lại từ hóa đơn SQLite và đếm huy hiệu thông báo.
+  \item \textbf{Bếp, Quản trị, Đánh giá và Responsive (\textit{staff\_flow\_test.dart}, \textit{stats\_admin\_test.dart}, \textit{account\_reviews\_test.dart}, \textit{responsive\_sweep\_test.dart}):} Kiểm tra chuyển trạng thái Kanban, xung đột HTTP 409 \textit{RowVersion}, biểu đồ doanh thu \textit{fl\_chart}, gửi/kiểm duyệt đánh giá và quét tràn pixel trên 5 cấu hình màn hình.
+\end{itemize}
 
-\subsection{Kết quả kiểm thử tự động Backend (216 bài kiểm thử)}
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Bảng phân nhóm 216 ca kiểm thử tích hợp và đơn vị trên Backend (xUnit)}\label{tab:thong_ke_test_backend}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{4.0cm}|>{\centering\arraybackslash}m{2.0cm}|L|}
+\hline
+\textbf{Nhóm kiểm thử} & \textbf{Số ca} & \textbf{Các tệp kiểm thử và nội dung bao phủ} \\ \hline
+Phân quyền \& Người dùng & 34 ca & \textit{AuthorizationTests} (11 ca), \textit{UsersTests} (23 ca): kiểm tra JWT policy, đổi vai trò và khóa/mở khóa tài khoản. \\ \hline
+Thực đơn \& Hình ảnh & 48 ca & \textit{MenuTests} (31 ca), \textit{CanteenInfoTests} (6 ca), \textit{FoodImageSeederTests} (4 ca), \textit{ImageSignatureTests} (7 ca). \\ \hline
+Giá, Đơn hàng \& Vòng đời & 73 ca & \textit{PricingTests} (34 ca), \textit{OrderTests} (22 ca), \textit{LifecycleTests} (17 ca): đối chiếu báo giá, \textit{Idempotency-Key}, khóa \textit{RowVersion} 409. \\ \hline
+Thanh toán, Đánh giá \& TK & 61 ca & \textit{PaymentTests} (15 ca), \textit{ReviewTests} (16 ca), \textit{StatisticsTests} (18 ca), \textit{DemoReset/History/VnTime} (12 ca). \\ \hline
+\textbf{Tổng cộng} & \textbf{216 ca} & \textbf{Tỷ lệ thành công: 216/216 ca kiểm thử (100\% Pass) trên SQL Server thật.} \\ \hline
+\end{tabularx}
+\end{table}}
 
-Song song với ứng dụng di động, hệ thống máy chủ phụ trợ ASP.NET Core được bảo đảm chất lượng thông qua \textbf{216 bài kiểm thử tự động} tích hợp trong thư mục \textit{backend/tests/CanteenApi.Tests/}. Toàn bộ các ca kiểm thử chạy trực tiếp trên cơ sở dữ liệu Microsoft SQL Server thật, kiểm định tính toàn vẹn của các giao dịch tạo đơn hàng, đối soát Webhook thanh toán payOS, phân quyền bảo mật JWT và cơ chế chống ghi đè \textit{RowVersion} đồng thời. Tỷ lệ vượt qua kiểm thử đạt $100\%$ ($216/216\text{ tests}$).
+Các bộ kiểm thử tích hợp phía máy chủ thực thi qua \textit{WebApplicationFactory} trên phiên bản SQL Server thật với cơ chế khởi tạo sạch trước mỗi ca kiểm thử, tập trung vào bốn nhóm bất biến then chốt:
+\begin{itemize}
+  \item \textbf{Bảo mật và Phân quyền (\textit{AuthorizationTests}, \textit{UsersTests}):} Kiểm tra từ chối truy cập thiếu JWT (401), chặn tài khoản bị khóa \textit{IsActive = false} (403) và rà soát quyền trên mọi điểm cuối theo vai trò.
+  \item \textbf{Báo giá, Idempotency và Đồng thời (\textit{PricingTests}, \textit{OrderTests}, \textit{LifecycleTests}):} Xác nhận tổng tiền trả về từ \textit{/api/orders/quote} khớp tuyệt đối hóa đơn khởi tạo; gửi lặp cùng \textit{Idempotency-Key} trả đúng đơn cũ; mô phỏng đặt song song hết suất tồn hoặc sửa món đồng thời bắt đúng ngoại lệ HTTP 409 Conflict.
+  \item \textbf{Webhook thanh toán và Thống kê (\textit{PaymentTests}, \textit{ReviewTests}, \textit{StatisticsTests}):} Từ chối Webhook sai chữ ký HMAC-SHA256, xác nhận chỉ hoàn tất đánh giá một lần mỗi cặp \textit{(OrderId, FoodId)}, và kiểm chứng truy vấn tổng hợp doanh thu theo múi giờ Việt Nam thông qua \textit{FakeTimeProvider}.
+\end{itemize}
 
 \section{Đánh giá hiệu năng và kết quả thực nghiệm}
 
-\subsection{Hiệu năng hiển thị giao diện và tốc độ khung hình (60 FPS)}
-
-Hiệu năng tương tác đồ họa của ứng dụng được đo đạc thực tế thông qua công cụ chuyên dụng \textit{Flutter DevTools Performance Profiler} trên máy ảo Pixel 7 và thiết bị vật lý chạy Android 14. Kết quả thực nghiệm ghi nhận:
+Quá trình đo đạc thực tế bằng \textit{Flutter DevTools Performance Profiler} trên máy ảo Pixel 7 và điện thoại Android 14 trong mạng Wi-Fi LAN cho thấy hệ thống đạt đầy đủ các chỉ tiêu kỹ thuật đã đề ra:
 \begin{itemize}
-  \item \textbf{Tốc độ khung hình (Frame Rate):} Ứng dụng duy trì ổn định ở mức 60 khung hình trên giây (FPS) trong toàn bộ các thao tác cuộn lướt danh sách thực đơn hơn 100 món, chuyển đổi tab điều hướng và kích hoạt các hiệu ứng chuyển động.
-  \item \textbf{Ngân sách thời gian dựng hình (Frame Rendering Budget):} Thời gian xử lý trung bình của luồng giao diện chính (\textit{UI Thread}) dao động từ $3.2$--$5.8\text{ ms}$, và luồng xử lý đồ họa (\textit{Raster Thread}) dao động từ $4.1$--$7.2\text{ ms}$. Các giá trị này đều nằm sâu dưới ngưỡng ngân sách an toàn $16.6\text{ ms}$ cho mỗi khung hình, chứng minh ứng dụng hoàn toàn không bị hiện tượng giật cục (\textit{jank}).
+  \item \textbf{Hiệu năng kết xuất khung hình (60 FPS):} Thời gian xử lý trung bình của luồng giao diện (\textit{UI Thread}) đạt $3.2$--$5.8\text{ ms}$ và luồng đồ họa (\textit{Raster Thread}) đạt $4.1$--$7.2\text{ ms}$, đều nằm thấp hơn đáng kể so với ngưỡng ngân sách $16.6\text{ ms}$ mỗi khung hình, bảo đảm cuộn danh sách mượt mà không giật khung hình (\textit{jank}).
+  \item \textbf{Độ trễ mạng \& Đồng bộ thời gian thực:} Các yêu cầu REST API phản hồi trong khoảng $18$--$42\text{ ms}$ trong mạng LAN; độ trễ đồng bộ trạng thái đơn từ màn hình bếp Kanban sang thiết bị sinh viên qua Firebase Realtime Database đạt $45$--$85\text{ ms}$ (đạt yêu cầu $<100\text{ ms}$).
+  \item \textbf{Tối ưu dung lượng gói cài đặt APK theo kiến trúc CPU:} Thay vì đóng gói chung toàn bộ thư viện nhị phân vào một tệp Universal APK (khoảng $62\text{ MB}$), lệnh \textit{flutter build apk --release --split-per-abi} tách riêng ba biến thể cho \textit{armeabi-v7a} (thiết bị 32-bit cũ), \textit{arm64-v8a} (điện thoại Android 64-bit hiện đại, giảm 64\% xuống còn xấp xỉ \textbf{22 MB}) và \textit{x86\_64} (máy ảo kiểm thử), rút ngắn đáng kể thời gian tải và cài đặt trình diễn.
+  \item \textbf{Cô lập hoàn toàn môi trường kiểm thử tự động:} Trên máy chủ, lớp trừu tượng \textit{TimeProvider} kết hợp giao dịch cô lập giúp mô phỏng các kịch bản hết hạn voucher hoặc reset mã nhận món qua ngày mới một cách tất định; trên di động, kết quả phân tích tĩnh \textit{flutter analyze} đạt 0 lỗi và 0 cảnh báo trên toàn bộ dự án.
 \end{itemize}
 
-\subsection{Độ trễ truyền thông mạng và đồng bộ thời gian thực}
+Bảng~\ref{tab:hieu_nang_thuc_nghiem} tổng hợp các chỉ số đo đạc thực nghiệm so với ngưỡng mục tiêu thiết kế.
 
-Độ trễ truyền thông được ghi nhận qua các kịch bản thực nghiệm mô phỏng kết nối mạng nội bộ trường học (Local Wi-Fi LAN):
-\begin{itemize}
-  \item \textbf{Thời gian đáp ứng REST API:} Thời gian phản hồi trung bình cho các tác vụ nạp danh mục, tìm kiếm món ăn và lấy thông tin báo giá dao động trong khoảng từ $18\text{ ms}$ đến $42\text{ ms}$.
-  \item \textbf{Độ trễ đồng bộ thời gian thực Firebase:} Khi nhân viên bếp chạm nút chuyển trạng thái đơn hàng trên máy tính bảng, tín hiệu đẩy lên Firebase Realtime Database và đồng bộ ngược về màn hình sinh viên chỉ mất từ $45\text{ ms}$ đến $85\text{ ms}$, thỏa mãn vượt mức mục tiêu thiết kế ban đầu ($<100\text{ ms}$).
-\end{itemize}
-
-\subsection{Đóng gói ứng dụng và tối ưu dung lượng tệp tin cài đặt APK}
-
-Quy trình đóng gói bản phát hành thương mại (\textit{Release APK}) được tối ưu hóa thông qua lệnh biên dịch tách biệt theo kiến trúc vi xử lý (\textit{Split ABI}):
-\begin{quote}
-\textit{flutter build apk --release --split-per-abi}
-\end{quote}
-Kết quả xuất xưởng ghi nhận:
-\begin{itemize}
-  \item Bản cài đặt chung cho mọi kiến trúc (\textit{Universal APK}): Dung lượng xấp xỉ $62\text{ MB}$.
-  \item Bản cài đặt tối ưu cho kiến trúc vi xử lý 64-bit phổ biến nhất hiện nay (\textit{app-arm64-v8a-release.apk}): Dung lượng giảm xuống chỉ còn xấp xỉ \textbf{$22\text{ MB}$}, giúp sinh viên có thể tải về và cài đặt cực kỳ nhanh chóng qua mạng không dây.
-\end{itemize}
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp kết quả đo đạc hiệu năng và tối ưu đóng gói thực nghiệm}\label{tab:hieu_nang_thuc_nghiem}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{4.4cm}|>{\centering\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{3.2cm}|L|}
+\hline
+\textbf{Chỉ tiêu đánh giá} & \textbf{Ngưỡng mục tiêu} & \textbf{Kết quả đo thực tế} & \textbf{Đánh giá} \\ \hline
+Thời gian luồng UI (\textit{UI Thread}) & $\le 16.6\text{ ms}$ (60 FPS) & $3.2$--$5.8\text{ ms}$ & Đạt mượt mà \\ \hline
+Thời gian dựng hình (\textit{Raster}) & $\le 16.6\text{ ms}$ (60 FPS) & $4.1$--$7.2\text{ ms}$ & Đạt, không \textit{jank} \\ \hline
+Thời gian đáp ứng REST API & $< 100\text{ ms}$ (LAN) & $18$--$42\text{ ms}$ & Vượt mục tiêu \\ \hline
+Độ trễ đồng bộ Firebase RTDB & $< 100\text{ ms}$ & $45$--$85\text{ ms}$ & Đạt thời gian thực \\ \hline
+Dung lượng APK (\textit{arm64-v8a}) & $< 30\text{ MB}$ & $\approx 22\text{ MB}$ & Giảm 64\% so với Universal \\ \hline
+\end{tabularx}
+\end{table}}
 
 \section{Kết luận chương}
 
-Chương 3 đã hoàn thành toàn diện công tác cài đặt mã nguồn, tổ chức kiểm thử tự động và đánh giá hiệu năng thực nghiệm cho hệ sinh thái Smart Campus Canteen trên nền tảng di động Flutter và máy chủ ASP.NET Core 10: hiện thực hóa xuất sắc toàn bộ 4 tiêu chí cốt lõi của môn học (Giao diện Material 3 thích ứng đa thiết bị qua \textit{LayoutBuilder} và \textit{OrientationBuilder}; CSDL SQLite cục bộ hỗ trợ hoạt động ngoại tuyến với 6 bảng CRUD; Xác thực Firebase Auth kết hợp đồng bộ thời gian thực qua cơ chế Stream \textit{yield*}; Giao tiếp RESTful API bất đồng bộ với widget chuẩn hóa \textit{AsyncValueView} và khóa \textit{Idempotency-Key}); xây dựng các phân hệ giá trị thực tiễn gồm thanh toán VietQR payOS tự động, bảng Kanban điều phối bếp và biểu đồ thống kê \textit{fl\_chart}; chứng minh tính ổn định tuyệt đối thông qua 188 bài kiểm thử tự động trên Flutter và 216 bài kiểm thử trên backend; đồng thời bảo đảm chỉ số hiệu năng thực nghiệm vượt trội với tốc độ khung hình 60 FPS ổn định, độ trễ thời gian thực dưới 85ms và dung lượng bộ cài đặt tối ưu ở mức 22 MB.
+Chương 3 đã hoàn thành việc cài đặt mã nguồn ứng dụng Flutter và máy chủ ASP.NET Core 10 đáp ứng trọn vẹn bốn trụ cột kỹ thuật của học phần cùng các phân hệ giá trị thực tiễn như thanh toán VietQR qua payOS, bảng điều phối bếp Kanban và thống kê biểu đồ \textit{fl\_chart}. Kết quả vượt qua tuyệt đối 188 bài kiểm thử Flutter, 216 ca kiểm thử Backend và các chỉ số thực nghiệm ổn định (60 FPS, độ trễ thời gian thực $<85\text{ ms}$, APK 22 MB) khẳng định giải pháp hoạt động tin cậy và sẵn sàng vận hành trình diễn.

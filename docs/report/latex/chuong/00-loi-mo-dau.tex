@@ -8,77 +8,61 @@
 \section*{1. Đặt vấn đề}
 \addcontentsline{toc}{section}{1. Đặt vấn đề}
 
-Khi mua đồ ăn tại căn-tin trường học, sinh viên cần chọn món, xác nhận yêu cầu, thanh toán và nhận món trong khoảng thời gian nghỉ giữa các buổi học. Nếu nhiều sinh viên đến cùng lúc và mọi thao tác đều diễn ra tại quầy, người đến sau có thể phải chờ ngay từ bước hỏi món, kể cả khi đã biết mình muốn mua gì. Sau khi gọi món, sinh viên còn cần biết đơn đã được tiếp nhận hay đang được chuẩn bị để quyết định khi nào quay lại quầy. Vì vậy, cần cung cấp thông tin thực đơn trước khi sinh viên đến căn-tin và duy trì thông tin về đơn trong suốt quá trình phục vụ.
+Tại căn-tin trường đại học, sinh viên thường tập trung mua thức ăn vào những khoảng nghỉ ngắn giữa các ca học hoặc giờ nghỉ trưa. Khi toàn bộ hoạt động từ xem thực đơn, chọn món, thanh toán đến chờ gọi tên đều diễn ra trực tiếp tại quầy, người đến sau phải xếp hàng ngay từ bước hỏi món kể cả khi đã chọn sẵn nhu cầu. Việc thiếu thông tin tức thời về trạng thái còn hàng hoặc số suất còn lại trong ngày cũng khiến sinh viên phải chọn lại tại quầy khi món vừa hết.
 
-Thực đơn, giá và tình trạng bán là những thông tin ảnh hưởng trực tiếp đến việc chọn món. Một món có thể tạm ngừng bán hoặc đã hết số suất trong ngày. Nếu sinh viên chỉ biết điều đó khi đến lượt gọi, họ phải chọn lại món tại quầy. Khi đơn gồm nhiều phần, mỗi phần lại có tùy chọn hoặc ghi chú riêng, việc trao đổi bằng lời cũng có thể dẫn đến sai khác giữa yêu cầu của người đặt và thông tin người chuẩn bị nhận được. Cho phép sinh viên xem thực đơn, kiểm tra giá và ghi rõ tùy chọn trước khi xác nhận đơn giúp đưa những thông tin này vào cùng một bản ghi để cả hai bên có thể tra cứu.
+Ngoài ra, trao đổi bằng lời ở môi trường đông đúc rất dễ dẫn đến nhầm lẫn về số lượng, nhóm tùy chọn (\textit{topping}, kích cỡ) hoặc ghi chú khẩu vị cá nhân. Ở khâu thanh toán, trả tiền mặt làm chậm nhịp phục vụ khi đổi tiền lẻ, còn chuyển khoản thủ công đòi hỏi thu ngân dừng lại kiểm tra ảnh chụp giao dịch trên điện thoại từng người. Trong khu vực bếp, đầu bếp thiếu một bảng điều phối trực quan để tách biệt đơn mới nhận, đơn đang nấu và đơn sẵn sàng bàn giao; trong khi sinh viên lại thiếu thông tin tiến độ nên phải đứng chờ quanh quầy, tăng nguy cơ ùn tắc và nhận nhầm phần ăn. Dữ liệu bán hàng rời rạc cũng gây khó khăn cho người quản lý khi tổng hợp doanh thu, món bán chạy và khung giờ cao điểm.
 
-Đối với nhân viên căn-tin, mỗi đơn cần có đủ thông tin để chuẩn bị đúng món và giao cho đúng người. Khi có nhiều đơn cùng được xử lý, nhân viên cần phân biệt đơn mới nhận, đơn đang nấu và đơn đã sẵn sàng để giao. Sự phân biệt này cũng có ý nghĩa đối với sinh viên. Chẳng hạn, sinh viên có thể tiếp tục chờ khi thấy đơn đang được chuẩn bị và đến quầy khi trạng thái chuyển sang mời nhận món. Một mã nhận món gắn với từng đơn giúp nhân viên tra cứu đơn ngay cả khi nhiều sinh viên chọn cùng một món.
-
-Thông tin phát sinh từ các đơn đã xử lý còn phục vụ việc quản lý căn-tin. Để theo dõi hoạt động bán hàng theo từng khoảng thời gian, người quản lý cần tổng hợp số đơn hoàn thành, doanh thu và các món được đặt nhiều. Dữ liệu về số đơn theo giờ cũng giúp nhận biết thời điểm tập trung nhiều đơn trong kỳ thống kê. Việc ghi nhận đơn và trạng thái trong cùng hệ thống tạo cơ sở để tính các chỉ tiêu này từ dữ liệu đã lưu. Trong một ứng dụng có nhiều vai trò, các thao tác cập nhật đơn, quản lý thực đơn và thay đổi quyền tài khoản cần được giới hạn cho người dùng có trách nhiệm tương ứng.
-
-Ứng dụng di động cho phép sinh viên xem thực đơn, chọn món và chọn thời điểm nhận ngay trên điện thoại. Sinh viên có thể thanh toán tiền mặt tại quầy hoặc chuyển khoản bằng mã QR khi phương thức này được bật. Nhân viên sử dụng bảng đơn để cập nhật tiến độ, còn sinh viên có thể theo dõi trạng thái mới trên màn hình chi tiết đơn. Theo cách tổ chức này, sinh viên có thể hoàn tất việc chọn và đặt món trước khi đến quầy nhận.
-
-Việc chuyển các thao tác lên ứng dụng đặt ra yêu cầu về tính nhất quán của dữ liệu. Chẳng hạn, một món còn suất khi sinh viên thêm vào giỏ có thể đã hết khi sinh viên gửi yêu cầu đặt món. Máy chủ cần kiểm tra lại tình trạng bán, số suất và mức giá trước khi tạo đơn. Khi nhân viên cập nhật trạng thái, thông tin mới cần được chuyển đến màn hình mà sinh viên đang theo dõi. Nếu kết nối bị gián đoạn, ứng dụng vẫn cần cho phép xem lại những hóa đơn đã lưu trên thiết bị. Các tình huống này là cơ sở để lựa chọn cách kết hợp giữa xử lý nghiệp vụ trên máy chủ, đồng bộ trạng thái theo thời gian thực và lưu trữ cục bộ trong đề tài.
+Ứng dụng di động \textit{Smart Campus Canteen} được xây dựng nhằm số hóa trọn vẹn quy trình đặt món, thanh toán, điều phối chế biến và thống kê trên một hệ thống thống nhất cho ba vai trò. Đồng thời, việc chuyển giao dịch lên môi trường di động đặt ra yêu cầu chặt chẽ về tính nhất quán dữ liệu giữa máy chủ và thiết bị khách (kiểm tra tồn suất theo thời gian thực, chống tạo đơn trùng khi mạng chập chờn), đồng bộ trạng thái tức thì qua kết nối hai chiều và duy trì khả năng tra cứu hóa đơn khi mất kết nối mạng trong khuôn viên trường.
 
 \section*{2. Mục tiêu của đề tài}
 \addcontentsline{toc}{section}{2. Mục tiêu của đề tài}
 
-Mục tiêu tổng quát của đề tài là xây dựng một ứng dụng Flutter trên Android để sinh viên và nhân viên căn-tin có thể theo dõi đơn hàng trên cùng một hệ thống, từ lúc đặt món đến khi giao tại quầy. Ứng dụng cần vận hành với máy chủ ASP.NET Core và cơ sở dữ liệu SQL Server để các thao tác từ nhiều thiết bị cùng dựa vào dữ liệu thực đơn và đơn hàng do máy chủ quản lý.
+Mục tiêu tổng quát của đề tài là xây dựng hoàn chỉnh hệ sinh thái phần mềm gồm ứng dụng di động \textit{Flutter} trên Android kết nối với máy chủ dịch vụ \textit{ASP.NET Core} và cơ sở dữ liệu \textit{SQL Server}, phục vụ đồng bộ từ khâu đặt món đến khi nhận món tại quầy. Cụ thể, hệ thống hướng tới bốn mục tiêu kỹ thuật trọng tâm:
+\begin{itemize}
+  \item \textbf{Giao diện Material Design 3 thích ứng đa thiết bị:} Thiết kế trải nghiệm trực quan cho 3 vai trò trên điện thoại và máy tính bảng (Sáng/Tối, dọc/ngang), đáp ứng chuẩn công thái học chạm và không tràn vỡ bố cục.
+  \item \textbf{Lưu trữ cục bộ SQLite hỗ trợ ngoại tuyến:} Đảm bảo đủ 4 thao tác CRUD trên 6 bảng quan hệ (giỏ hàng, hóa đơn ngoại tuyến, lịch sử tìm kiếm), bảo toàn toàn vẹn khóa ngoại và dữ liệu riêng tư theo từng tài khoản.
+  \item \textbf{Xác thực an toàn \& Đồng bộ thời gian thực qua Firebase:} Kết hợp \textit{Firebase Authentication} phân luồng theo vai trò với \textit{Firebase Realtime Database} phát sóng tiến độ đơn hàng và bảng điều phối bếp dưới 100 ms.
+  \item \textbf{Giao tiếp RESTful API chuẩn hóa \& Kiểm thử tự động:} Đóng gói tầng mạng \textit{ApiClient}, chuẩn lỗi RFC 9457, chống lặp đơn với \textit{Idempotency-Key}, khóa lạc quan \textit{RowVersion}, thanh toán VietQR qua payOS và kiểm chứng chất lượng qua bộ kiểm thử tự động toàn diện trên cả di động và máy chủ.
+\end{itemize}
 
 \section*{3. Phạm vi của đề tài}
 \addcontentsline{toc}{section}{3. Phạm vi của đề tài}
 
-Để đảm bảo tính khả thi trong thời gian thực hiện học phần và bám sát mục tiêu xây dựng một sản phẩm hoàn chỉnh có thể vận hành thực tế, đề tài xác định phạm vi nghiên cứu và triển khai theo các khía cạnh sau:
-
-\textbf{Về quy trình nghiệp vụ và phương thức thanh toán:}
-Đề tài mô hình hóa trọn vẹn quy trình phục vụ đặt món và nhận món tại quầy của một căn-tin trường học. Quy trình bắt đầu khi sinh viên xem thực đơn, chọn tùy chọn và gửi đơn đặt trước theo các khung giờ hẹn nhận món hiển thị trên ứng dụng. Quy trình kết thúc khi nhân viên đối soát mã nhận món và xác nhận đã giao xong tại quầy, hoặc đơn bị hủy theo quy tắc của hệ thống. Hình thức thanh toán trong phạm vi đề tài bao gồm trả tiền mặt tại quầy và chuyển khoản tự động qua mã VietQR (thông qua cổng payOS).
-
-\textbf{Về phân quyền và chức năng theo vai trò người dùng:}
-Ứng dụng được thiết kế dùng chung trên cùng một bộ mã nguồn cho ba nhóm tác nhân với ranh giới trách nhiệm rõ ràng:
+Nhằm bảo đảm tính khả thi trong khuôn khổ học phần và đạt độ hoàn thiện cao cho sản phẩm trình diễn thực tế, đề tài xác định phạm vi như sau:
 \begin{itemize}
-  \item \emph{Sinh viên (Student):} Tra cứu thực đơn, chọn nhóm tùy chọn của món, lưu trữ giỏ hàng, áp dụng mã giảm giá đủ điều kiện, thanh toán, theo dõi trạng thái chế biến theo thời gian thực và đánh giá món ăn sau khi hoàn tất.
-  \item \emph{Nhân viên căn-tin (Staff):} Quản lý đơn hàng thông qua bảng điều phối Kanban thời gian thực, cập nhật tiến độ chế biến, quản trị danh mục món ăn, thiết lập số suất phục vụ trong ngày, tạo mã giảm giá và phản hồi các đánh giá của sinh viên.
-  \item \emph{Quản trị viên (Admin):} Kế thừa toàn bộ quyền hạn của nhân viên căn-tin, đồng thời sở hữu quyền quản trị tài khoản người dùng (thay đổi vai trò, khóa hoặc mở khóa tài khoản) và tra cứu báo cáo thống kê doanh thu toàn diện.
-\end{itemize}
-
-\textbf{Về nền tảng công nghệ và môi trường triển khai:}
-\begin{itemize}
-  \item \emph{Ứng dụng di động:} Tập trung phát triển trên nền tảng Android bằng framework Flutter (hỗ trợ cả máy ảo Android Emulator và điện thoại thật kết nối mạng nội bộ Wi-Fi).
-  \item \emph{Hệ thống máy chủ và dữ liệu:} Máy chủ REST API xây dựng bằng ASP.NET Core (.NET 10) vận hành cục bộ, kết nối với cơ sở dữ liệu SQL Server làm nguồn lưu trữ chính và Firebase (Auth, Realtime Database) phục vụ xác thực, đồng bộ trạng thái trực tuyến.
-  \item \emph{Cơ chế hoạt động ngoại tuyến:} Hệ thống hỗ trợ tra cứu lịch sử hóa đơn và khôi phục giỏ hàng khi mất kết nối mạng nhờ cơ sở dữ liệu cục bộ SQLite trên thiết bị. Các thao tác đòi hỏi kiểm tra dữ liệu hiện hành (báo giá, tạo đơn, thanh toán) bắt buộc phải có kết nối máy chủ.
-\end{itemize}
-
-\textbf{Giới hạn ngoài phạm vi của đề tài (hướng mở rộng):}
-Nhằm tập trung tối đa vào chất lượng của luồng nghiệp vụ tại chỗ, các tính năng sau được xác định nằm ngoài phạm vi thực hiện của học phần và được xem là hướng phát triển trong tương lai:
-\begin{itemize}
-  \item Chưa hỗ trợ giao hàng tận nơi (chỉ phục vụ mô hình sinh viên đến nhận tại quầy căn-tin).
-  \item Chưa quản lý liên chi nhánh hoặc chuỗi nhiều căn-tin phân tán.
-  \item Chưa hỗ trợ gửi thông báo đẩy nền (FCM push notification) khi ứng dụng đã đóng hoàn toàn.
-  \item Chưa tiến hành thử nghiệm và phát hành thực tế trên hệ điều hành iOS.
+  \item \textbf{Quy trình nghiệp vụ \& Thanh toán:} Mô hình hóa quy trình xem thực đơn, tùy biến nhóm lựa chọn/topping, hẹn khung giờ nhận tại quầy và kết thúc khi đối soát mã nhận món. Hỗ trợ thanh toán tiền mặt tại quầy và chuyển khoản tự động qua mã VietQR (cổng payOS).
+  \item \textbf{Phân quyền 3 vai trò trên cùng một bộ mã nguồn:}
+  \begin{itemize}
+    \item \textit{Sinh viên (Student):} Xem thực đơn, tìm kiếm, đánh dấu yêu thích, quản lý giỏ hàng SQLite, đặt món, áp dụng voucher, thanh toán, theo dõi tiến độ realtime và đánh giá món.
+    \item \textit{Nhân viên căn-tin (Staff):} Quản lý bảng đơn Kanban thời gian thực, cập nhật tiến độ chế biến, bật/tắt trạng thái còn hàng, quản lý danh mục/món/voucher, phản hồi đánh giá và xem thống kê.
+    \item \textit{Quản trị viên (Admin):} Thừa hưởng toàn bộ quyền hạn của nhân viên và bổ sung quyền quản trị người dùng (đổi vai trò, khóa/mở khóa tài khoản).
+  \end{itemize}
+  \item \textbf{Nền tảng triển khai \& Giới hạn ngoài phạm vi:} Tập trung phát triển ứng dụng Android (chạy trên máy ảo Emulator và điện thoại thật qua mạng LAN Wi-Fi) kết hợp máy chủ ASP.NET Core 10, SQL Server và Firebase. Các tính năng như giao hàng tận nơi ngoài căn-tin, quản lý chuỗi nhiều căn-tin, gửi thông báo đẩy nền FCM khi tắt ứng dụng hoàn toàn và phát hành trên iOS được xác định là hướng mở rộng tiếp theo.
 \end{itemize}
 
 \section*{4. Kế hoạch thực hiện đề tài}
 \addcontentsline{toc}{section}{4. Kế hoạch thực hiện đề tài}
 
-Để đảm bảo tiến độ và chất lượng của đề tài trong suốt tháng 11 năm 2026, quá trình nghiên cứu và phát triển được phân chia thành các giai đoạn cụ thể, từ khâu khảo sát nghiệp vụ, phân tích thiết kế, lập trình backend và mobile app, cho đến kiểm thử toàn diện và hoàn thiện tài liệu báo cáo. Kế hoạch chi tiết được tổng hợp trong Bảng~\ref{tab:ke-hoach-thuc-hien}.
+Quá trình nghiên cứu, thiết kế và lập trình hệ thống được thực hiện liên tục theo 8 giai đoạn trong tháng 11/2026 như tổng hợp trong Bảng~\ref{tab:ke-hoach-thuc-hien}.
 
-{\setlength{\tabcolsep}{4pt}\renewcommand{\tabularxcolumn}[1]{m{#1}}
+{\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
 \begin{xltabular}{\textwidth}{|c|c|L|L|c|}
 \caption{Kế hoạch thực hiện đề tài}\label{tab:ke-hoach-thuc-hien}\\
 \hline
-\makecell{\textbf{STT}} & \makecell{\textbf{THỜI GIAN}} & \makecell{\textbf{CÔNG VIỆC}} & \makecell{\textbf{KẾT QUẢ}\\\textbf{DỰ KIẾN}} & \makecell{\textbf{NGƯỜI}\\\textbf{THỰC HIỆN}} \\
+\textbf{STT} & \textbf{Thời gian} & \textbf{Nội dung công việc chính} & \textbf{Sản phẩm đầu ra} & \textbf{Phụ trách} \\
 \hline
 \endfirsthead
+\multicolumn{5}{c}{\textit{(Tiếp theo Bảng~\ref{tab:ke-hoach-thuc-hien})}} \\
 \hline
-\makecell{\textbf{STT}} & \makecell{\textbf{THỜI GIAN}} & \makecell{\textbf{CÔNG VIỆC}} & \makecell{\textbf{KẾT QUẢ}\\\textbf{DỰ KIẾN}} & \makecell{\textbf{NGƯỜI}\\\textbf{THỰC HIỆN}} \\
+\textbf{STT} & \textbf{Thời gian} & \textbf{Nội dung công việc chính} & \textbf{Sản phẩm đầu ra} & \textbf{Phụ trách} \\
 \hline
 \endhead
-1 & \makecell{01/11/2026\\-- 05/11/2026} & Khảo sát quy trình phục vụ căn-tin, xác định yêu cầu nghiệp vụ và lập đề cương. & Đề cương chi tiết và tài liệu đặc tả yêu cầu (SRS). & \makecell{Nguyễn Duy\\Tường} \\ \hline
-2 & \makecell{06/11/2026\\-- 10/11/2026} & Nghiên cứu công nghệ (Flutter, ASP.NET Core, Firebase, SQL Server); thiết kế kiến trúc hệ thống và vẽ wireframe. & Sơ đồ kiến trúc tổng thể, sơ đồ Use Case và bản vẽ wireframe. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-3 & \makecell{11/11/2026\\-- 14/11/2026} & Thiết kế CSDL SQL Server (14 bảng), SQLite (6 bảng), danh mục REST API và Firebase Security Rules. & Lược đồ quan hệ thực thể (ERD) và tài liệu đặc tả API. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-4 & \makecell{15/11/2026\\-- 16/11/2026} & Khởi tạo repo, lập trình ASP.NET Core Web API (Menu, Đơn hàng, Voucher, Thống kê), tích hợp payOS và Firebase Admin. & Backend hoàn chỉnh, vượt qua 76 test tích hợp ban đầu và có dữ liệu demo 30 ngày. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-5 & \makecell{17/11/2026\\-- 20/11/2026} & Xây dựng nền tảng Flutter: Theme Sáng/Tối, responsive shell, xác thực Firebase AuthGate, API Client và SQLite DAO. & Khung ứng dụng Flutter hoàn chỉnh, đăng nhập phân quyền và CRUD SQLite ổn định. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-6 & \makecell{21/11/2026\\-- 24/11/2026} & Hoàn thiện các màn hình: Menu, Giỏ hàng, Thanh toán VietQR, Theo dõi realtime, Bảng đơn nhân viên, Quản trị và Thống kê. & 9 phân hệ chức năng (F1--F9) hoạt động đồng bộ với máy chủ. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-7 & \makecell{25/11/2026\\-- 27/11/2026} & Kiểm thử tự động (Flutter, Backend), quét responsive 5 kích thước màn hình, thử nghiệm mạng LAN và build APK Release. & 188 test Flutter và 216 test backend đạt 100\%; file APK Release hoàn chỉnh. & \makecell{Nguyễn Duy\\Tường} \\ \hline
-8 & \makecell{28/11/2026\\-- 30/11/2026} & Viết báo cáo học thuật LaTeX, vẽ sơ đồ TikZ, thiết kế slide thuyết trình và chuẩn bị dữ liệu demo. & Báo cáo PDF hoàn chỉnh, slide Beamer và kịch bản demo bảo vệ. & \makecell{Nguyễn Duy\\Tường} \\ \hline
+1 & 01/11 -- 05/11 & Khảo sát quy trình căn-tin, xác định yêu cầu nghiệp vụ và lập đề cương. & Đề cương chi tiết & Nhóm thực hiện \\ \hline
+2 & 06/11 -- 10/11 & Nghiên cứu công nghệ Flutter, .NET, Firebase; thiết kế kiến trúc và wireframe. & Sơ đồ kiến trúc, UC & Nhóm thực hiện \\ \hline
+3 & 11/11 -- 14/11 & Thiết kế CSDL SQL Server (14 bảng), SQLite (6 bảng), cây RTDB và đặc tả API. & Lược đồ ERD, API spec & Nhóm thực hiện \\ \hline
+4 & 15/11 -- 16/11 & Lập trình ASP.NET Core Web API, tích hợp payOS VietQR và Firebase Admin SDK. & Backend hoàn chỉnh & Nhóm thực hiện \\ \hline
+5 & 17/11 -- 20/11 & Xây dựng khung Flutter: Theme Sáng/Tối, ResponsiveShell, AuthGate, ApiClient, DAO. & Khung ứng dụng lõi & Nhóm thực hiện \\ \hline
+6 & 21/11 -- 24/11 & Hoàn thiện đầy đủ các màn hình Sinh viên, Nhân viên bếp Kanban, Thống kê và Admin. & 9 phân hệ chức năng & Nhóm thực hiện \\ \hline
+7 & 25/11 -- 27/11 & Chạy 188 test Flutter, 216 test Backend, quét responsive 5 màn hình, build APK. & Bộ test + APK Release & Nhóm thực hiện \\ \hline
+8 & 28/11 -- 30/11 & Soạn báo cáo LaTeX, vẽ sơ đồ TikZ, thiết kế slide và chuẩn bị kịch bản demo. & Báo cáo PDF + Demo & Nhóm thực hiện \\ \hline
 \end{xltabular}}

@@ -213,16 +213,22 @@
 \makeatletter
 \newcommand{\DanhMucHinh}{%
   \chapter*{\listfigurename}%
+  \phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}%
   \vspace*{-14pt}%
   {\centering -{}-{}- oOo -{}-{}-\par}%
   \vspace{-6pt}%
-  \@starttoc{lof}}
+  {\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2.25cm}}%
+   \def\numberline##1{\hb@xt@\@tempdima{Hình~##1\hfil}}%
+   \@starttoc{lof}}}
 \newcommand{\DanhMucBang}{%
   \chapter*{\listtablename}%
+  \phantomsection\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}%
   \vspace*{-14pt}%
   {\centering -{}-{}- oOo -{}-{}-\par}%
   \vspace{-6pt}%
-  \@starttoc{lot}}
+  {\renewcommand*\l@table{\@dottedtocline{1}{0em}{2.35cm}}%
+   \def\numberline##1{\hb@xt@\@tempdima{Bảng~##1\hfil}}%
+   \@starttoc{lot}}}
 \makeatother
 
 \newcommand{\TrangKhongSo}{\pagestyle{empty}\fancypagestyle{plain}{\fancyhf{}}}
@@ -295,7 +301,10 @@
 \TrangBia{0}
 \TrangBia{1}
 
-\TrangKhongSo
+\clearpage
+\TrangCoSo
+\pagenumbering{roman}
+\setcounter{page}{1}
 
 \input{chuong/00-loi-cam-doan-cam-on.tex}
 
@@ -347,7 +356,7 @@
 \printbibliography[heading=subbibliography,title={2. Các website tham khảo},type=online]
 
 \clearpage
-\TrangKhongSo
+\TrangCoSo
 \input{chuong/06-phu-luc.tex}
 
 \end{document}
