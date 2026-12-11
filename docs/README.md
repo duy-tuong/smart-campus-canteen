@@ -15,7 +15,8 @@ Báo cáo môn học **Lập trình thiết bị di động** — Trường Đ�
 |---|---|
 | [report/BaoCao_SmartCampusCanteen.pdf](report/BaoCao_SmartCampusCanteen.pdf) | **Báo cáo** (94 trang) |
 | [slides/BaoCao_SmartCampusCanteen.pptx](slides/BaoCao_SmartCampusCanteen.pptx) | **Slide thuyết trình** (12 slide) |
-| [apk/SmartCanteen-1.0.0-arm64-v8a.apk](apk/SmartCanteen-1.0.0-arm64-v8a.apk) | **Ứng dụng Android** bản release, dùng cho điện thoại thật (Android 64-bit) |
+| [apk/app-release.apk](apk/app-release.apk) | **Tệp cài đặt demo** bản release, chạy trên mọi máy Android: điện thoại thật và máy ảo Android Emulator (62 MB) |
+| [apk/SmartCanteen-1.0.0-arm64-v8a.apk](apk/SmartCanteen-1.0.0-arm64-v8a.apk) | Cùng bản release, chỉ cho điện thoại Android 64-bit, nhẹ hơn (22 MB) |
 | [screenshots/](screenshots) | 23 ảnh chụp màn hình: sinh viên, nhân viên, quản trị, giao diện tối, màn hình ngang |
 | Mã nguồn | [`../mobile`](../mobile) (Flutter), [`../backend`](../backend) (ASP.NET Core), [`../firebase`](../firebase) (Security Rules) |
 

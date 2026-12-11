@@ -62,7 +62,7 @@ App mặc định gọi `http://10.0.2.2:5265`. Đây là địa chỉ máy tín
 
    Mạng Wi-Fi trên Windows phải đặt là *Private network*. Nếu đang là *Public*, đổi trong Settings → Network & Internet → Wi-Fi → (tên mạng).
 3. **Chạy backend** như bình thường. Profile `http` đã lắng nghe trên mọi card mạng (`0.0.0.0:5265`).
-4. **Cài APK** lên điện thoại: chép `build/app/outputs/flutter-apk/app-release.apk` sang máy và mở để cài (cho phép *Cài ứng dụng không rõ nguồn gốc*). Có thể dùng cáp USB: `adb install -r build/app/outputs/flutter-apk/app-release.apk`.
+4. **Cài APK** lên điện thoại: chép [`docs/apk/app-release.apk`](../docs/apk/app-release.apk) (có sẵn trong repo; hoặc bản tự build ở `build/app/outputs/flutter-apk/app-release.apk`) sang máy và mở để cài (cho phép *Cài ứng dụng không rõ nguồn gốc*). Có thể dùng cáp USB, chạy ở thư mục gốc repo: `adb install -r docs/apk/app-release.apk`.
 5. **Trỏ app tới máy tính:** ở màn Đăng nhập, bấm biểu tượng máy chủ ở góc trên bên phải → nhập `http://192.168.1.23:5265` → **Kiểm tra kết nối** → Lưu. Địa chỉ được lưu lại cho các lần mở sau.
 
    Cách khác: build sẵn địa chỉ vào APK bằng `flutter build apk --release --dart-define=API_BASE_URL=http://192.168.1.23:5265`.
