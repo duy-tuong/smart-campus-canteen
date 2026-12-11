@@ -1,0 +1,61 @@
+\chapter{Cơ sở lý thuyết và công nghệ sử dụng}
+
+Chương này tóm tắt các công nghệ được dùng để xây dựng hệ thống và lý do lựa chọn: Flutter và Dart cho ứng dụng di động, các kỹ thuật giao diện thích ứng, quản lý trạng thái, SQLite, Firebase, giao tiếp REST và máy chủ ASP.NET Core.
+
+\section{Flutter và ngôn ngữ Dart}
+
+Flutter là bộ công cụ phát triển giao diện đa nền tảng của Google, cho phép dùng một mã nguồn duy nhất cho nhiều hệ điều hành~\cite{flutter_docs}. Flutter tự vẽ toàn bộ giao diện bằng engine đồ họa riêng thay vì dùng widget gốc của hệ điều hành, nên giao diện đồng nhất trên mọi thiết bị~\cite{windmill2020}. Giao diện được mô tả theo kiểu khai báo: mỗi khi dữ liệu thay đổi, Flutter dựng lại cây widget và chỉ cập nhật phần khác biệt lên màn hình~\cite{napoli2019}.
+
+Có hai loại widget cơ bản. \textit{StatelessWidget} chỉ vẽ từ tham số truyền vào. \textit{StatefulWidget} có đối tượng \textit{State} giữ dữ liệu thay đổi được, gọi \textit{setState()} để vẽ lại, khởi tạo tài nguyên trong \textit{initState()} và giải phóng \textit{TextEditingController}, \textit{ScrollController} trong \textit{dispose()}.
+
+Dart xử lý bất đồng bộ theo vòng lặp sự kiện trên một luồng, nên các thao tác mạng và cơ sở dữ liệu không làm đứng giao diện~\cite{dart_tour}. Bảng~\ref{tab:so_sanh_future_stream} so sánh hai cấu trúc bất đồng bộ được dùng xuyên suốt đề tài.
+
+{\renewcommand{\arraystretch}{1.15}
+\begin{table}[htbp]
+\centering
+\caption{So sánh Future và Stream trong Dart}\label{tab:so_sanh_future_stream}
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.0cm}|L|L|}
+\hline
+\textbf{Tiêu chí} & \textbf{Future (\textit{async/await})} & \textbf{Stream (\textit{async*/yield})} \\ \hline
+Số kết quả & Một giá trị (hoặc một lỗi) khi hoàn tất. & Chuỗi giá trị theo thời gian cho tới khi đóng. \\ \hline
+Widget hiển thị & \textit{FutureBuilder} & \textit{StreamBuilder} \\ \hline
+Dùng trong đề tài & Gọi REST API, đọc ghi SQLite. & Trạng thái đăng nhập, đơn hàng và thông báo từ Firebase. \\ \hline
+\end{tabularx}
+\end{table}}
+
+\section{Giao diện thích ứng và Material Design 3}
+
+Bốn widget chính giúp giao diện thích ứng với thiết bị~\cite{flutter_docs}:
+\begin{itemize}
+  \item \textit{MediaQuery}: thông tin của cả màn hình như kích thước, cỡ chữ hệ thống, phần bị bàn phím ảo che.
+  \item \textit{LayoutBuilder}: bề rộng mà widget cha dành cho widget con, dùng để đổi bố cục theo không gian thực có.
+  \item \textit{OrientationBuilder}: biết máy đang dọc hay ngang để bố trí lại nội dung.
+  \item \textit{FittedBox}: thu nhỏ nội dung cho vừa khung, dùng cho các con số lớn.
+\end{itemize}
+Giao diện theo Material Design 3~\cite{material3} với hai bộ \textit{ThemeData} Sáng và Tối; màu riêng của ứng dụng (như màu trạng thái đơn) khai báo bằng \textit{ThemeExtension} để tự đổi theo chế độ.
+
+\section{Quản lý trạng thái và điều hướng}
+
+Dữ liệu dùng chung nhiều màn hình như phiên đăng nhập, giỏ hàng, cài đặt giao diện được quản lý bằng gói \textit{provider}~\cite{provider_pkg} theo mô hình \textit{ChangeNotifier}: lớp giữ dữ liệu gọi \textit{notifyListeners()} khi thay đổi, và chỉ những widget đang theo dõi mới vẽ lại. \textit{ChangeNotifierProxyProvider} giúp giỏ hàng và danh sách đơn tự nạp lại khi người dùng đăng nhập tài khoản khác. Điều hướng dùng các tuyến có tên (\textit{routes}) kết hợp \textit{onGenerateRoute} cho các màn hình cần tham số.
+
+\section{Lưu trữ cục bộ với SQLite}
+
+SQLite là cơ sở dữ liệu quan hệ nhúng, lưu trong một tệp trên thiết bị. Gói \textit{sqflite}~\cite{sqflite_pkg} cung cấp API truy vấn và giao dịch từ Dart; gói \textit{path\_provider} trả về thư mục riêng của ứng dụng để đặt tệp \textit{canteen.db}. SQLite mặc định không kiểm tra khóa ngoại, nên ứng dụng bật \textit{PRAGMA foreign\_keys = ON} để xóa dây chuyền hoạt động đúng.
+
+\section{Firebase Authentication và Realtime Database}
+
+Firebase Authentication quản lý đăng ký, đăng nhập bằng email và mật khẩu, cấp \textit{ID token} (chuẩn JWT) cho mỗi phiên~\cite{firebase_auth_docs}. Luồng \textit{authStateChanges()} phát sự kiện mỗi khi người dùng đăng nhập hoặc đăng xuất, giúp ứng dụng tự chuyển màn hình tương ứng.
+
+Firebase Realtime Database lưu dữ liệu dạng cây JSON và đẩy thay đổi tới các thiết bị đang lắng nghe qua kết nối thường trực~\cite{firebase_rtdb_docs}. Quyền đọc ghi được kiểm soát bằng \textit{Security Rules} dựa trên người dùng đăng nhập và các thuộc tính (\textit{custom claims}) trong token.
+
+\section{Giao tiếp REST và xử lý bất đồng bộ}
+
+Ứng dụng giao tiếp với máy chủ theo kiến trúc REST: tài nguyên định danh bằng đường dẫn (\textit{/api/foods}, \textit{/api/orders}), thao tác bằng các phương thức GET, POST, PUT, PATCH, DELETE và dữ liệu trao đổi dạng JSON, được giải mã bằng \textit{jsonDecode}. Lỗi trả về theo chuẩn \textit{Problem Details} (RFC 9457)~\cite{rfc9457} có trường \textit{code} ổn định để ứng dụng xử lý theo mã lỗi thay vì theo câu chữ. Trên giao diện, \textit{FutureBuilder} vẽ theo \textit{ConnectionState} của một \textit{Future}: đang chờ, có lỗi, hoặc đã có dữ liệu.
+
+\section{Máy chủ ASP.NET Core và thanh toán payOS}
+
+Máy chủ dùng ASP.NET Core Web API trên .NET 10~\cite{mslearn_aspnet}, truy cập SQL Server qua Entity Framework Core~\cite{mslearn_efcore}. Thanh toán chuyển khoản dùng cổng payOS~\cite{payos_docs}: máy chủ tạo liên kết thanh toán kèm chuỗi VietQR, ứng dụng vẽ mã QR để sinh viên quét bằng ứng dụng ngân hàng, và payOS báo kết quả về máy chủ qua webhook có chữ ký.
+
+\section{Kết luận chương}
+
+Chương 1 đã trình bày các công nghệ nền tảng của đề tài. Mỗi công nghệ đảm nhận một vai trò riêng: Flutter cho giao diện, SQLite cho dữ liệu trên máy, Firebase cho xác thực và thời gian thực, REST API và SQL Server cho nghiệp vụ chính. Chương 2 sẽ dùng các nền tảng này để thiết kế hệ thống.

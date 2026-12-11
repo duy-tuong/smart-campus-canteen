@@ -58,30 +58,30 @@
 % ====================================================================
 \node[student, text width=7.6cm, minimum height=1.0cm] (home_shell) at (4.0, 5.8) {
   \textbf{HomeShell (Sinh viên -- ResponsiveShell)}\\
-  \textit{BottomNavigationBar (Phone) / NavigationRail (Tablet)}
+  \textit{5 tab; NavigationBar (điện thoại) / NavigationRail (màn rộng)}
 };
 \draw[arrow] (authgate.east) -| node[lbl, above, pos=0.6] {Role: Student} (home_shell.north);
 
 % 4 Tabs chính của HomeShell (Đẩy xuống y=3.8 để tạo khoảng đệm thoáng)
 \node[student, fill=green!6, text width=2.1cm] (tab_menu) at (0.7, 3.8) {
-  \textbf{Tab 0: Thực đơn}\\
-  Danh mục, Lưới
+  \textbf{Tab: Thực đơn}\\
+  Danh mục, lưới món
 };
 \node[student, fill=green!6, text width=2.1cm] (tab_search) at (2.9, 3.8) {
-  \textbf{Tab 1: Tìm kiếm}\\
-  Lịch sử, Lọc giá
+  \textbf{SearchScreen}\\
+  Mở từ Thực đơn
 };
 \node[student, fill=green!6, text width=2.1cm] (tab_cart) at (5.1, 3.8) {
-  \textbf{Tab 2: Giỏ hàng}\\
-  Badge số lượng
+  \textbf{Tab: Giỏ hàng}\\
+  Lưu SQLite
 };
 \node[student, fill=green!6, text width=2.1cm] (tab_profile) at (7.3, 3.8) {
-  \textbf{Tab 3: Hồ sơ}\\
-  Cá nhân, Yêu thích
+  \textbf{Tab: Đơn hàng,}\\
+  Thông báo, Tài khoản
 };
 
 \draw[arrow] (0.7, 5.3) -- (tab_menu.north);
-\draw[arrow] (2.9, 5.3) -- (tab_search.north);
+\draw[arrow] (tab_menu.east) -- (tab_search.west);
 \draw[arrow] (5.1, 5.3) -- (tab_cart.north);
 \draw[arrow] (7.3, 5.3) -- (tab_profile.north);
 
@@ -97,15 +97,15 @@
 % Luồng Đặt hàng & Thanh toán
 \node[orderflow, text width=3.4cm] (checkout) at (5.4, 2.3) {
   \textbf{CheckoutScreen}\\
-  Áp Voucher, Chọn Tiền mặt/QR\\
-  Sinh \textit{Idempotency-Key} (UUIDv4)
+  Voucher, giờ nhận,\\
+  tiền mặt hoặc QR
 };
 \draw[arrow] (tab_cart.south) -- (checkout.north);
 
 \node[orderflow, text width=3.4cm] (payment) at (5.4, 0.9) {
   \textbf{PaymentScreen (VietQR)}\\
   Quét mã QR payOS, Bộ đếm 15p\\
-  \textit{Webhook auto-confirm}
+  \textit{Tự chuyển khi đã trả tiền}
 };
 \draw[arrow] (checkout.south) -- (payment.north);
 
@@ -117,8 +117,8 @@
 
 \node[orderflow, text width=3.6cm, fill=orange!20] (order_track) at (5.4, -1.8) {
   \textbf{OrderScreen (Theo dõi đơn)}\\
-  Stream tiến trình 5 bước RTDB,\\
-  Rung thông báo khi món sẵn sàng
+  StreamBuilder trên RTDB,\\
+  4 bước, ghi trạng thái vào SQLite
 };
 \draw[arrow] (order_placed.south) -- (order_track.north);
 
@@ -133,26 +133,26 @@
 % ====================================================================
 \node[staff, text width=6.8cm, minimum height=0.9cm] (staff_shell) at (-1.8, 0.4) {
   \textbf{StaffShell (Nhân viên \& Quản trị viên)}\\
-  \textit{Giao diện tối ưu màn hình lớn / Tablet gắn tại quầy bếp}
+  \textit{Điện thoại hoặc màn rộng đặt tại quầy}
 };
 \draw[arrow] (authgate.south) -- ++(0, -5.6) -| node[lbl, near end, above] {Role: Staff / Admin} (staff_shell.north);
 
 \node[staff, fill=purple!6, text width=3.3cm] (kanban) at (-3.7, -1.3) {
-  \textbf{KitchenKanbanScreen}\\
-  3 cột điều phối thời gian thực:\\
-  \textit{Chờ nấu $\rightarrow$ Nấu $\rightarrow$ Sẵn sàng}
+  \textbf{OrderBoardScreen}\\
+  3 cột (hoặc 3 tab) thời gian thực:\\
+  \textit{Đã nhận $\rightarrow$ Đang nấu $\rightarrow$ Mời nhận}
 };
 
 \node[staff, fill=purple!6, text width=3.3cm] (menu_mgmt) at (0.1, -1.3) {
-  \textbf{MenuManagementScreen}\\
-  Bật/tắt trạng thái món,\\
-  chỉnh sửa giá, thêm món
+  \textbf{ManageHubScreen}\\
+  Thực đơn, danh mục,\\
+  voucher, đánh giá
 };
 
 \node[staff, fill=purple!6, text width=4.5cm] (admin_stats) at (-1.8, -2.9) {
-  \textbf{AdminDashboardScreen}\\
-  Báo cáo doanh thu, top món bán chạy\\
-  Trực quan hóa biểu đồ \textit{fl\_chart}
+  \textbf{StatsScreen, UsersScreen}\\
+  Thống kê doanh thu (\textit{fl\_chart});\\
+  quản lý tài khoản (chỉ quản trị viên)
 };
 
 \draw[arrow] (staff_shell.south -| kanban.north) -- (kanban.north);

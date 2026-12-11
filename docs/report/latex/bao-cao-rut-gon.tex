@@ -1,0 +1,362 @@
+% Bản RÚT GỌN của báo cáo (khoảng 30 trang nội dung) theo yêu cầu nộp bài 20–30 trang.
+% Bản đầy đủ: bao-cao.tex. Build: .\build.ps1 bao-cao-rut-gon.tex (từ docs/report).
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[fontsize=13pt]{scrextend}
+\changefontsizes[14.95pt]{13pt}
+\providecommand{\SuspendTagging}[1]{}
+\providecommand{\ResumeTagging}[1]{}
+\usepackage{xltabular}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=MatchLowercase]
+\setmathfont{texgyretermes-math.otf}
+\usepackage[top=2.0cm,bottom=2.0cm,left=3.0cm,right=2.0cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes.geometric,arrows.meta,positioning,fit,backgrounds}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\lstset{
+  basicstyle=\rmfamily\itshape\fontsize{10pt}{12pt}\selectfont,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  rulecolor=\color{gray!30},
+  numbers=none,
+  tabsize=2,
+  columns=fullflexible,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  keepspaces=true,
+  literate=
+  {á}{{á}}1 {à}{{à}}1 {ả}{{ả}}1 {ã}{{ã}}1 {ạ}{{ạ}}1 {ắ}{{ắ}}1 {ằ}{{ằ}}1 {ẳ}{{ẳ}}1 {ẵ}{{ẵ}}1 {ặ}{{ặ}}1
+  {ấ}{{ấ}}1 {ầ}{{ầ}}1 {ẩ}{{ẩ}}1 {ẫ}{{ẫ}}1 {ậ}{{ậ}}1 {é}{{é}}1 {è}{{è}}1 {ẻ}{{ẻ}}1 {ẽ}{{ẽ}}1 {ẹ}{{ẹ}}1
+  {ế}{{ế}}1 {ề}{{ề}}1 {ể}{{ể}}1 {ễ}{{ễ}}1 {ệ}{{ệ}}1 {í}{{í}}1 {ì}{{ì}}1 {ỉ}{{ỉ}}1 {ĩ}{{ĩ}}1 {ị}{{ị}}1
+  {ó}{{ó}}1 {ò}{{ò}}1 {ỏ}{{ỏ}}1 {õ}{{õ}}1 {ọ}{{ọ}}1 {ố}{{ố}}1 {ồ}{{ồ}}1 {ổ}{{ổ}}1 {ỗ}{{ỗ}}1 {ộ}{{ộ}}1
+  {ớ}{{ớ}}1 {ờ}{{ờ}}1 {ở}{{ở}}1 {ỡ}{{ỡ}}1 {ợ}{{ợ}}1 {ú}{{ú}}1 {ù}{{ù}}1 {ủ}{{ủ}}1 {ũ}{{ũ}}1 {ụ}{{ụ}}1
+  {ứ}{{ứ}}1 {ừ}{{ừ}}1 {ử}{{ử}}1 {ữ}{{ữ}}1 {ự}{{ự}}1 {ý}{{ý}}1 {ỳ}{{ỳ}}1 {ỷ}{{ỷ}}1 {ỹ}{{ỹ}}1 {ỵ}{{ỵ}}1
+  {ă}{{ă}}1 {â}{{â}}1 {ê}{{ê}}1 {ô}{{ô}}1 {ơ}{{ơ}}1 {ư}{{ư}}1 {đ}{{đ}}1 {Á}{{Á}}1 {À}{{À}}1 {Ả}{{Ả}}1
+  {Ã}{{Ã}}1 {Ạ}{{Ạ}}1 {Ắ}{{Ắ}}1 {Ằ}{{Ằ}}1 {Ẳ}{{Ẳ}}1 {Ẵ}{{Ẵ}}1 {Ặ}{{Ặ}}1 {Ấ}{{Ấ}}1 {Ầ}{{Ầ}}1 {Ẩ}{{Ẩ}}1
+  {Ẫ}{{Ẫ}}1 {Ậ}{{Ậ}}1 {É}{{É}}1 {È}{{È}}1 {Ẻ}{{Ẻ}}1 {Ẽ}{{Ẽ}}1 {Ẹ}{{Ẹ}}1 {Ế}{{Ế}}1 {Ề}{{Ề}}1 {Ể}{{Ể}}1
+  {Ễ}{{Ễ}}1 {Ệ}{{Ệ}}1 {Í}{{Í}}1 {Ì}{{Ì}}1 {Ỉ}{{Ỉ}}1 {Ĩ}{{Ĩ}}1 {Ị}{{Ị}}1 {Ó}{{Ó}}1 {Ò}{{Ò}}1 {Ỏ}{{Ỏ}}1
+  {Õ}{{Õ}}1 {Ọ}{{Ọ}}1 {Ố}{{Ố}}1 {Ồ}{{Ồ}}1 {Ổ}{{Ổ}}1 {Ỗ}{{Ỗ}}1 {Ộ}{{Ộ}}1 {Ớ}{{Ớ}}1 {Ờ}{{Ờ}}1 {Ở}{{Ở}}1
+  {Ỡ}{{Ỡ}}1 {Ợ}{{Ợ}}1 {Ú}{{Ú}}1 {Ù}{{Ù}}1 {Ủ}{{Ủ}}1 {Ũ}{{Ũ}}1 {Ụ}{{Ụ}}1 {Ứ}{{Ứ}}1 {Ừ}{{Ừ}}1 {Ử}{{Ử}}1
+  {Ữ}{{Ữ}}1 {Ự}{{Ự}}1 {Ý}{{Ý}}1 {Ỳ}{{Ỳ}}1 {Ỷ}{{Ỷ}}1 {Ỹ}{{Ỹ}}1 {Ỵ}{{Ỵ}}1 {Ă}{{Ă}}1 {Â}{{Â}}1 {Ê}{{Ê}}1
+  {Ô}{{Ô}}1 {Ơ}{{Ơ}}1 {Ư}{{Ư}}1 {Đ}{{Đ}}1
+}
+
+\usepackage{setspace}
+\setstretch{1.3}
+\usepackage[protrusion=false]{microtype}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage{caption}
+\captionsetup[table]{position=above, font=small, labelfont={bf,small}, labelsep=period, justification=centering, skip=6pt}
+\captionsetup[figure]{position=below, font=small, labelfont={bf,small}, labelsep=period, justification=centering, skip=6pt}
+
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{6pt}
+\setlength{\parfillskip}{0pt plus 0.8\textwidth}
+\AddToHook{cmd/@trivlist/after}{\setlength{\parfillskip}{0pt plus 0.8\textwidth}}
+\setlist{labelindent=\parindent, leftmargin=*, topsep=0pt, partopsep=0pt, itemsep=0pt, parsep=0pt}
+\setlist[itemize]{label=-}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\emergencystretch=3em
+\tolerance=2000
+\hfuzz=1pt
+
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {8pt}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{10pt}{20pt}
+
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\centering}
+  {}
+  {0pt}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries\MakeUppercase}
+\titlespacing*{name=\chapter,numberless}{0pt}{10pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\itshape}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage[backend=biber,style=numeric,sorting=nyt,defernumbers=true]{biblatex}
+\addbibresource{../tai-lieu-tham-khao.bib}
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map{
+      \step[fieldsource=langid, match=vietnamese, final]
+      \step[fieldset=keywords, fieldvalue={tiengviet}, append]
+    }
+  }
+}
+\DeclareLanguageMapping{vietnamese}{english}
+\DefineBibliographyExtras{vietnamese}{%
+  \protected\def\mkbibdateshort#1#2#3{%
+    \iffieldundef{#3}{}{\mkdayzeros{\thefield{#3}}/}%
+    \iffieldundef{#2}{}{\mkmonthzeros{\thefield{#2}}/}%
+    \iffieldbibstring{#1}{\bibstring{\thefield{#1}}}{\dateeraprintpre{#1}\mkyearzeros{\thefield{#1}}}}%
+}
+\DefineBibliographyStrings{vietnamese}{
+  urlseen = {truy cập},
+  and = {và},
+  andothers = {và cộng sự},
+  in = {Trong},
+  page = {trang},
+  pages = {trang},
+  editor = {chủ biên},
+  editors = {chủ biên},
+  edition = {lần xuất bản},
+  volume = {tập},
+  number = {số},
+  urlfrom = {truy cập từ},
+  version = {phiên bản},
+}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\DeclareFieldFormat{postnote}{#1}
+\DeclareFieldFormat{multipostnote}{#1}
+\renewcommand*{\postnotedelim}{\addsemicolon\space}
+\ExecuteBibliographyOptions{maxbibnames=99,minbibnames=99,url=false}
+\DeclareDelimFormat[bib]{multinamedelim}{\addcomma\space}
+\DeclareDelimFormat[bib]{finalnamedelim}{\addcomma\space}
+\DeclareFieldFormat*{title}{#1}
+\DeclareFieldFormat[book,mvbook,thesis,manual]{title}{\mkbibemph{#1}}
+\urlstyle{same}
+\DeclareFieldFormat{eprint:arxiv}{arXiv\addcolon\space\href{https://arxiv.org/abs/#1}{#1}}
+\DeclareFieldFormat{doi}{DOI\addcolon\space\href{https://doi.org/#1}{#1}}
+\AtBeginBibliography{%
+  \biburlnumskip=0mu\biburlucskip=0mu\biburllcskip=0mu\biburlbigskip=0mu
+  \Urlmuskip=0mu\thinmuskip=0mu\medmuskip=0mu\thickmuskip=0mu
+  \emergencystretch=3em}
+\DeclareFieldFormat{booktitle}{#1}
+\DeclareFieldFormat{journaltitle}{#1}
+\renewbibmacro{in:}{}
+\renewcommand*{\bibpagespunct}{\adddot\space\bibsentence}
+\renewbibmacro*{publisher+location+date}{%
+  \printlist{publisher}%
+  \newunit
+  \usebibmacro{date}%
+  \newunit}
+\renewbibmacro*{issue+date}{%
+  \printfield{issue}%
+  \newunit
+  \usebibmacro{date}%
+  \newunit}
+\DeclareFieldFormat{url}{\url{#1}}
+\DeclareFieldFormat{urldate}{Ngày truy cập #1}
+\DeclareBibliographyDriver{online}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \printlist{organization}%
+  \newunit\newblock
+  \printnames{author}%
+  \newunit\newblock
+  \printdate
+  \newunit\newblock
+  \printfield{title}%
+  \newunit\newblock
+  \printfield{url}%
+  \newunit\newblock
+  \printurldate
+  \usebibmacro{finentry}}
+\newcommand{\TrichDan}[3][]{``#2''~\cite[#1]{#3}}
+
+\newcommand{\BatDauDanhSoTheoChuong}{%
+  \renewcommand{\thetable}{\thechapter.\arabic{table}}%
+  \renewcommand{\thefigure}{\thechapter.\arabic{figure}}%
+}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+\usepackage{totcount}
+\regtotcounter{figure}
+\regtotcounter{table}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addto\captionsvietnamese{\renewcommand{\listfigurename}{Danh mục hình ảnh}\renewcommand{\listtablename}{Danh mục bảng biểu}}
+
+\makeatletter
+\newcommand{\DanhMucHinh}{%
+  \chapter*{\listfigurename}%
+  \phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}%
+  \vspace*{-14pt}%
+  {\centering -{}-{}- oOo -{}-{}-\par}%
+  \vspace{-6pt}%
+  {\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2.25cm}}%
+   \def\numberline##1{\hb@xt@\@tempdima{Hình~##1\hfil}}%
+   \@starttoc{lof}}}
+\newcommand{\DanhMucBang}{%
+  \chapter*{\listtablename}%
+  \phantomsection\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}%
+  \vspace*{-14pt}%
+  {\centering -{}-{}- oOo -{}-{}-\par}%
+  \vspace{-6pt}%
+  {\renewcommand*\l@table{\@dottedtocline{1}{0em}{2.35cm}}%
+   \def\numberline##1{\hb@xt@\@tempdima{Bảng~##1\hfil}}%
+   \@starttoc{lot}}}
+\makeatother
+
+\newcommand{\TrangKhongSo}{\pagestyle{empty}\fancypagestyle{plain}{\fancyhf{}}}
+\newcommand{\TrangCoSo}{\pagestyle{fancy}\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}}
+
+\graphicspath{{images/}{../../screenshots/}{../../diagrams/}}
+
+\newcommand{\TenDeTai}{Ứng dụng đặt món ăn \& quản lý menu căn-tin trường học (Smart Campus Canteen E-Menu)}
+\newcommand{\TenDeTaiBia}{ỨNG DỤNG ĐẶT MÓN ĂN \& QUẢN LÝ MENU CĂN-TIN TRƯỜNG HỌC\\(SMART CAMPUS CANTEEN E-MENU)}
+
+\newcommand{\HoTen}{NGUYỄN DUY TƯỜNG}
+\newcommand{\MSSV}{0023414143}
+\newcommand{\HoTenHai}{ĐỖ NGUYỄN KHIÊM}
+\newcommand{\MSSVHai}{0023414255}
+\newcommand{\Lop}{ĐHCNTT23A-CS}
+\newcommand{\Nganh}{KHOA HỌC MÁY TÍNH}
+\newcommand{\LoaiBaoCao}{BÁO CÁO MÔN HỌC LẬP TRÌNH THIẾT BỊ DI ĐỘNG}
+\newcommand{\ThangNamBia}{tháng 12 năm 2026}
+\newcommand{\NgayBia}{\ThangNamBia}
+\newcommand{\GVHD}{Đoàn Nhựt Trường}
+
+\newcommand{\KhungBia}{%
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=0.6pt]
+    ($(current page.north west) + (2.45cm, -1.45cm)$) rectangle ($(current page.south east) + (-1.45cm, 1.45cm)$);
+  \draw[line width=2.2pt]
+    ($(current page.north west) + (2.6cm, -1.6cm)$) rectangle ($(current page.south east) + (-1.6cm, 1.6cm)$);
+\end{tikzpicture}}
+
+\newcommand{\TrangBia}[1]{%
+\begin{titlepage}
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\centering
+\vspace*{0.6cm}
+\KhungBia
+{\fontsize{13pt}{16pt}\selectfont TRƯỜNG ĐẠI HỌC ĐỒNG THÁP\par}
+{\fontsize{13pt}{16pt}\selectfont\bfseries KHOA CÔNG NGHỆ VÀ KỸ THUẬT\par}
+\vspace{0.3cm}
+\includegraphics[width=3.4cm]{logo-dthu.png}\par
+\vspace{\stretch{1}}
+{\fontsize{13pt}{16pt}\selectfont
+  \MSSV\ -- \HoTen\par
+  \MSSVHai\ -- \HoTenHai\par}
+\vspace{\stretch{1}}
+{\fontsize{14pt}{18pt}\selectfont\bfseries \LoaiBaoCao\par}
+\vspace{0.9cm}
+\ifnum#1=0
+  {\fontsize{18pt}{26pt}\selectfont\bfseries \TenDeTaiBia\par}
+\else
+  {\fontsize{16pt}{23pt}\selectfont\bfseries \TenDeTaiBia\par}
+\fi
+\vspace{0.8cm}
+\vspace{\stretch{1}}
+{\fontsize{13pt}{16pt}\selectfont NGÀNH: \Nganh\par}
+\vspace{0.4cm}
+{\fontsize{13pt}{16pt}\selectfont LỚP: \Lop\par}
+\ifnum#1=1
+  \vspace{\stretch{1}}
+  {\fontsize{13pt}{16pt}\selectfont\bfseries Giảng viên hướng dẫn: \GVHD\par}
+\fi
+\vspace{\stretch{1}}
+{\fontsize{13pt}{16pt}\selectfont\itshape Đồng Tháp, \ifnum#1=0 \NgayBia\else \ThangNamBia\fi\par}
+\vspace*{0.6cm}
+\end{titlepage}}
+
+\begin{document}
+
+\TrangBia{0}
+\TrangBia{1}
+
+\clearpage
+\TrangCoSo
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{chuong-rut-gon/00-loi-cam-doan-cam-on.tex}
+
+\tableofcontents
+
+\input{chuong/05-ghi-chu-thuat-ngu.tex}
+
+\DanhMucHinh
+
+\DanhMucBang
+
+\clearpage
+\TrangCoSo
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chuong-rut-gon/00-mo-dau.tex}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{PHẦN HAI: NỘI DUNG}
+\vspace*{5cm}
+\begin{center}
+  {\fontsize{18pt}{24pt}\selectfont\bfseries PHẦN HAI: NỘI DUNG}\\[0.5cm]
+  {\large -{}-{}- oOo -{}-{}-}
+\end{center}
+\vfill
+\thispagestyle{fancy}
+\clearpage
+
+\BatDauDanhSoTheoChuong
+\input{chuong-rut-gon/01-chuong-1.tex}
+
+\input{chuong-rut-gon/02-chuong-2.tex}
+
+\input{chuong-rut-gon/03-chuong-3.tex}
+
+\input{chuong-rut-gon/04-ket-luan.tex}
+
+\clearpage
+\TrangCoSo
+\printbibheading[heading=bibintoc,title={TÀI LIỆU THAM KHẢO}]
+\vspace*{-14pt}
+{\centering -{}-{}- oOo -{}-{}-\par}
+\vspace{-6pt}
+\printbibliography[heading=subbibliography,title={1. Sách tham khảo},nottype=online]
+\printbibliography[heading=subbibliography,title={2. Các website tham khảo},type=online]
+
+\clearpage
+\TrangCoSo
+\input{chuong-rut-gon/06-phu-luc.tex}
+
+\end{document}

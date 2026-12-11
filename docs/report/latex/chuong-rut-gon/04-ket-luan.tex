@@ -1,0 +1,38 @@
+\chapter*{PHẦN BA: KẾT LUẬN}
+\addcontentsline{toc}{chapter}{PHẦN BA: KẾT LUẬN}
+
+\vspace*{-14pt}
+{\centering -{}-{}- oOo -{}-{}-\par}
+\vspace{-6pt}
+
+\section*{1. Kết quả đạt được}
+\addcontentsline{toc}{section}{1. Kết quả đạt được}
+
+Đề tài đã xây dựng hoàn chỉnh ứng dụng \textit{Smart Campus Canteen} trên Flutter cùng máy chủ ASP.NET Core, chạy thực tế trên Android với SQL Server, Firebase và cổng thanh toán payOS. Đối chiếu với mục tiêu ban đầu:
+\begin{itemize}
+  \item \textbf{Giao diện thích ứng:} bố cục tự đổi theo bề rộng (\textit{LayoutBuilder}), hướng xoay (\textit{OrientationBuilder}), cỡ chữ hệ thống (\textit{MediaQuery}); số liệu lớn dùng \textit{FittedBox}; có chế độ Sáng và Tối.
+  \item \textbf{SQLite:} 6 bảng với đủ thao tác CRUD; giỏ hàng còn nguyên khi mở lại ứng dụng và hóa đơn xem được khi mất mạng.
+  \item \textbf{Firebase:} đăng nhập qua \textit{authStateChanges()}; trạng thái đơn, bảng đơn và thông báo cập nhật tức thì bằng \textit{StreamBuilder} trên các luồng \textit{async*}.
+  \item \textbf{REST API:} đủ các phương thức HTTP, xử lý lỗi thống nhất, \textit{FutureBuilder} xử lý đủ trạng thái; chống đặt trùng và chống ghi đè khi sửa đồng thời.
+  \item \textbf{Chất lượng:} 188 bài kiểm thử Flutter và 216 bài kiểm thử máy chủ đều đạt.
+\end{itemize}
+
+\section*{2. Hạn chế}
+\addcontentsline{toc}{section}{2. Hạn chế}
+
+\begin{itemize}
+  \item Chưa có thông báo đẩy khi ứng dụng đã đóng hoàn toàn.
+  \item Máy chủ và cơ sở dữ liệu chạy trên máy cá nhân; payOS cần địa chỉ công khai để gọi webhook, nên khi chạy trong mạng nội bộ máy chủ phải chủ động hỏi lại trạng thái thanh toán.
+  \item Mới chạy trên Android; chưa thử trên iOS và máy tính bảng thật.
+  \item Tệp APK ký bằng khóa gỡ lỗi; ảnh món ăn là ảnh minh họa có giấy phép mở.
+\end{itemize}
+
+\section*{3. Hướng phát triển}
+\addcontentsline{toc}{section}{3. Hướng phát triển}
+
+\begin{itemize}
+  \item Tích hợp Firebase Cloud Messaging để báo món đã sẵn sàng cả khi ứng dụng đóng.
+  \item Đưa máy chủ lên dịch vụ đám mây có tên miền HTTPS cố định để nhận webhook payOS ổn định.
+  \item Phát hành bản iOS và ký APK bằng khóa riêng để đưa lên cửa hàng ứng dụng.
+  \item Hỗ trợ nhiều căn-tin, đặt suất ăn định kỳ và gợi ý món theo lịch sử đặt hàng.
+\end{itemize}

@@ -21,7 +21,7 @@ Mục tiêu tổng quát của đề tài là xây dựng hoàn chỉnh hệ sin
 \begin{itemize}
   \item \textbf{Giao diện Material Design 3 thích ứng đa thiết bị:} Thiết kế trải nghiệm trực quan cho 3 vai trò trên điện thoại và máy tính bảng (Sáng/Tối, dọc/ngang), đáp ứng chuẩn công thái học chạm và không tràn vỡ bố cục.
   \item \textbf{Lưu trữ cục bộ SQLite hỗ trợ ngoại tuyến:} Đảm bảo đủ 4 thao tác CRUD trên 6 bảng quan hệ (giỏ hàng, hóa đơn ngoại tuyến, lịch sử tìm kiếm), bảo toàn toàn vẹn khóa ngoại và dữ liệu riêng tư theo từng tài khoản.
-  \item \textbf{Xác thực an toàn \& Đồng bộ thời gian thực qua Firebase:} Kết hợp \textit{Firebase Authentication} phân luồng theo vai trò với \textit{Firebase Realtime Database} phát sóng tiến độ đơn hàng và bảng điều phối bếp dưới 100 ms.
+  \item \textbf{Xác thực an toàn \& Đồng bộ thời gian thực qua Firebase:} Kết hợp \textit{Firebase Authentication} phân luồng theo vai trò với \textit{Firebase Realtime Database} phát sóng tức thì tiến độ đơn hàng và bảng điều phối bếp.
   \item \textbf{Giao tiếp RESTful API chuẩn hóa \& Kiểm thử tự động:} Đóng gói tầng mạng \textit{ApiClient}, chuẩn lỗi RFC 9457, chống lặp đơn với \textit{Idempotency-Key}, khóa lạc quan \textit{RowVersion}, thanh toán VietQR qua payOS và kiểm chứng chất lượng qua bộ kiểm thử tự động toàn diện trên cả di động và máy chủ.
 \end{itemize}
 
@@ -43,7 +43,7 @@ Nhằm bảo đảm tính khả thi trong khuôn khổ học phần và đạt �
 \section*{4. Kế hoạch thực hiện đề tài}
 \addcontentsline{toc}{section}{4. Kế hoạch thực hiện đề tài}
 
-Quá trình nghiên cứu, thiết kế và lập trình hệ thống được thực hiện liên tục theo 8 giai đoạn trong tháng 11/2026 như tổng hợp trong Bảng~\ref{tab:ke-hoach-thuc-hien}.
+Quá trình thực hiện được tổng hợp theo các mốc trong lịch sử phiên bản mã nguồn (Bảng~\ref{tab:ke-hoach-thuc-hien}).
 
 {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
 \begin{xltabular}{\textwidth}{|c|c|L|L|c|}
@@ -57,12 +57,10 @@ Quá trình nghiên cứu, thiết kế và lập trình hệ thống được t
 \textbf{STT} & \textbf{Thời gian} & \textbf{Nội dung công việc chính} & \textbf{Sản phẩm đầu ra} & \textbf{Phụ trách} \\
 \hline
 \endhead
-1 & 01/11 -- 05/11 & Khảo sát quy trình căn-tin, xác định yêu cầu nghiệp vụ và lập đề cương. & Đề cương chi tiết & Nhóm thực hiện \\ \hline
-2 & 06/11 -- 10/11 & Nghiên cứu công nghệ Flutter, .NET, Firebase; thiết kế kiến trúc và wireframe. & Sơ đồ kiến trúc, UC & Nhóm thực hiện \\ \hline
-3 & 11/11 -- 14/11 & Thiết kế CSDL SQL Server (14 bảng), SQLite (6 bảng), cây RTDB và đặc tả API. & Lược đồ ERD, API spec & Nhóm thực hiện \\ \hline
-4 & 15/11 -- 16/11 & Lập trình ASP.NET Core Web API, tích hợp payOS VietQR và Firebase Admin SDK. & Backend hoàn chỉnh & Nhóm thực hiện \\ \hline
-5 & 17/11 -- 20/11 & Xây dựng khung Flutter: Theme Sáng/Tối, ResponsiveShell, AuthGate, ApiClient, DAO. & Khung ứng dụng lõi & Nhóm thực hiện \\ \hline
-6 & 21/11 -- 24/11 & Hoàn thiện đầy đủ các màn hình Sinh viên, Nhân viên bếp Kanban, Thống kê và Admin. & 9 phân hệ chức năng & Nhóm thực hiện \\ \hline
-7 & 25/11 -- 27/11 & Chạy 188 test Flutter, 216 test Backend, quét responsive 5 màn hình, build APK. & Bộ test + APK Release & Nhóm thực hiện \\ \hline
-8 & 28/11 -- 30/11 & Soạn báo cáo LaTeX, vẽ sơ đồ TikZ, thiết kế slide và chuẩn bị kịch bản demo. & Báo cáo PDF + Demo & Nhóm thực hiện \\ \hline
+1 & 14/11 -- 15/11 & Khảo sát nghiệp vụ, khởi tạo dự án, tích hợp Firebase, thiết kế CSDL SQL Server (14 bảng). & Cấu trúc dự án, lược đồ CSDL & Nhóm thực hiện \\ \hline
+2 & 15/11 -- 16/11 & Xây dựng ASP.NET Core Web API: thực đơn, đơn hàng, thanh toán payOS, đồng bộ Firebase, thống kê. & Backend kèm kiểm thử & Nhóm thực hiện \\ \hline
+3 & 16/11 -- 20/11 & Xây dựng khung Flutter: Theme Sáng/Tối, ResponsiveShell, AuthGate, ApiClient, SQLite DAO; thực đơn, giỏ hàng, thanh toán. & Khung ứng dụng và luồng đặt món & Nhóm thực hiện \\ \hline
+4 & 20/11 -- 24/11 & Đơn hàng realtime, tài khoản và đánh giá, bảng đơn nhân viên, thống kê và quản trị; ảnh món, dữ liệu demo, APK. & Ứng dụng 3 vai trò, APK & Nhóm thực hiện \\ \hline
+5 & 28/11 -- 01/12 & Soạn báo cáo LaTeX, vẽ sơ đồ TikZ, thiết kế slide. & Báo cáo, slide & Nhóm thực hiện \\ \hline
+6 & 10/12 -- 11/12 & Quay video demo, hoàn thiện hồ sơ nộp bài. & Video demo & Nhóm thực hiện \\ \hline
 \end{xltabular}}

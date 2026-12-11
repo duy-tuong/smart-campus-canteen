@@ -16,7 +16,7 @@
   \textbf{\underline{Id}}: int [PK, Identity]\\
   Name: nvarchar(100) [UNIQUE]\\
   Icon: varchar(50) [Material 3]\\
-  SortOrder: int [$\ge 0$]\\
+  SortOrder: int\\
   IsActive: bit [Default 1]\\
   IsDeleted: bit [Soft Delete]
 };
@@ -26,7 +26,7 @@
   \textbf{\underline{Id}}: int [PK, Identity]\\
   \textit{CategoryId}: int [FK, Restrict]\\
   Name: nvarchar(150) [NOT NULL]\\
-  Price: decimal(18,2) [$> 0$]\\
+  Price: int (VNĐ) [$> 0$]\\
   PrepTimeMinutes: int [$0..180$]\\
   DailyLimit: int [Hạn mức ngày]\\
   IsAvailable: bit / IsDeleted: bit\\
@@ -37,9 +37,9 @@
   \centerline{\textbf{\textcolor{cyan!90!black}{FoodOptionGroups (Nhóm tùy chọn)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
   \textit{FoodId}: int [FK, Cascade]\\
-  Name: nvarchar(100) [Size, Đá,...]\\
-  MinChoices: int [Tối thiểu]\\
-  MaxChoices: int [Tối đa]\\
+  Name: nvarchar(50) [Size, Đá,...]\\
+  IsRequired: bit; MinSelect: int\\
+  MaxSelect: int\\
   IsRequired: bit
 };
 
@@ -48,7 +48,7 @@
   \textbf{\underline{Id}}: int [PK, Identity]\\
   \textit{GroupId}: int [FK, Cascade]\\
   Name: nvarchar(100) [Trân châu, Lớn]\\
-  ExtraPrice: decimal(18,2) [Phụ thu]\\
+  ExtraPrice: int [Phụ thu $\ge 0$]\\
   IsDefault: bit
 };
 
@@ -62,23 +62,23 @@
 \node[tablebox=purple!8, text width=4.2cm] (user) at (-7.5, -0.8) {
   \centerline{\textbf{\textcolor{purple!90!black}{Users (Tài khoản)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: nvarchar(128) [PK - Firebase UID]\\
-  Email: varchar(100) [UNIQUE]\\
+  Email: varchar(256) [UNIQUE]\\
   FullName: nvarchar(100)\\
-  PhoneNumber: varchar(15)\\
+  StudentCode: varchar(20); Phone: varchar(15)\\
   Role: varchar(20) [Student/Staff/Admin]\\
   IsActive: bit [Trạng thái khóa]
 };
 
 \node[tablebox=blue!8, text width=4.2cm] (orders) at (-2.5, -0.8) {
   \centerline{\textbf{\textcolor{blue!90!black}{Orders (Hóa đơn đặt món)}}}\vspace{2pt}\hrule\vspace{3pt}
-  \textbf{\underline{Id}}: varchar(36) [PK - UUIDv4]\\
+  \textbf{\underline{Id}}: nvarchar(36) [PK - GUID]\\
   \textit{UserId}: nvarchar(128) [FK, Restrict]\\
   \textit{VoucherId}: int [FK, Nullable]\\
   PickupCode: varchar(10) [Mã nhận món]\\
   PickupDate: date [Phân vùng ngày]\\
   Status: varchar(20) [State Machine]\\
   PaymentMethod / PaymentStatus: varchar(20)\\
-  Subtotal / Discount / TotalAmount: decimal\\
+  Subtotal / DiscountAmount / TotalAmount: int\\
   ClientRequestId: varchar(64) [Idempotency]\\
   \textbf{RowVersion}: rowversion [OCC]
 };
@@ -86,21 +86,21 @@
 \node[tablebox=blue!12, text width=4.2cm] (o_items) at (2.5, -0.8) {
   \centerline{\textbf{\textcolor{blue!90!black}{OrderItems (Chi tiết món đặt)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
-  \textit{OrderId}: varchar(36) [FK, Cascade]\\
-  \textit{FoodId}: int [FK, Restrict]\\
+  \textit{OrderId}: nvarchar(36) [FK, Cascade]\\
+  \textit{FoodId}: int [FK, SetNull]\\
   FoodName: nvarchar(150)\\
-  UnitPrice: decimal(18,2)\\
+  UnitPrice / OptionsPrice: int\\
   Quantity: int [$> 0$]\\
-  LineTotal: decimal(18,2)
+  LineTotal: int
 };
 
 \node[tablebox=blue!12, text width=4.2cm] (o_opts) at (7.5, -0.8) {
   \centerline{\textbf{\textcolor{blue!90!black}{OrderItemOptions (Topping đã đặt)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
   \textit{OrderItemId}: int [FK, Cascade]\\
-  GroupName: nvarchar(100)\\
+  GroupName: nvarchar(50)\\
   OptionName: nvarchar(100)\\
-  ExtraPrice: decimal(18,2)
+  ExtraPrice: int
 };
 
 \draw[rel] (user.east) -- node[lbl, midway] {1 : N} (orders.west);
@@ -115,9 +115,9 @@
   \centerline{\textbf{\textcolor{orange!90!black}{Vouchers (Khuyến mãi)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
   Code: varchar(30) [UNIQUE]\\
-  DiscountPercent: int [$1..100$]\\
-  MaxDiscountAmount: decimal(18,2)\\
-  MinOrderAmount: decimal(18,2)\\
+  DiscountType: varchar(20); DiscountValue: int\\
+  MaxDiscount: int [Chỉ khi giảm \%]\\
+  MinOrderAmount: int\\
   UsageLimit: int / UsedCount: int\\
   StartDate / EndDate: datetime2(3)
 };
@@ -125,20 +125,20 @@
 \node[tablebox=green!8, text width=4.2cm] (pay) at (-2.5, -6.4) {
   \centerline{\textbf{\textcolor{green!80!black}{Payments (Giao dịch payOS)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
-  \textit{OrderId}: varchar(36) [FK, Cascade]\\
-  PayOsOrderCode: bigint [UNIQUE]\\
-  Amount: decimal(18,2)\\
-  PaymentMethod: varchar(20) [VietQR/Cash]\\
-  Status: varchar(20) [Pending/Paid/Failed]\\
+  \textit{OrderId}: nvarchar(36) [FK, Cascade]\\
+  ProviderOrderCode: bigint [mã payOS]\\
+  Amount: int; QrCode; PaidAt\\
+  Method: varchar(20) [cash/bankTransfer]\\
+  Status: varchar(20) [pending/paid/...]\\
   PaidAt: datetime2(3)
 };
 
 \node[tablebox=gray!12, text width=4.2cm] (hist) at (2.5, -6.4) {
   \centerline{\textbf{\textcolor{gray!90!black}{OrderStatusHistory (Nhật ký trạng thái)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
-  \textit{OrderId}: varchar(36) [FK, Cascade]\\
-  OldStatus: varchar(20)\\
-  NewStatus: varchar(20)\\
+  \textit{OrderId}: nvarchar(36) [FK, Cascade]\\
+  FromStatus: varchar(20)\\
+  ToStatus: varchar(20)\\
   ChangedByUserId: nvarchar(128)\\
   Note: nvarchar(300)\\
   CreatedAt: datetime2(3) [UTC]
@@ -147,10 +147,10 @@
 \node[tablebox=orange!10, text width=4.2cm] (review) at (7.5, -6.4) {
   \centerline{\textbf{\textcolor{orange!90!black}{Reviews (Đánh giá món)}}}\vspace{2pt}\hrule\vspace{3pt}
   \textbf{\underline{Id}}: int [PK, Identity]\\
-  \textit{UserId}: nvarchar(128) [FK, Cascade]\\
-  \textit{FoodId}: int [FK, Cascade]\\
-  \textit{OrderId}: varchar(36) [FK, Restrict]\\
-  Rating: int [$1..5$ sao]\\
+  \textit{UserId}: nvarchar(128) [FK]\\
+  \textit{FoodId}: int [FK]\\
+  \textit{OrderId}: nvarchar(36) [FK]\\
+  Rating: tinyint [$1..5$ sao]\\
   Comment: nvarchar(500)\\
   CreatedAt: datetime2(3)
 };

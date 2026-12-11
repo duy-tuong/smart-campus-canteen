@@ -1,0 +1,57 @@
+\chapter*{PHẦN MỘT: MỞ ĐẦU}
+\addcontentsline{toc}{chapter}{PHẦN MỘT: MỞ ĐẦU}
+
+\vspace*{-14pt}
+{\centering -{}-{}- oOo -{}-{}-\par}
+\vspace{-6pt}
+
+\section*{1. Đặt vấn đề}
+\addcontentsline{toc}{section}{1. Đặt vấn đề}
+
+Vào giờ ra chơi và giờ nghỉ trưa, sinh viên tập trung đông tại căn-tin trong một khoảng thời gian ngắn. Khi việc xem thực đơn, gọi món, trả tiền và chờ gọi tên đều diễn ra tại quầy, hàng chờ kéo dài, món dễ bị ghi nhầm tùy chọn hoặc ghi chú, và sinh viên không biết món nào đã hết hay đơn của mình đã nấu tới đâu. Phía căn-tin thiếu một bảng theo dõi đơn rõ ràng và khó tổng hợp doanh thu, món bán chạy, giờ cao điểm.
+
+Đề tài xây dựng ứng dụng di động \textit{Smart Campus Canteen} số hóa quy trình đặt món, thanh toán, chế biến và thống kê trên một ứng dụng dùng chung cho ba vai trò. Bài toán đặt ra các yêu cầu kỹ thuật đặc thù của thiết bị di động: giao diện thích ứng nhiều kích thước màn hình, dữ liệu vẫn xem được khi mạng chập chờn, và trạng thái đơn được cập nhật tức thì trên điện thoại.
+
+\section*{2. Mục tiêu của đề tài}
+\addcontentsline{toc}{section}{2. Mục tiêu của đề tài}
+
+Xây dựng ứng dụng Flutter trên Android kết nối máy chủ ASP.NET Core và SQL Server, đáp ứng bốn yêu cầu kỹ thuật của học phần:
+\begin{itemize}
+  \item \textbf{Giao diện thích ứng:} Material Design 3, chế độ Sáng/Tối, bố cục tự đổi theo bề rộng và hướng xoay màn hình.
+  \item \textbf{Lưu trữ cục bộ SQLite:} đủ thao tác CRUD cho giỏ hàng, hóa đơn ngoại tuyến và lịch sử tìm kiếm.
+  \item \textbf{Firebase:} đăng nhập bằng Firebase Authentication và cập nhật trạng thái đơn thời gian thực bằng Realtime Database.
+  \item \textbf{REST API và xử lý bất đồng bộ:} giao tiếp đủ các phương thức HTTP, xử lý đầy đủ trạng thái tải dữ liệu bằng \textit{FutureBuilder}.
+\end{itemize}
+
+\section*{3. Phạm vi của đề tài}
+\addcontentsline{toc}{section}{3. Phạm vi của đề tài}
+
+\begin{itemize}
+  \item \textbf{Vai trò:} sinh viên (xem thực đơn, đặt món, thanh toán, theo dõi đơn, đánh giá), nhân viên căn-tin (bảng đơn, quản lý thực đơn, voucher, đánh giá, thống kê) và quản trị viên (thêm quản lý tài khoản).
+  \item \textbf{Thanh toán:} tiền mặt tại quầy và chuyển khoản qua mã VietQR của cổng payOS.
+  \item \textbf{Nền tảng:} Android (máy ảo và điện thoại thật qua mạng Wi-Fi nội bộ). Ngoài phạm vi: iOS, thông báo đẩy khi ứng dụng đã đóng, giao hàng và quản lý nhiều căn-tin.
+\end{itemize}
+
+\section*{4. Kế hoạch thực hiện đề tài}
+\addcontentsline{toc}{section}{4. Kế hoạch thực hiện đề tài}
+
+Các mốc thực hiện được tổng hợp từ lịch sử phiên bản mã nguồn (Bảng~\ref{tab:ke-hoach-thuc-hien}).
+
+{\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{|c|c|L|L|}
+\caption{Kế hoạch thực hiện đề tài}\label{tab:ke-hoach-thuc-hien}\\
+\hline
+\textbf{STT} & \textbf{Thời gian} & \textbf{Công việc} & \textbf{Kết quả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Thời gian} & \textbf{Công việc} & \textbf{Kết quả} \\
+\hline
+\endhead
+1 & 14/11 -- 15/11 & Khảo sát nghiệp vụ, khởi tạo dự án, tích hợp Firebase, thiết kế CSDL SQL Server. & Cấu trúc dự án, lược đồ 14 bảng \\ \hline
+2 & 15/11 -- 16/11 & Xây dựng Web API: thực đơn, đơn hàng, thanh toán payOS, đồng bộ realtime, thống kê. & Backend kèm bộ kiểm thử tự động \\ \hline
+3 & 16/11 -- 24/11 & Xây dựng ứng dụng Flutter: nền tảng, xác thực, thực đơn, giỏ hàng và thanh toán, đơn hàng realtime, nhân viên, thống kê và quản trị. & Ứng dụng 3 vai trò, APK release \\ \hline
+4 & 24/11 & Ảnh món ăn, script làm mới dữ liệu demo, rà soát giao diện. & Dữ liệu demo hoàn chỉnh \\ \hline
+5 & 28/11 -- 01/12 & Viết báo cáo, vẽ sơ đồ, thiết kế slide. & Báo cáo, slide \\ \hline
+6 & 10/12 -- 11/12 & Quay video demo, hoàn thiện hồ sơ nộp bài. & Video demo \\ \hline
+\end{xltabular}}

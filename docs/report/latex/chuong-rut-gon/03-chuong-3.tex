@@ -1,0 +1,178 @@
+\chapter{Cài đặt, kiểm thử và kết quả}
+
+Chương này trình bày môi trường cài đặt, cách hiện thực từng yêu cầu kỹ thuật của học phần trong mã nguồn, giao diện thực tế của ứng dụng và kết quả kiểm thử.
+
+\section{Môi trường cài đặt}
+
+{\renewcommand{\arraystretch}{1.12}
+\begin{table}[htbp]
+\centering
+\caption{Công nghệ và phiên bản sử dụng}\label{tab:moi_truong}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{5.2cm}|>{\raggedright\arraybackslash}m{3.0cm}|L|}
+\hline
+\textbf{Thành phần} & \textbf{Phiên bản} & \textbf{Vai trò} \\ \hline
+Flutter / Dart & 3.44 / 3.12 & Khung phát triển và ngôn ngữ ứng dụng di động. \\ \hline
+\textit{provider} & 6.1.5 & Quản lý trạng thái. \\ \hline
+\textit{http} & 1.6.0 & Gọi REST API. \\ \hline
+\textit{sqflite} / \textit{path\_provider} & 2.4.6 / 2.1.6 & SQLite và thư mục lưu tệp. \\ \hline
+\textit{firebase\_auth} / \textit{firebase\_database} & 7.0.1 / 13.0.1 & Xác thực và Realtime Database. \\ \hline
+\textit{shared\_preferences} & 2.5.6 & Lưu lựa chọn giao diện, địa chỉ máy chủ. \\ \hline
+\textit{qr\_flutter} / \textit{fl\_chart} & 4.1.0 / 1.3.1 & Vẽ mã VietQR; biểu đồ thống kê~\cite{fl_chart_pkg}. \\ \hline
+ASP.NET Core / EF Core & .NET 10 / 10.0.15 & Web API và truy cập SQL Server. \\ \hline
+\textit{FirebaseAdmin} / \textit{payOS} & 3.7.1 / 2.1.1 & Quản trị Firebase phía máy chủ; cổng thanh toán. \\ \hline
+\end{tabularx}
+\end{table}}
+
+Ứng dụng được chạy và kiểm tra trên máy ảo Android Pixel 7 và điện thoại Android thật kết nối máy chủ qua mạng Wi-Fi nội bộ.
+
+\section{Hiện thực các yêu cầu kỹ thuật}
+
+Bảng~\ref{tab:doi_chieu} đối chiếu từng yêu cầu của học phần với vị trí trong mã nguồn \textit{mobile/lib/}; các mục con bên dưới giải thích cách làm.
+
+{\small\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}m{3.6cm}|>{\raggedright\arraybackslash}m{5.0cm}|L|}
+\caption{Đối chiếu yêu cầu kỹ thuật với mã nguồn}\label{tab:doi_chieu}\\
+\hline
+\textbf{Yêu cầu} & \textbf{Tệp mã nguồn} & \textbf{Cách dùng} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\textit{(Tiếp theo Bảng~\ref{tab:doi_chieu})}} \\
+\hline
+\textbf{Yêu cầu} & \textbf{Tệp mã nguồn} & \textbf{Cách dùng} \\
+\hline
+\endhead
+\multicolumn{3}{|l|}{\textbf{Giao diện và responsive}} \\ \hline
+\textit{LayoutBuilder} & \textit{responsive\_\allowbreak shell.dart}, \textit{breakpoints.dart}, \textit{order\_\allowbreak board\_\allowbreak screen.dart} & Thanh điều hướng dưới hoặc cạnh trái; lưới món 2 đến 5 cột; bảng đơn 3 tab hoặc 3 cột. \\ \hline
+\textit{MediaQuery} & \textit{app.dart}, \textit{auth\_\allowbreak layout.dart} & Giới hạn cỡ chữ hệ thống 0,9 đến 1,3 lần; tránh bàn phím ảo. \\ \hline
+\textit{OrientationBuilder} & \textit{food\_\allowbreak detail\_\allowbreak screen.dart}, \textit{order\_\allowbreak screen.dart} & Màn ngang chia hai cột. \\ \hline
+\textit{FittedBox} & \textit{order\_\allowbreak screen.dart}, \textit{checkout\_\allowbreak screen.dart}, \textit{stats\_\allowbreak screen.dart} & Mã nhận món, tổng tiền, số liệu thống kê luôn vừa khung. \\ \hline
+\textit{ThemeData} Sáng/Tối & \textit{app\_\allowbreak theme.dart}, \textit{settings\_\allowbreak provider.dart} & Hai chủ đề, lưu lựa chọn bằng \textit{shared\_preferences}. \\ \hline
+\multicolumn{3}{|l|}{\textbf{SQLite}} \\ \hline
+Khởi tạo & \textit{database\_\allowbreak helper.dart} & Tạo 6 bảng, bật khóa ngoại. \\ \hline
+CRUD & \textit{cart\_\allowbreak dao.dart}, \textit{order\_\allowbreak dao.dart}, \textit{search\_\allowbreak history\_\allowbreak dao.dart} & Giỏ hàng, hóa đơn ngoại tuyến, lịch sử tìm kiếm. \\ \hline
+\multicolumn{3}{|l|}{\textbf{Firebase}} \\ \hline
+\textit{authStateChanges} & \textit{auth\_\allowbreak service.dart}, \textit{auth\_\allowbreak gate.dart} & \textit{StreamBuilder} chọn màn hình theo phiên và vai trò. \\ \hline
+Stream \textit{async*} & \textit{realtime\_\allowbreak service.dart} & \textit{watchOrder}, \textit{watchMyOrders}, \textit{watchBoard}, \textit{watchNotifications}. \\ \hline
+\textit{StreamBuilder} & \textit{order\_\allowbreak screen.dart}, \textit{order\_\allowbreak board\_\allowbreak screen.dart}, \textit{notifications\_\allowbreak screen.dart}, \textit{home\_\allowbreak shell.dart} & Theo dõi đơn, bảng đơn, thông báo, số chưa đọc. \\ \hline
+\multicolumn{3}{|l|}{\textbf{REST API và bất đồng bộ}} \\ \hline
+HTTP, \textit{jsonDecode} & \textit{api\_\allowbreak client.dart}, \textit{*\_api.dart} & GET, POST, PUT, PATCH, DELETE; token; lỗi \textit{ApiException}. \\ \hline
+\textit{FutureBuilder} & \textit{async\_\allowbreak value\_\allowbreak view.dart}, \textit{checkout\_\allowbreak screen.dart}, \textit{stats\_\allowbreak screen.dart} & Xử lý đủ các \textit{ConnectionState}. \\ \hline
+\end{xltabular}}
+
+\subsection{Giao diện thích ứng}
+
+Khung điều hướng \textit{ResponsiveShell} đọc bề rộng từ \textit{LayoutBuilder}: dưới 600\,dp dùng thanh điều hướng ở cạnh dưới, từ 600\,dp dùng \textit{NavigationRail} cạnh trái, từ 1024\,dp mở rộng thanh bên. Lưới món đổi 2, 3, 4 hoặc 5 cột theo bề rộng; bảng đơn của nhân viên là 3 tab trên điện thoại và 3 cột đặt cạnh nhau trên màn rộng. Khi xoay ngang, \textit{OrientationBuilder} đưa ảnh món hoặc mã nhận món sang cột trái. Người dùng chọn Sáng, Tối hoặc theo hệ thống ở màn Tài khoản.
+
+\subsection{Lưu trữ SQLite}
+
+\textit{DatabaseHelper} mở tệp \textit{canteen.db} trong thư mục ứng dụng, tạo 6 bảng và bật \textit{PRAGMA foreign\_keys = ON}. Ba lớp DAO đảm nhận các thao tác: \textit{CartDao} thêm món (gộp món trùng), đọc giỏ khi mở lại ứng dụng, sửa số lượng và ghi chú, xóa món; \textit{OrderDao} lưu hóa đơn, đọc danh sách khi mất mạng, cập nhật trạng thái khi nhận tin từ Firebase, xóa hóa đơn; \textit{SearchHistoryDao} lưu, gợi ý và xóa từ khóa. Màn Đơn hàng đọc SQLite để hiện ngay, sau đó gọi API đồng bộ và ghi lại vào SQLite.
+
+\subsection{Firebase Authentication và Realtime Database}
+
+\textit{AuthGate} dùng \textit{StreamBuilder} trên \textit{authStateChanges()}: chưa đăng nhập thì hiện màn Đăng nhập; đã đăng nhập thì gọi \textit{GET /api/users/me} để lấy vai trò rồi mở giao diện sinh viên hoặc nhân viên. Các luồng realtime viết bằng hàm \textit{async*} (Listing~\ref{lst:realtime_yield}). Ban đầu nhóm dùng vòng \textit{await for} bên trong hàm \textit{async*}; khi màn hình đóng, bộ lắng nghe Firebase chưa bị hủy ngay nên lúc đăng xuất xuất hiện lỗi \textit{permission-denied}. Chuyển sang \textit{yield*} giúp lệnh hủy từ \textit{StreamBuilder} truyền thẳng tới Firebase và hết lỗi.
+
+\begin{lstlisting}[caption={Luồng theo dõi một đơn hàng trong realtime\_service.dart},label={lst:realtime_yield}]
+Stream<OrderLive?> watchOrder(String orderId) async* {
+  yield* _db.ref('orders/$orderId').onValue.map((event) {
+    final value = normalizeRtdb(event.snapshot.value);
+    return value is Map<String, dynamic> ? OrderLive.fromMap(orderId, value) : null;
+  });
+}
+\end{lstlisting}
+
+\subsection{REST API và FutureBuilder}
+
+\textit{ApiClient} là cổng HTTP duy nhất: trước mỗi yêu cầu lấy \textit{ID token} mới từ Firebase gắn vào tiêu đề \textit{Authorization: Bearer}, chờ tối đa 20 giây, giải mã bằng \textit{jsonDecode} và đổi lỗi \textit{Problem Details} thành \textit{ApiException}. Lỗi 401 khiến ứng dụng tự đăng xuất; lỗi tài khoản bị khóa chuyển sang màn thông báo khóa. Widget \textit{AsyncValueView} (Listing~\ref{lst:async_value_view}) bọc \textit{FutureBuilder} và xử lý đủ các trạng thái. \textit{Future} luôn được tạo trong \textit{initState} hoặc trong provider, không tạo trong \textit{build}, để tránh gọi lại API mỗi lần giao diện vẽ lại. Khi đặt món, ứng dụng gửi kèm \textit{Idempotency-Key} và dùng lại khóa đó nếu người dùng bấm lại sau lỗi mạng, nên không tạo đơn trùng.
+
+\begin{lstlisting}[caption={Xử lý ConnectionState trong async\_value\_view.dart},label={lst:async_value_view}]
+return FutureBuilder<T>(
+  future: future,
+  builder: (context, snapshot) {
+    switch (snapshot.connectionState) {
+      case ConnectionState.none:
+      case ConnectionState.waiting:
+      case ConnectionState.active:
+        return loading ?? const SkeletonList();
+      case ConnectionState.done:
+        if (snapshot.hasError) return ErrorView(error: snapshot.error!, onRetry: onRetry);
+        final data = snapshot.data as T;
+        if (isEmpty?.call(data) ?? false) return empty ?? const EmptyState(...);
+        return builder(context, data);
+    }
+  },
+);
+\end{lstlisting}
+
+\section{Giao diện ứng dụng}
+
+Các hình dưới đây chụp trực tiếp từ ứng dụng chạy trên máy ảo Pixel 7 với dữ liệu thật của máy chủ.
+
+\newcommand{\AnhMan}[2]{\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\textwidth]{#1}\par\vspace{2pt}{\footnotesize #2}\end{minipage}}
+
+\begin{figure}[htbp]
+\centering
+\AnhMan{01\_login.png}{(a) Đăng nhập}\hfill
+\AnhMan{02\_menu.png}{(b) Thực đơn}\hfill
+\AnhMan{03\_food\_detail.png}{(c) Chi tiết món}\hfill
+\AnhMan{04\_cart.png}{(d) Giỏ hàng (SQLite)}
+\caption{Giao diện sinh viên: đăng nhập, chọn món và giỏ hàng}\label{fig:man_sv_1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\AnhMan{05\_checkout.png}{(a) Thanh toán}\hfill
+\AnhMan{07\_order\_tracking.png}{(b) Theo dõi đơn realtime}\hfill
+\AnhMan{06\_orders.png}{(c) Lịch sử đơn}\hfill
+\AnhMan{08\_notifications.png}{(d) Thông báo}
+\caption{Giao diện sinh viên: thanh toán, theo dõi đơn và thông báo}\label{fig:man_sv_2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\AnhMan{10\_staff\_board.png}{(a) Bảng đơn}\hfill
+\AnhMan{12\_staff\_menu.png}{(b) Quản lý thực đơn}\hfill
+\AnhMan{13\_staff\_food\_form.png}{(c) Sửa món}\hfill
+\AnhMan{14\_stats.png}{(d) Thống kê}
+\caption{Giao diện nhân viên căn-tin}\label{fig:man_nv}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\AnhMan{16\_admin\_users.png}{(a) Quản lý người dùng}\hfill
+\AnhMan{17\_admin\_user\_detail.png}{(b) Chi tiết tài khoản}\hfill
+\AnhMan{09\_account.png}{(c) Tài khoản, chọn giao diện}\hfill
+\AnhMan{21\_dark\_menu.png}{(d) Thực đơn chế độ Tối}
+\caption{Giao diện quản trị viên và chế độ Tối}\label{fig:man_qt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{23\_dark\_tracking\_landscape.png}\par\vspace{2pt}{\footnotesize (a) Theo dõi đơn khi xoay ngang}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{24\_dark\_menu\_landscape.png}\par\vspace{2pt}{\footnotesize (b) Thực đơn với NavigationRail}\end{minipage}
+\caption{Giao diện khi xoay ngang màn hình}\label{fig:man_ngang}
+\end{figure}
+
+Hình~\ref{fig:man_sv_1} và Hình~\ref{fig:man_sv_2} thể hiện luồng của sinh viên từ chọn món tới theo dõi đơn; Hình~\ref{fig:man_nv} là các màn hình làm việc của nhân viên; Hình~\ref{fig:man_qt} là màn hình quản trị tài khoản và chế độ Tối; Hình~\ref{fig:man_ngang} cho thấy bố cục hai cột và thanh điều hướng cạnh trái khi xoay ngang.
+
+\clearpage % in hết các hình màn hình trước khi sang mục Kiểm thử
+\section{Kiểm thử}
+
+Hệ thống được kiểm thử tự động ở cả hai phía (Bảng~\ref{tab:kiem_thu}) và chạy thử thủ công trên máy ảo với máy chủ, Firebase và payOS thật.
+
+{\renewcommand{\arraystretch}{1.12}
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tự động}\label{tab:kiem_thu}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{2.2cm}|L|}
+\hline
+\textbf{Bộ kiểm thử} & \textbf{Kết quả} & \textbf{Phạm vi} \\ \hline
+Ứng dụng Flutter (\textit{flutter test}) & 188/188 đạt & Mô hình dữ liệu; DAO SQLite chạy trên SQLite thật (\textit{sqflite\_common\_ffi}); \textit{ApiClient} với máy chủ giả; provider; các luồng giao diện của ba vai trò với máy chủ và Firebase giả; quét bố cục ở 5 kích thước màn hình. \textit{flutter analyze} không có cảnh báo. \\ \hline
+Máy chủ (xUnit) & 216/216 đạt & Chạy toàn bộ API trên SQL Server thật: phân quyền, tính giá, đặt món chống trùng, vòng đời đơn, thanh toán, đánh giá, thống kê; chỉ thay Firebase và payOS bằng bản giả. \\ \hline
+\end{tabularx}
+\end{table}}
+
+Bài kiểm thử quét bố cục mở mọi màn hình chính của ba vai trò ở các kích thước 320×640 (chữ 130\%), 780×360 (ngang), 800×1280, 1280×800 và 1600×1000, xen kẽ chế độ Sáng và Tối; bất kỳ chỗ tràn bố cục nào cũng làm bài kiểm thử thất bại. Bài kiểm thử này đã phát hiện và giúp sửa 9 chỗ tràn trên màn hình hẹp.
+
+\section{Kết luận chương}
+
+Chương 3 đã hiện thực đầy đủ bốn yêu cầu kỹ thuật của học phần trên ứng dụng ba vai trò, minh họa bằng giao diện thực tế và được kiểm chứng bằng 188 bài kiểm thử Flutter cùng 216 bài kiểm thử máy chủ.

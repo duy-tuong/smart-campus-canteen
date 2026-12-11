@@ -11,44 +11,28 @@
   lbl/.style={font=\fontsize{7pt}{8.5pt}\selectfont, fill=white, inner sep=1.5pt, align=center}
 ]
 
-% Lifelines
-\node[actorbox=purple!15] (chef)  at (-6.4, 0) {Đầu bếp\\(Nhân viên quầy)};
-\node[actorbox=orange!15] (kanban)at (-3.2, 0) {Bảng bếp Kanban\\(Flutter Tablet)};
-\node[actorbox=blue!15]   (rtdb)  at (0.0, 0)  {Firebase RTDB\\(Kênh Realtime)};
-\node[actorbox=green!15]  (svapp) at (3.2, 0)  {App sinh viên\\(OrderTracking)};
-\node[actorbox=gray!15]   (sv)    at (6.4, 0)  {Sinh viên\\(Khách hàng)};
+% Đường sống: nhân viên thao tác trên app; app gọi API; chỉ máy chủ ghi Firebase; app sinh viên chỉ đọc Firebase.
+\node[actorbox=purple!15] (nv)    at (-6.4, 0) {Nhân viên\\căn-tin};
+\node[actorbox=orange!15] (appnv) at (-3.2, 0) {App nhân viên\\(Bảng đơn)};
+\node[actorbox=gray!15]   (api)   at (0.0, 0)  {Máy chủ API\\(ASP.NET Core)};
+\node[actorbox=blue!15]   (rtdb)  at (3.2, 0)  {Firebase RTDB};
+\node[actorbox=green!15]  (appsv) at (6.4, 0)  {App sinh viên\\(Theo dõi đơn)};
 
-\draw[lifeline] (chef.south)   -- ++(0, -9.0);
-\draw[lifeline] (kanban.south) -- ++(0, -9.0);
-\draw[lifeline] (rtdb.south)   -- ++(0, -9.0);
-\draw[lifeline] (svapp.south)  -- ++(0, -9.0);
-\draw[lifeline] (sv.south)     -- ++(0, -9.0);
+\foreach \n in {nv, appnv, api, rtdb, appsv} \draw[lifeline] (\n.south) -- ++(0, -10.6);
 
-% Tương tác
-\draw[ret] (0.0, -0.8) -- node[lbl, above] {1. Đơn mới xuất hiện thời gian thực trên cột Chờ bếp} (-3.2, -0.8);
-
-\draw[msg] (-6.4, -1.6) -- node[lbl, above] {2. Bấm nút ``Bắt đầu nấu''} (-3.2, -1.6);
-
-\draw[msg] (-3.2, -2.3) -- node[lbl, above] {3. Cập nhật status=Cooking, staffNote=``Đang nấu''} (0.0, -2.3);
-
-\draw[ret] (0.0, -3.0) -- node[lbl, above] {4. Đẩy sự kiện qua WebSocket stream ($<$100ms)} (3.2, -3.0);
-
-\draw[msg] (3.2, -3.7) -- node[lbl, above] {5. Cập nhật thanh tiến trình: Đang nấu + Ghi chú bếp} (6.4, -3.7);
-
-\draw[msg] (-6.4, -4.5) -- node[lbl, above] {6. Nấu xong $\rightarrow$ Bấm ``Hoàn tất chế biến''} (-3.2, -4.5);
-
-\draw[msg] (-3.2, -5.2) -- node[lbl, above] {7. Cập nhật status=Ready} (0.0, -5.2);
-
-\draw[ret] (0.0, -5.9) -- node[lbl, above] {8. Phát tín hiệu đơn Ready} (3.2, -5.9);
-
-\draw[msg] (3.2, -6.6) -- node[lbl, above] {9. Rung máy, phát chuông: ``Món ăn đã sẵn sàng!''} (6.4, -6.6);
-
-\draw[msg] (6.4, -7.3) -- node[lbl, above] {10. Đến quầy xuất trình mã nhận món (Pickup Code)} (-6.4, -7.3);
-
-\draw[msg] (-6.4, -8.0) -- node[lbl, above] {11. Đối soát món $\rightarrow$ Bấm ``Đã giao món''} (-3.2, -8.0);
-
-\draw[msg] (-3.2, -8.6) -- node[lbl, above] {12. Cập nhật status=Completed $\rightarrow$ Đóng đơn hàng} (0.0, -8.6);
-
-\draw[ret] (0.0, -8.9) -- node[lbl, above] {13. Lưu đơn vào CSDL SQLite nội tại} (3.2, -8.9);
+\draw[ret] (3.2, -0.8) -- node[lbl, above] {1. watchBoard(): đơn mới hiện ở cột ``Đã nhận''} (-3.2, -0.8);
+\draw[msg] (-6.4, -1.5) -- node[lbl, above] {2. Bấm ``Bắt đầu nấu''} (-3.2, -1.5);
+\draw[msg] (-3.2, -2.2) -- node[lbl, above] {3. PATCH /api/orders/\{id\}/status (cooking)} (0.0, -2.2);
+\draw[msg] (0.0, -2.6) -- ++(0.5, -0.25) -- ++(0, -0.45) -- node[lbl, right, xshift=2pt] {4. Kiểm tra quyền, bước kế tiếp, RowVersion;\\lưu SQL Server và lịch sử trạng thái} (0.0, -3.3);
+\draw[msg] (0.0, -4.15) -- node[lbl, above] {5. Ghi orders/\{id\}: status = cooking} (3.2, -4.15);
+\draw[ret] (3.2, -4.8) -- node[lbl, above] {6. watchOrder(): hiện ``Đang nấu'', ghi SQLite} (6.4, -4.8);
+\draw[msg] (-6.4, -5.4) -- node[lbl, above] {7. Bấm ``Xong -- mời nhận''} (-3.2, -5.4);
+\draw[msg] (-3.2, -6.1) -- node[lbl, above] {8. PATCH .../status (ready)} (0.0, -6.1);
+\draw[msg] (0.0, -6.8) -- node[lbl, above] {9. Ghi status = ready và thông báo} (3.2, -6.8);
+\draw[ret] (3.2, -7.5) -- node[lbl, above] {10. Hiện ``Mời nhận món'', thêm thông báo} (6.4, -7.5);
+\draw[msg] (-6.4, -8.3) -- node[lbl, above] {11. Đối chiếu mã, bấm ``Đã giao món''} (-3.2, -8.3);
+\draw[msg] (-3.2, -9.0) -- node[lbl, above] {12. PATCH .../status (completed)} (0.0, -9.0);
+\draw[msg] (0.0, -9.7) -- node[lbl, above] {13. Ghi status = completed} (3.2, -9.7);
+\draw[ret] (3.2, -10.4) -- node[lbl, above] {14. Đơn ``Hoàn thành'', ghi SQLite} (6.4, -10.4);
 
 \end{tikzpicture}

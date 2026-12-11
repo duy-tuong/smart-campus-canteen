@@ -1,0 +1,54 @@
+\chapter*{PHỤ LỤC}
+\addcontentsline{toc}{chapter}{PHỤ LỤC}
+
+\vspace*{-14pt}
+{\centering -{}-{}- oOo -{}-{}-\par}
+\vspace{-6pt}
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+\section*{Phụ lục A: Hướng dẫn chạy hệ thống}
+\addcontentsline{toc}{section}{Phụ lục A: Hướng dẫn chạy hệ thống}
+
+\begin{enumerate}
+  \item \textbf{Máy chủ:} cài .NET 10 và SQL Server, cấu hình Firebase theo \textit{README.md}, rồi chạy \textit{dotnet run --project src/CanteenApi --launch-profile http} trong thư mục \textit{backend}. Máy chủ lắng nghe ở cổng 5265.
+  \item \textbf{Dữ liệu demo:} chạy \textit{scripts/demo-reset.ps1} để khôi phục tài khoản, thực đơn, voucher và sinh 30 ngày lịch sử cho thống kê.
+  \item \textbf{Ứng dụng:} cài \textit{docs/apk/app-release.apk}. Máy ảo dùng sẵn địa chỉ \textit{http://10.0.2.2:5265}; điện thoại thật nhập IP máy chạy máy chủ ở màn ``Cài đặt máy chủ'' và mở cổng 5265 trên tường lửa.
+  \item \textbf{Tài khoản demo} (mật khẩu chung \textit{Canteen@123}): \textit{sv01@smartcanteen.vn}, \textit{sv02@smartcanteen.vn} (sinh viên), \textit{staff@smartcanteen.vn} (nhân viên), \textit{admin@smartcanteen.vn} (quản trị viên).
+\end{enumerate}
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{B.\arabic{table}}
+\section*{Phụ lục B: Nguồn ảnh món ăn}
+\addcontentsline{toc}{section}{Phụ lục B: Nguồn ảnh món ăn}
+
+18 ảnh món ăn lấy từ Wikimedia Commons theo giấy phép mở, đã cắt khung 4:3 (Bảng~\ref{tab:nguon_anh}).
+
+{\small\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}m{4.0cm}|>{\raggedright\arraybackslash}m{5.2cm}|L|}
+\caption{Nguồn và giấy phép ảnh món ăn}\label{tab:nguon_anh}\\
+\hline
+\textbf{Món} & \textbf{Tác giả} & \textbf{Giấy phép} \\ \hline
+\endfirsthead
+\hline
+\textbf{Món} & \textbf{Tác giả} & \textbf{Giấy phép} \\ \hline
+\endhead
+Cơm gà xối mỡ & SUWPAR GWLWUPZ Ledwards & CC BY-SA 4.0 \\ \hline
+Cơm tấm sườn bì chả & Christopher Crouzet & CC BY-SA 4.0 \\ \hline
+Cơm chiên dương châu & Ceeseven & CC BY-SA 4.0 \\ \hline
+Cơm bò lúc lắc & Satdeep Gill & CC BY-SA 4.0 \\ \hline
+Cơm chay thập cẩm & Ewan Munro & CC BY-SA 2.0 \\ \hline
+Phở bò tái & Phương Huy & CC0 \\ \hline
+Bún bò Huế & SauceSupreme & CC BY 2.0 \\ \hline
+Mì xào hải sản & Andy Li & CC0 \\ \hline
+Hủ tiếu Nam Vang & Phương Huy & Public Domain \\ \hline
+Trà đào cam sả & Baoothersks & CC BY-SA 4.0 \\ \hline
+Cà phê sữa đá & Clarin & CC BY 2.5 \\ \hline
+Trà sữa trân châu & Battlesnake1 & CC0 \\ \hline
+Nước ép cam & USDA (bản chỉnh sửa: Arad) & Public Domain \\ \hline
+Nước suối & Jiafei Slay Queen & CC0 \\ \hline
+Bánh mì thịt & Minh Nguyen & CC BY-SA 4.0 \\ \hline
+Khoai tây chiên & Acabashi & CC BY-SA 4.0 \\ \hline
+Xúc xích nướng & Dion Hinchcliffe & CC BY-SA 2.0 \\ \hline
+Bánh flan & Cary Bass & CC BY-SA 2.5 \\ \hline
+\end{xltabular}}

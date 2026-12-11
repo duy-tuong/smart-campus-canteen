@@ -79,11 +79,11 @@ F9.2: Phân quyền \& Khóa/mở khóa tài khoản & Không & Không & Toàn q
 
 Khác với ứng dụng web máy tính để bàn, ứng dụng di động tại căn-tin trường học phải xử lý hiệu quả hạn chế phần cứng, mạng không dây chập chờn và thao tác một tay:
 \begin{enumerate}
-  \item \textbf{Hiệu năng hiển thị (60 FPS):} Duy trì tốc độ dựng hình 60 khung hình/giây (ngân sách xử lý mỗi khung hình $\le 16.6\text{ ms}$); sử dụng cuộn lười \textit{ListView.builder} và \textit{GridView.builder}; thực thi giải mã JSON và truy vấn SQLite bất đồng bộ ngoài luồng giao diện chính.
+  \item \textbf{Hiệu năng hiển thị (60 FPS):} Duy trì tốc độ dựng hình 60 khung hình/giây (ngân sách xử lý mỗi khung hình $\le 16.6\text{ ms}$); sử dụng cuộn lười \textit{ListView.builder} và \textit{GridView.builder}; gọi mạng và truy vấn SQLite bất đồng bộ (\textit{async/await}) để không chặn luồng giao diện.
   \item \textbf{Khả năng hoạt động ngoại tuyến (Offline-First):} Lưu bền vững giỏ hàng, lịch sử tìm kiếm và chi tiết hóa đơn đã đặt trong 6 bảng SQLite để sinh viên vẫn mở được mã nhận món khi mất mạng; hiển thị biểu ngữ thông báo rõ ràng thay vì màn hình lỗi.
-  \item \textbf{Độ tin cậy \& Chống trùng lặp giao dịch:} Gắn khóa bất biến \textit{Idempotency-Key} (UUIDv4) khi tạo đơn để chống tạo đơn trùng khi mạng ngắt quãng; kiểm soát tồn kho bằng khóa lạc quan \textit{RowVersion} (HTTP 409 Conflict).
+  \item \textbf{Độ tin cậy \& Chống trùng lặp giao dịch:} Gắn khóa bất biến \textit{Idempotency-Key} (UUIDv4) khi tạo đơn để chống tạo đơn trùng khi mạng ngắt quãng; chống ghi đè khi hai người cùng sửa bằng khóa lạc quan \textit{RowVersion} (HTTP 409 Conflict).
   \item \textbf{An toàn bảo mật dữ liệu:} Không lưu mật khẩu thuần trên thiết bị; toàn bộ quyền đọc ghi Firebase RTDB được kiểm soát chặt theo \textit{auth.uid} và \textit{Custom Claims}; dữ liệu biểu mẫu kiểm tra hợp lệ ở cả Flutter lẫn API máy chủ.
-  \item \textbf{Tiết kiệm pin \& Băng thông mạng:} Dùng cơ chế đẩy sự kiện qua WebSocket Firebase RTDB (độ trễ $<100\text{ ms}$) thay cho thăm dò HTTP định kỳ; hủy tức thì Stream bằng toán tử \textit{yield*} khi thoát màn hình.
+  \item \textbf{Tiết kiệm pin \& Băng thông mạng:} Dùng cơ chế đẩy sự kiện qua kết nối thường trực của Firebase RTDB thay cho thăm dò HTTP định kỳ; hủy tức thì Stream bằng toán tử \textit{yield*} khi thoát màn hình.
   \item \textbf{Công thái học chạm \& Tương thích màn hình:} Kích thước vùng chạm tối thiểu $48 \times 48\text{ dp}$, tương thích độ rộng từ $320\text{ dp}$ đến $>1024\text{ dp}$ kèm khống chế tỷ lệ phóng chữ trợ năng.
 \end{enumerate}
 
@@ -131,7 +131,7 @@ UC09 & Thống kê \& Quản trị user & Quản trị viên & \textbf{Tiền Đ
 Hệ thống áp dụng kiến trúc đa tầng lấy ứng dụng di động làm trung tâm (\textit{Mobile-Centric Multi-tier Architecture}) gồm 4 tầng phối hợp qua 4 luồng dữ liệu chính như Hình~\ref{fig:kientruc_tong_the}:
 \begin{enumerate}
   \item \textbf{Tầng ứng dụng di động (Flutter Client):} Đảm nhiệm giao diện thích ứng Material Design 3, quản lý trạng thái bằng \textit{Provider}, lưu đệm ngoại tuyến qua SQLite và định danh phiên người dùng.
-  \item \textbf{Tầng dịch vụ đám mây \& bên thứ ba:} \textit{Firebase Authentication} xác thực và cấp JWT ID Token; \textit{Firebase Realtime Database} đóng vai trò kênh truyền WebSocket độ trễ thấp ($<100\text{ ms}$); và \textit{cổng payOS} sinh mã VietQR NAPAS 247 kèm cơ chế gọi ngược Webhook có chữ ký HMAC-SHA256.
+  \item \textbf{Tầng dịch vụ đám mây \& bên thứ ba:} \textit{Firebase Authentication} xác thực và cấp JWT ID Token; \textit{Firebase Realtime Database} đóng vai trò kênh đẩy thay đổi tới thiết bị; và \textit{cổng payOS} sinh mã VietQR NAPAS 247 kèm cơ chế gọi ngược Webhook có chữ ký HMAC-SHA256.
   \item \textbf{Tầng máy chủ phụ trợ (ASP.NET Core 10 Web API):} Trung tâm thực thi nghiệp vụ lõi, tính báo giá phía server, kiểm tra \textit{Idempotency-Key}, khóa lạc quan \textit{RowVersion}, đồng bộ sang Firebase qua Admin SDK và chuẩn hóa lỗi RFC 9457.
   \item \textbf{Tầng dữ liệu tập trung (Microsoft SQL Server):} Nguồn dữ liệu chính gồm 14 bảng quan hệ chuẩn hóa, bảo đảm đặc tính ACID cho giao dịch tài chính và báo cáo doanh thu.
 \end{enumerate}
@@ -233,7 +233,7 @@ Lược đồ SQL Server được xây dựng theo hướng Code-First trên Ent
 \endlastfoot
 Người dùng & \textit{Users} & PK \textit{Id (nvarchar(128))} ánh xạ Firebase UID; \textit{StudentCode} duy nhất (filtered index), \textit{FullName}, \textit{Role (Student/Staff/Admin)}, \textit{IsActive}. \\ \hline
 \multirow{3}{2.8cm}{Thực đơn \& Tùy chọn} & \textit{Categories, Foods} & PK \textit{Id (int)}; \textit{Foods} chứa \textit{CategoryId} (Restrict), \textit{Price > 0}, \textit{DailyLimit}, \textit{IsAvailable}, \textit{AverageRating}, \textit{RatingCount}, \textit{RowVersion} và \textit{IsDeleted}. \\ \cline{2-3}
-& \textit{FoodOptionGroups, FoodOptions} & Phân tầng 1--N từ \textit{Foods}; quy định \textit{IsRequired}, \textit{AllowMultiple} và phụ thu \textit{ExtraPrice >= 0}. \\ \cline{2-3}
+& \textit{FoodOptionGroups, FoodOptions} & Phân tầng 1--N từ \textit{Foods}; quy định \textit{IsRequired}, \textit{MinSelect}, \textit{MaxSelect} và phụ thu \textit{ExtraPrice >= 0}. \\ \cline{2-3}
 & \textit{Favorites} & Khóa chính kép \textit{(UserId, FoodId)} lưu danh sách món yêu thích của từng người dùng. \\ \hline
 Khuyến mãi & \textit{Vouchers} & Mã \textit{Code} duy nhất; lưu \textit{DiscountType}, \textit{DiscountValue}, \textit{MaxDiscount}, \textit{MinOrderAmount}, \textit{StartAt/EndAt}, \textit{UsedCount <= UsageLimit} và \textit{RowVersion}. \\ \hline
 \multirow{3}{2.8cm}{Đơn hàng \& Thanh toán} & \textit{Orders} & PK \textit{Id (GUID)}; \textit{PickupCode}, \textit{PickupDate}, \textit{Status}, \textit{PaymentMethod}, \textit{PaymentStatus}, \textit{Subtotal}, \textit{DiscountAmount}, \textit{TotalAmount}, \textit{ClientRequestId} (\textit{Idempotency-Key}) và \textit{RowVersion}. \\ \cline{2-3}
@@ -260,42 +260,42 @@ Tương tác & \textit{Reviews, Notifications} & \textit{Reviews} có \textit{UN
 \endlastfoot
 \multicolumn{4}{|l|}{\textbf{1. Bảng Foods (Món ăn / Thức uống)}} \\ \hline
 \textit{Id} / \textit{CategoryId} & \textit{int} / \textit{int} & PK / FK & Định danh tự tăng; tham chiếu \textit{Categories\allowbreak (Id)} (\textit{Restrict}). \\ \hline
-\textit{Name} / \textit{Price} & \textit{nvarchar(150)} / \textit{decimal} & -- & Tên món duy nhất theo danh mục; giá bán $> 0$. \\ \hline
+\textit{Name} / \textit{Price} & \textit{nvarchar(150)} / \textit{int} & -- & Tên món duy nhất theo danh mục; giá bán $> 0$. \\ \hline
 \textit{DailyLimit} / \textit{IsAvailable} & \textit{int} / \textit{bit} & -- & Hạn mức suất mỗi ngày (NULL = không giới hạn); cờ mở bán. \\ \hline
 \textit{AverageRating} / \textit{RowVersion} & \textit{decimal(3,2)} / \textit{rowversion} & -- & Điểm sao trung bình 0.00--5.00; khóa đồng thời lạc quan. \\ \hline
 \multicolumn{4}{|l|}{\textbf{2. Bảng Orders (Đơn đặt món)}} \\ \hline
-\textit{Id} / \textit{UserId} & \textit{varchar(36)} / \textit{nvarchar(128)} & PK / FK & GUID đồng nhất SQL--Firebase--SQLite; tham chiếu \textit{Users}. \\ \hline
+\textit{Id} / \textit{UserId} & \textit{nvarchar(36)} / \textit{nvarchar(128)} & PK / FK & GUID đồng nhất SQL--Firebase--SQLite; tham chiếu \textit{Users}. \\ \hline
 \textit{PickupCode} / \textit{PickupDate} & \textit{varchar(10)} / \textit{date} & -- & Mã nhận món duy nhất theo ngày (giờ Việt Nam UTC+7). \\ \hline
-\textit{Status} / \textit{PaymentStatus} & \textit{varchar(20)} & -- & Trạng thái đơn và trạng thái thanh toán (\textit{Pending, Paid,...}). \\ \hline
-\textit{TotalAmount} / \textit{ClientRequestId} & \textit{decimal} / \textit{varchar(64)} & -- & Tổng thanh toán $\text{Subtotal} - \text{Discount}$; khóa \textit{Idempotency-\allowbreak Key}. \\ \hline
+\textit{Status} / \textit{PaymentStatus} & \textit{varchar(20)} & -- & Trạng thái đơn (\textit{Received, Cooking, Ready, Completed, Cancelled}) và thanh toán (\textit{Pending, Paid, Refunded, Failed}). \\ \hline
+\textit{TotalAmount} / \textit{ClientRequestId} & \textit{int} / \textit{varchar(64)} & -- & Tổng thanh toán $\text{Subtotal} - \text{Discount}$; khóa \textit{Idempotency-\allowbreak Key}. \\ \hline
 \multicolumn{4}{|l|}{\textbf{3. Bảng Payments (Giao dịch cổng payOS)}} \\ \hline
-\textit{Id} / \textit{OrderId} & \textit{int} / \textit{varchar(36)} & PK / FK & Phiên giao dịch payOS gắn với \textit{Orders\allowbreak (Id)}. \\ \hline
-\textit{PayOsOrderCode} / \textit{Amount} & \textit{bigint} / \textit{decimal(18,2)} & -- & Mã đơn số nguyên duy nhất trên payOS và số tiền giao dịch. \\ \hline
-\textit{TransactionId} / \textit{WebhookPayload} & \textit{varchar} / \textit{nvarchar(max)} & -- & Bút toán ngân hàng và JSON gốc có chữ ký để kiểm toán. \\ \hline
+\textit{Id} / \textit{OrderId} & \textit{int} / \textit{nvarchar(36)} & PK / FK & Giao dịch thanh toán gắn với \textit{Orders\allowbreak (Id)}. \\ \hline
+\textit{ProviderOrderCode} / \textit{Amount} & \textit{bigint} / \textit{int} & -- & Mã đơn số nguyên trên payOS và số tiền giao dịch. \\ \hline
+\textit{QrCode} / \textit{PaidAt} & \textit{varchar(1000)} / \textit{datetime2(3)} & -- & Chuỗi VietQR để vẽ mã và thời điểm đã thanh toán. \\ \hline
 \multicolumn{4}{|l|}{\textbf{4. Bảng Vouchers (Mã giảm giá khuyến mãi)}} \\ \hline
 \textit{Id} / \textit{Code} & \textit{int} / \textit{varchar(30)} & PK / UQ & Định danh mã và chuỗi nhập thanh toán viết hoa duy nhất. \\ \hline
-\textit{DiscountType} / \textit{DiscountValue} & \textit{varchar(16)} / \textit{int} & -- & Kiểu giảm (\textit{Percent/Fixed}), mức giảm (\%) hoặc VNĐ kèm trần \textit{MaxDiscount}. \\ \hline
+\textit{DiscountType} / \textit{DiscountValue} & \textit{varchar(20)} / \textit{int} & -- & Kiểu giảm (\textit{Percent/Fixed}), mức giảm (\%) hoặc VNĐ kèm trần \textit{MaxDiscount}. \\ \hline
 \textit{UsageLimit} / \textit{UsedCount} & \textit{int} / \textit{int} & -- & Tổng lượt dùng tối đa; đếm tăng khi đặt và hoàn lại khi hủy đơn. \\ \hline
-\textit{RowVersion} & \textit{rowversion} & -- & Khóa lạc quan ngăn vượt quá \textit{UsageLimit} khi đặt đồng thời. \\ \hline
+\textit{RowVersion} & \textit{rowversion} & -- & Khóa lạc quan chống ghi đè khi sửa voucher; lượt dùng tăng bằng câu lệnh nguyên tử chỉ khi còn dưới \textit{UsageLimit}. \\ \hline
 \multicolumn{4}{|l|}{\textbf{5. Bảng Reviews (Đánh giá chất lượng món ăn)}} \\ \hline
-\textit{Id} / \textit{OrderId} / \textit{FoodId} & \textit{int} / \textit{varchar(36)} / \textit{int} & PK / UQ & Cặp \textit{UNIQUE(OrderId, FoodId)} đảm bảo mỗi món chỉ đánh giá 1 lần. \\ \hline
+\textit{Id} / \textit{OrderId} / \textit{FoodId} & \textit{int} / \textit{nvarchar(36)} / \textit{int} & PK / UQ & Cặp \textit{UNIQUE(OrderId, FoodId)} đảm bảo mỗi món chỉ đánh giá 1 lần. \\ \hline
 \textit{Rating} / \textit{IsHidden} & \textit{tinyint} / \textit{bit} & -- & Điểm sao 1--5; cờ ẩn khỏi công khai (không tính điểm trung bình). \\ \hline
-\textit{HiddenReason} / \textit{StaffReply} & \textit{nvarchar(300)} / \textit{nvarchar} & -- & Lý do ẩn bắt buộc khi kiểm duyệt và nội dung phản hồi của căn-tin. \\ \hline
+\textit{HiddenReason} / \textit{StaffReply} & \textit{nvarchar(300)} / \textit{nvarchar(500)} & -- & Lý do ẩn bắt buộc khi kiểm duyệt và nội dung phản hồi của căn-tin. \\ \hline
 \multicolumn{4}{|l|}{\textbf{6. Bảng Users (Hồ sơ người dùng và phân quyền)}} \\ \hline
-\textit{Id} / \textit{Email} & \textit{nvarchar(128)} / \textit{nvarchar} & PK & Khóa chính trùng khớp Firebase UID; địa chỉ thư đăng nhập. \\ \hline
-\textit{StudentCode} / \textit{Role} & \textit{varchar(32)} / \textit{varchar(16)} & UQ & Mã sinh viên duy nhất (filtered index); vai trò \textit{Student/Staff/Admin}. \\ \hline
+\textit{Id} / \textit{Email} & \textit{nvarchar(128)} / \textit{varchar(256)} & PK & Khóa chính trùng khớp Firebase UID; địa chỉ thư đăng nhập. \\ \hline
+\textit{StudentCode} / \textit{Role} & \textit{varchar(20)} / \textit{varchar(20)} & UQ & Mã sinh viên duy nhất (filtered index); vai trò \textit{Student/Staff/Admin}. \\ \hline
 \textit{IsActive} / \textit{LastLoginAt} & \textit{bit} / \textit{datetime2(3)} & -- & Trạng thái hoạt động (\textit{false} = bị khóa quyền gọi API); lần đăng nhập cuối. \\ \hline
 \multicolumn{4}{|l|}{\textbf{7. Bảng OrderStatusHistory và Notifications (Kiểm toán \& Thông báo)}} \\ \hline
 \textit{FromStatus} / \textit{ToStatus} & \textit{varchar(20)} / \textit{varchar(20)} & -- & Lưu dấu vết trạng thái trước/sau kèm \textit{ChangedByUserId} và ghi chú lý do. \\ \hline
-\textit{Type} / \textit{RefId} / \textit{IsRead} & \textit{varchar(24)} / \textit{varchar(64)} / \textit{bit} & -- & Phân loại thông báo (\textit{Order} / \textit{Review}), mã điều hướng màn hình và cờ đã đọc. \\
+\textit{Type} / \textit{RefId} / \textit{IsRead} & \textit{varchar(20)} / \textit{varchar(64)} / \textit{bit} & -- & Phân loại thông báo (\textit{OrderStatus}, \textit{Review}, \textit{Promotion}, \textit{System}), mã điều hướng màn hình và cờ đã đọc. \\
 \end{xltabular}}
 
 Ngoài ba cơ chế toàn vẹn bên dưới, bảng \textit{OrderItems} và \textit{OrderItemOptions} áp dụng thiết kế \textbf{chụp nguyên trạng dữ liệu (\textit{Denormalized Snapshot})}: sao chép trực tiếp tên món, đơn giá gốc, tên nhóm tùy chọn và phụ thu tại thời điểm đặt đơn thành công, giúp lịch sử hóa đơn và báo cáo doanh thu không bị sai lệch khi nhân viên căn-tin chỉnh sửa giá hoặc xóa mềm món trong tương lai.
 
 Để đảm bảo an toàn trong môi trường nhiều sinh viên đặt món cùng lúc vào giờ cao điểm, máy chủ áp dụng ba cơ chế kỹ thuật:
 \begin{itemize}
-  \item \textbf{Kiểm soát đồng thời lạc quan (\textit{RowVersion}):} Thực thể \textit{Food} và \textit{Order} gắn cột \textit{RowVersion} (\textit{byte[]}). Khi đặt món trừ suất tồn hoặc sửa thông tin món, câu lệnh SQL đối soát \textit{WHERE Id = @Id AND RowVersion = @Original}. Nếu phiên bản đã thay đổi bởi giao dịch khác, EF Core ném \textit{DbUpdateConcurrencyException} và bộ lọc trả về mã HTTP \textit{409 Conflict} để ứng dụng yêu cầu tải lại dữ liệu mới nhất.
-  \item \textbf{Cơ chế xóa mềm (\textit{Soft Delete}):} Các bảng danh mục và món ăn dùng cờ \textit{IsDeleted} kết hợp bộ lọc toàn cục \textit{HasQueryFilter(e => !e.IsDeleted)}, giúp ẩn món khỏi thực đơn mới nhưng vẫn giữ nguyên toàn vẹn lịch sử hóa đơn và báo cáo thống kê.
+  \item \textbf{Kiểm soát đồng thời lạc quan (\textit{RowVersion}):} Các bảng \textit{Foods}, \textit{Vouchers} và \textit{Orders} có cột \textit{RowVersion}. Khi cập nhật, EF Core đối chiếu \textit{WHERE Id = @Id AND RowVersion = @Original}; nếu bản ghi vừa bị người khác sửa, câu lệnh không cập nhật được dòng nào, EF Core ném \textit{DbUpdateConcurrencyException} và máy chủ trả HTTP \textit{409 CONCURRENCY\_CONFLICT} để ứng dụng hỏi người dùng tải lại dữ liệu mới nhất.
+  \item \textbf{Cơ chế xóa mềm (\textit{Soft Delete}):} Bảng \textit{Categories} và \textit{Foods} dùng cờ \textit{IsDeleted}; các truy vấn thực đơn lọc bỏ bản ghi đã xóa, còn hóa đơn và báo cáo thống kê cũ vẫn giữ nguyên.
   \item \textbf{Chuẩn hóa múi giờ lưu trữ UTC:} Toàn bộ trường thời gian dùng \textit{datetime2(3)} với bộ chuyển đổi \textit{UtcDateTimeConverter}, tuần tự hóa JSON kèm hậu tố \textit{``Z''}, và được lớp \textit{VnTime} trên Flutter quy đổi thống nhất sang giờ Việt Nam (UTC+7).
 \end{itemize}
 
@@ -338,61 +338,62 @@ Nhờ hai cơ chế trọng tâm là \textit{thuật toán gộp món trùng} qu
 
 \subsection{Cấu trúc cây dữ liệu thời gian thực Firebase và quy tắc bảo mật}
 
-Thay vì lồng ghép toàn bộ danh sách món ăn gây tốn băng thông di động mỗi lần cập nhật trạng thái, Firebase Realtime Database áp dụng cấu trúc cây JSON phẳng ở nhánh \textit{/orders/\{orderId\}} và \textit{/notifications/\{userId\}} (Listing~\ref{lst:firebase_tree}), chỉ truyền gói tin gọn nhẹ ($<300\text{ bytes}$). Chi tiết món ăn đã được lưu đệm trong SQLite hoặc truy vấn qua REST API khi cần.
+Firebase Realtime Database chỉ giữ bản sao gọn của đơn hàng để đẩy cập nhật tới thiết bị, gồm hai nhánh \textit{/orders/\{orderId\}} và \textit{/notifications/\{uid\}/n\{id\}} (Listing~\ref{lst:firebase_tree}). Giá trị trạng thái ghi dạng chuỗi \textit{camelCase}, thời gian dạng số mili-giây. Máy chủ xóa khỏi Firebase các đơn đã hoàn thành hoặc đã hủy quá 24 giờ để cây dữ liệu luôn gọn.
 
-\begin{lstlisting}[frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Cấu trúc cây JSON phẳng tại nhánh /orders trên Firebase Realtime Database}, label={lst:firebase_tree}]
-{
-  "orders": {
-    "f47ac10b-58cc-4372-a567-0e02b2c3d479": {
-      "orderCode": "A-012",
-      "pickupDate": "2026-11-29",
-      "status": "Cooking",
-      "paymentStatus": "Paid",
-      "studentId": "0023414143_DuyTuong",
-      "totalAmount": 45000,
-      "staffNote": "Dang chuan bi mon",
-      "updatedAt": 1764419400000
-    }
+\begin{lstlisting}[frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Một đơn hàng tại nhánh /orders trên Firebase Realtime Database (giá trị minh họa)}, label={lst:firebase_tree}]
+"orders": {
+  "<orderId>": {
+    "userId": "<uid sinh viên>",  "customerName": "Nguyen Van An",
+    "pickupCode": "001",           "status": "cooking",
+    "paymentMethod": "cash",       "paymentStatus": "pending",
+    "totalAmount": 41000,          "totalItems": 1,
+    "items": [ { "name": "Com ga xoi mo", "quantity": 1,
+                 "options": "Trung op la", "note": null } ],
+    "note": null, "cancelReason": null,
+    "pickupTime": null, "estimatedReadyAt": 1764419400000,
+    "createdAt": 1764418200000, "updatedAt": 1764418800000
   }
 }
 \end{lstlisting}
 
-Để chống giả mạo trạng thái đơn hoặc truy cập chéo dữ liệu giữa các sinh viên, tệp quy tắc bảo mật \textit{database.rules.json} (Listing~\ref{lst:firebase_rules}) thiết lập ba tầng phòng vệ: đánh chỉ mục \textit{.indexOn}, giới hạn quyền đọc theo \textit{auth.uid} hoặc vai trò \textit{Staff/Admin}, và khóa quyền ghi từ phía client (\textit{".write": false}) kèm kiểm tra kiểu dữ liệu hợp lệ (\textit{.validate}).
+Tệp quy tắc bảo mật \textit{firebase/database.rules.json} (Listing~\ref{lst:firebase_rules}) được trích nguyên văn dưới đây.
 
-\begin{lstlisting}[frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Tệp cấu hình quy tắc bảo mật Firebase Security Rules (database.rules.json)}, label={lst:firebase_rules}]
+\begin{lstlisting}[frame=single, backgroundcolor=\color{gray!5}, breaklines=true, caption={Quy tắc bảo mật Firebase Security Rules (database.rules.json)}, label={lst:firebase_rules}]
 {
   "rules": {
     "orders": {
-      ".indexOn": ["studentId", "pickupDate", "status"],
+      ".indexOn": ["userId", "status"],
+      ".read": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'admin'
+               || (query.orderByChild === 'userId' && query.equalTo === auth.uid))",
       "$orderId": {
-        ".read": "auth != null && (data.child('studentId').val() === auth.uid
-                  || auth.token.role === 'Staff' || auth.token.role === 'Admin')",
-        ".write": false,
-        "status": {
-          ".validate": "newData.isString() && (newData.val() === 'Pending'
-            || newData.val() === 'Confirmed' || newData.val() === 'Cooking'
-            || newData.val() === 'Ready' || newData.val() === 'Completed'
-            || newData.val() === 'Cancelled')"
-        },
-        "updatedAt": { ".validate": "newData.isNumber()" }
+        ".read": "auth != null && (data.child('userId').val() === auth.uid
+                 || auth.token.role === 'staff' || auth.token.role === 'admin')",
+        ".write": false
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".indexOn": ["createdAt"],
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
       }
     }
   }
 }
 \end{lstlisting}
 
-Cơ chế phân quyền trên \textit{database.rules.json} được thiết kế theo ba lớp bảo vệ phối hợp:
+Cơ chế phân quyền trên \textit{database.rules.json} gồm ba lớp:
 \begin{enumerate}
-  \item \textbf{Phân vùng quyền đọc (\textit{.read}):} Yêu cầu phiên đăng nhập hợp lệ (\textit{auth != null}); sinh viên chỉ đọc được nhánh \textit{/orders/\$orderId} có \textit{studentId === auth.uid} và nhánh thông báo riêng \textit{/notifications/\{userId\}}, trong khi tài khoản \textit{Staff/Admin} (xác thực qua Custom Claims) được phép đọc toàn bảng đơn trong ngày.
-  \item \textbf{Khóa quyền ghi một chiều (\textit{".write": false}):} Chặn toàn bộ thao tác ghi trực tiếp từ ứng dụng di động nhằm triệt tiêu nguy cơ giả mạo trạng thái đã thanh toán hoặc đổi trạng thái đơn trái phép; chỉ dịch vụ \textit{FirebaseDbService} và \textit{RealtimeSyncService} trên máy chủ ASP.NET Core sở hữu khóa Admin SDK mới được ghi dữ liệu sau khi giao dịch SQL Server thành công.
-  \item \textbf{Kiểm tra ràng buộc (\textit{.validate}) và chỉ mục (\textit{.indexOn}):} Giới hạn giá trị hợp lệ của trường \textit{status} trong 6 trạng thái quy định, ép \textit{updatedAt} là kiểu số nguyên, đồng thời lập chỉ mục \textit{studentId, pickupDate, status} để tối ưu truy vấn lọc bảng bếp.
+  \item \textbf{Quyền đọc theo người dùng:} sinh viên chỉ được truy vấn nhánh \textit{/orders} theo \textit{orderByChild('userId')} bằng đúng \textit{uid} của mình và chỉ đọc được đơn có \textit{userId} trùng \textit{auth.uid}; mỗi người chỉ đọc nhánh \textit{/notifications/\{uid\}} của mình.
+  \item \textbf{Quyền đọc theo vai trò:} tài khoản có thuộc tính \textit{role} là \textit{staff} hoặc \textit{admin} trong token (custom claims do máy chủ gán) được đọc toàn bộ nhánh \textit{/orders} để hiển thị bảng đơn.
+  \item \textbf{Khóa ghi từ ứng dụng (\textit{".write": false}):} ứng dụng không thể tự sửa trạng thái đơn hay trạng thái thanh toán; chỉ máy chủ ASP.NET Core dùng tài khoản dịch vụ Firebase mới ghi được, và chỉ sau khi giao dịch SQL Server thành công. Chỉ mục \textit{.indexOn} giúp truy vấn theo \textit{userId}, \textit{status}, \textit{createdAt} nhanh.
 \end{enumerate}
 
 \section{Mô hình hóa quy trình nghiệp vụ và biểu đồ động thái}
 
 \subsection{Biểu đồ máy trạng thái vòng đời đơn hàng}
 
-Đơn hàng tuân thủ máy trạng thái hữu hạn 6 trạng thái (\textit{Pending}, \textit{Confirmed}, \textit{Cooking}, \textit{Ready}, \textit{Completed}, \textit{Cancelled}) theo nguyên tắc xuôi chiều nghiêm ngặt: không cho phép chuyển ngược trạng thái và khóa quyền hủy từ sinh viên khi bếp đã chuyển sang \textit{Cooking} (Hình~\ref{fig:statemachine_don_hang} và Bảng~\ref{tab:state_matrix}).
+Đơn hàng tuân thủ máy trạng thái hữu hạn gồm 5 trạng thái (\textit{received}, \textit{cooking}, \textit{ready}, \textit{completed}, \textit{cancelled}) theo nguyên tắc xuôi chiều: mỗi lần chỉ được chuyển tới bước kế tiếp và không chuyển ngược (Hình~\ref{fig:statemachine_don_hang} và Bảng~\ref{tab:state_matrix}). Trạng thái thanh toán (\textit{pending}, \textit{paid}, \textit{refunded}, \textit{failed}) được theo dõi riêng, không làm thay đổi bước chế biến.
 
 \begin{figure}[!htbp]
   \centering
@@ -405,25 +406,24 @@ Cơ chế phân quyền trên \textit{database.rules.json} được thiết kế
 \begin{xltabular}{\textwidth}{|l|l|m{3.4cm}|L|}
 \caption{Ma trận kiểm soát chuyển dịch trạng thái đơn hàng} \label{tab:state_matrix} \\
 \hline
-\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra an toàn (\textit{Guards})} \\
+\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra (\textit{Guards})} \\
 \hline
 \endfirsthead
 \multicolumn{4}{c}{\textit{(Tiếp theo Bảng \thetable)}} \\
 \hline
-\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra an toàn (\textit{Guards})} \\
+\textbf{Trạng thái gốc} & \textbf{Trạng thái đích} & \textbf{Tác nhân kích hoạt} & \textbf{Điều kiện kiểm tra (\textit{Guards})} \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-{[}Bắt đầu{]} & \textit{Pending} & Sinh viên & Giỏ hàng hợp lệ, qua kiểm tra tồn kho lạc quan \textit{RowVersion}. \\ \hline
-\textit{Pending} & \textit{Confirmed} & payOS / Nhân viên & Nhận Webhook thanh toán hợp lệ (HMAC) hoặc thu tiền mặt tại quầy. \\ \hline
-\textit{Pending} & \textit{Cancelled} & Hệ thống / Sinh viên & Quá hạn 15 phút quét mã QR hoặc sinh viên hủy trước khi thanh toán. \\ \hline
-\textit{Confirmed} & \textit{Cooking} & Nhân viên bếp & Bấm ``Bắt đầu nấu'' trên bảng điều phối Kanban. \\ \hline
-\textit{Confirmed} & \textit{Cancelled} & Nhân viên / Quản trị & Hết nguyên liệu đột xuất; bắt buộc nhập lý do hủy đơn. \\ \hline
-\textit{Cooking} & \textit{Ready} & Nhân viên bếp & Bấm ``Nấu xong'' $\rightarrow$ phát tín hiệu Firebase mời sinh viên nhận món. \\ \hline
-\textit{Ready} & \textit{Completed} & Nhân viên quầy & Đối chiếu đúng mã nhận món và xác nhận giao hàng hoàn tất. \\
+{[}Bắt đầu{]} & \textit{received} & Sinh viên & Căn-tin đang mở cửa; giỏ hợp lệ qua báo giá; sinh viên có dưới 3 đơn đang xử lý; món còn suất trong ngày. \\ \hline
+\textit{received} & \textit{cooking} & Nhân viên & Bấm ``Bắt đầu nấu''; đơn chuyển khoản phải đã thanh toán (nếu chưa: lỗi 422 \textit{PAYMENT\_REQUIRED}). \\ \hline
+\textit{cooking} & \textit{ready} & Nhân viên & Bấm ``Xong -- mời nhận''; máy chủ gửi thông báo cho sinh viên. \\ \hline
+\textit{ready} & \textit{completed} & Nhân viên & Đối chiếu mã nhận món, bấm ``Đã giao món''; đơn tiền mặt tự ghi đã thanh toán. \\ \hline
+\textit{received} & \textit{cancelled} & Sinh viên / Nhân viên / Hệ thống & Sinh viên hủy đơn của mình hoặc nhân viên hủy (kèm lý do); hệ thống tự hủy đơn chuyển khoản quá 15 phút chưa trả. \\ \hline
+\textit{cooking} & \textit{cancelled} & Nhân viên / Quản trị & Hết nguyên liệu đột xuất; bắt buộc nhập lý do hủy. \\
 \end{xltabular}}
 
 \subsection{Các biểu đồ tuần tự trọng yếu}
@@ -447,17 +447,17 @@ Hình~\ref{fig:sequence_auth} mô tả chu trình đăng nhập khép kín qua 6
   \label{fig:sequence_auth}
 \end{figure}
 
-Về xử lý ngoại lệ trên luồng xác thực, khi máy chủ trả về mã HTTP \textit{401 Unauthorized} do hết hạn token, lớp \textit{ApiClient} phát sự kiện vào stream \textit{authErrors} để \textit{AuthProvider} chủ động gọi làm mới token từ Firebase (\textit{idToken(forceRefresh: true)}); trường hợp nhận mã \textit{403 ACCOUNT\_LOCKED}, hệ thống lập tức đăng xuất và hiển thị màn hình thông báo tài khoản bị khóa nhằm ngăn chặn truy cập trái phép.
+Về xử lý ngoại lệ trên luồng xác thực, lớp \textit{ApiClient} lấy \textit{ID token} mới từ Firebase trước mỗi yêu cầu (SDK tự làm mới token sắp hết hạn). Nếu máy chủ vẫn trả về \textit{401 Unauthorized}, \textit{ApiClient} phát sự kiện vào stream \textit{authErrors} và \textit{AuthProvider} đăng xuất người dùng; nếu nhận mã \textit{403 ACCOUNT\_LOCKED}, ứng dụng chuyển sang màn hình thông báo tài khoản bị khóa.
 
 \subsubsection{Luồng đặt món an toàn và thanh toán VietQR qua cổng payOS}
 
 Hình~\ref{fig:sequence_order_payment} mô hình hóa luồng đặt món an toàn chống trùng lặp và xác nhận thanh toán tự động:
 \begin{enumerate}
   \item Trước khi gửi \textit{POST /api/orders}, ứng dụng sinh mã \textit{Idempotency-Key} (UUIDv4) gắn vào tiêu đề HTTP.
-  \item Máy chủ kiểm tra \textit{Idempotency-Key} để trả lại đơn cũ nếu mạng bị bấm lặp; nếu mới, hệ thống kiểm tra tồn kho lạc quan (\textit{RowVersion}), lưu đơn \textit{Pending} vào SQL Server và gọi SDK payOS tạo mã VietQR.
-  \item \textit{PaymentScreen} hiển thị mã QR động kèm bộ đếm ngược 15 phút và mở luồng lắng nghe WebSocket trên Firebase RTDB.
-  \item Sau khi sinh viên quét mã chuyển khoản trên ứng dụng ngân hàng, payOS gửi Webhook chứa chữ ký HMAC-SHA256 về máy chủ backend.
-  \item Máy chủ xác thực chữ ký, cập nhật \textit{PaymentStatus = Paid} / \textit{Status = Confirmed} trong SQL Server và ghi sự kiện sang Firebase RTDB để giao diện điện thoại tự động chuyển sang màn hình đặt hàng thành công.
+  \item Máy chủ kiểm tra \textit{Idempotency-Key} để trả lại đơn cũ nếu yêu cầu bị gửi lặp; nếu là yêu cầu mới, máy chủ tính lại giá, kiểm tra suất còn lại và voucher, lưu đơn ở trạng thái \textit{received} với \textit{paymentStatus = pending} vào SQL Server và gọi payOS tạo liên kết thanh toán kèm chuỗi VietQR.
+  \item \textit{PaymentScreen} hiển thị mã QR kèm bộ đếm ngược 15 phút và lắng nghe nút \textit{/orders/\{orderId\}} trên Firebase RTDB.
+  \item Sau khi sinh viên chuyển khoản, payOS gọi webhook có chữ ký về máy chủ; trong mạng nội bộ không nhận được webhook, tác vụ nền của máy chủ hỏi payOS mỗi 10 giây.
+  \item Máy chủ xác thực chữ ký, cập nhật \textit{paymentStatus = paid} trong SQL Server (đơn vẫn ở bước \textit{received} chờ bếp nấu) và ghi thay đổi lên Firebase RTDB; màn hình thanh toán tự đóng và chuyển sang màn theo dõi đơn.
 \end{enumerate}
 
 \begin{figure}[!htbp]
@@ -467,16 +467,16 @@ Hình~\ref{fig:sequence_order_payment} mô hình hóa luồng đặt món an to�
   \label{fig:sequence_order_payment}
 \end{figure}
 
-Nhằm bảo đảm giao dịch không bị treo khi chạy trong môi trường mạng LAN không mở cổng Webhook công khai hoặc khi mất kết nối tạm thời, \textit{PaymentScreen} kết hợp đồng hồ đếm ngược 15 phút với bộ thăm dò dự phòng mỗi 15 giây (\textit{Timer.periodic}) và nút đối soát thủ công gọi \textit{POST /api/orders/\{id\}/payment/sync}. Nếu hết 15 phút mà đơn chưa được thanh toán, tác vụ nền máy chủ tự động chuyển đơn sang \textit{Cancelled} và hoàn lại suất tồn món ăn cùng lượt dùng mã giảm giá (\textit{UsedCount}).
+Nhằm bảo đảm giao dịch không bị treo khi chạy trong môi trường mạng LAN không mở cổng Webhook công khai hoặc khi mất kết nối tạm thời, \textit{PaymentScreen} kết hợp đồng hồ đếm ngược 15 phút với bộ thăm dò dự phòng mỗi 15 giây (\textit{Timer.periodic}) và nút đối soát thủ công gọi \textit{POST /api/orders/\{id\}/payment/sync}. Nếu hết 15 phút mà đơn chưa được thanh toán, tác vụ nền máy chủ tự động chuyển đơn sang \textit{cancelled} và hoàn lại suất tồn món ăn cùng lượt dùng mã giảm giá (\textit{UsedCount}).
 
 \subsubsection{Luồng điều phối chế biến và đồng bộ trạng thái thời gian thực}
 
 Hình~\ref{fig:sequence_kitchen_sync} trình bày luồng đồng bộ hai chiều giữa bếp và khách hàng:
 \begin{enumerate}
-  \item Đơn hàng đã xác nhận tự động xuất hiện trên bảng Kanban của nhân viên qua luồng lắng nghe \textit{watchBoard()}.
-  \item Đầu bếp chạm nút chuyển trạng thái (\textit{Confirmed $\rightarrow$ Cooking $\rightarrow$ Ready $\rightarrow$ Completed}); yêu cầu đi qua \textit{PATCH /api/orders/\{id\}/status} để máy chủ kiểm tra ràng buộc và ghi vết lịch sử.
-  \item Máy chủ cập nhật đồng thời nút đơn hàng trên Firebase RTDB và phát thông báo người dùng.
-  \item Thiết bị sinh viên nhận cập nhật tức thì dưới 100 ms để đổi màu thanh tiến trình, báo sẵn sàng nhận món và khi kết thúc (\textit{Completed}), \textit{OrderDao} ghi bản sao hóa đơn vào SQLite cục bộ.
+  \item Đơn mới tự xuất hiện ở cột ``Đã nhận'' trên bảng đơn của nhân viên qua luồng lắng nghe \textit{watchBoard()}.
+  \item Nhân viên bấm chuyển bước (\textit{received $\rightarrow$ cooking $\rightarrow$ ready $\rightarrow$ completed}); ứng dụng gửi \textit{PATCH /api/orders/\{id\}/status} để máy chủ kiểm tra quyền, bước kế tiếp hợp lệ và \textit{RowVersion}, rồi lưu SQL Server cùng lịch sử trạng thái.
+  \item Máy chủ ghi trạng thái mới lên nút đơn hàng trên Firebase RTDB và tạo thông báo cho sinh viên khi món sẵn sàng.
+  \item Ứng dụng sinh viên đang nghe \textit{watchOrder()} qua \textit{StreamBuilder} nên vẽ lại ngay bước mới, đồng thời \textit{OrderDao} cập nhật trạng thái hóa đơn trong SQLite.
 \end{enumerate}
 
 \begin{figure}[!htbp]
@@ -518,7 +518,7 @@ Công thái học chạm & \textit{kMinTapTarget}, \textit{AppDurations} & $48\t
 
 \subsection{Chiến lược bố cục thích ứng đa kích thước màn hình}
 
-Qua lớp \textit{Breakpoints} và khung điều hướng \textit{ResponsiveShell} (minh họa chi tiết ở Chương 3), ứng dụng tự động tái cấu trúc bố cục theo ba ngưỡng bề rộng khả dụng nhận từ \textit{LayoutBuilder} như Bảng~\ref{tab:responsive_matrix}. Bên cạnh đó, trên màn hình lớn ($\ge 600\text{ dp}$), các biểu mẫu và chi tiết hóa đơn được bọc trong widget \textit{MaxWidthBox} ($720\text{ dp}$) để giữ dòng chữ ngắn gọn dễ đọc thay vì kéo dài hết bề ngang máy tính bảng. Thang đo chữ cũng được chuẩn hóa theo bốn cấp (\textit{Headline 20--24sp}, \textit{Subhead 16--18sp}, \textit{Body 14sp}, \textit{Label 11--12sp}) và đặt các nút hành động chính trong vùng ngón tay cái ($1/3$ phía dưới màn hình).
+Qua lớp \textit{Breakpoints} và khung điều hướng \textit{ResponsiveShell} (minh họa chi tiết ở Chương 3), ứng dụng tự động tái cấu trúc bố cục theo ba ngưỡng bề rộng khả dụng nhận từ \textit{LayoutBuilder} như Bảng~\ref{tab:responsive_matrix}. Bên cạnh đó, trên màn hình lớn ($\ge 600\text{ dp}$), các biểu mẫu và chi tiết hóa đơn được bọc trong widget \textit{MaxWidthBox} ($720\text{ dp}$) để giữ dòng chữ ngắn gọn dễ đọc thay vì kéo dài hết bề ngang máy tính bảng. Các nút hành động chính (Thêm vào giỏ, Đặt món, Thanh toán) đặt ở thanh cố định phía dưới màn hình, trong vùng ngón tay cái dễ chạm.
 
 {\renewcommand{\arraystretch}{1.15}
 \begin{xltabular}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}m{3.1cm}|>{\raggedright\arraybackslash}m{3.6cm}|>{\raggedright\arraybackslash}m{3.8cm}|L|}
@@ -538,7 +538,7 @@ Qua lớp \textit{Breakpoints} và khung điều hướng \textit{ResponsiveShel
 \endlastfoot
 Thanh điều hướng & \textit{NavigationBar} cạnh đáy & \textit{NavigationRail} thu gọn bên trái & \textit{NavigationRail} mở rộng có nhãn ($\ge 220\text{ dp}$) \\ \hline
 Lưới món ăn & 2 cột dọc & 3 cột & 4 đến 5 cột dàn ngang \\ \hline
-Bảng điều phối bếp & 3 tab chuyển đổi & Lưới 2 cột thẻ đơn & 3 cột Kanban đặt cạnh nhau (\textit{Side-by-side}) \\ \hline
+Bảng điều phối bếp & 3 tab chuyển đổi & 3 tab (từ $900\text{ dp}$: 3 cột) & 3 cột Kanban đặt cạnh nhau (\textit{Side-by-side}) \\ \hline
 Chi tiết \& Thống kê & 1 cột (xoay ngang tách 2 cột) & Bọc trong \textit{MaxWidthBox} ($720\text{ dp}$) & 4 thẻ KPI một hàng, 2 cột biểu đồ song song \\
 \end{xltabular}}
 
@@ -547,8 +547,8 @@ Chi tiết \& Thống kê & 1 cột (xoay ngang tách 2 cột) & Bọc trong \te
 Luồng điều hướng toàn hệ thống được thể hiện tại Hình~\ref{fig:navigation_graph}, khởi đầu từ cổng \textit{AuthGate} kiểm tra phiên Firebase và trạng thái hồ sơ máy chủ để phân tách rạch ròi ba nhánh giao diện:
 \begin{itemize}
   \item \textbf{Nhánh Xác thực:} Gồm Đăng nhập, Đăng ký, Quên mật khẩu, Cài đặt địa chỉ máy chủ (\textit{ServerSettingsScreen}) và Hoàn thiện hồ sơ lần đầu (\textit{CompleteProfileScreen}).
-  \item \textbf{Nhánh Sinh viên (\textit{HomeShell}):} Bốn tab chính (Thực đơn, Giỏ hàng, Đơn hàng, Tài khoản) mở ra các tuyến đường động an toàn kiểu qua \textit{onGenerateRoute} gồm Chi tiết món (\textit{/food}), Thanh toán VietQR (\textit{/payment}), Đặt hàng thành công (\textit{/order-placed}), Theo dõi đơn thời gian thực (\textit{/order}) và Đánh giá món (\textit{/order/review}).
-  \item \textbf{Nhánh Nhân viên \& Quản trị (\textit{StaffShell}):} Tập trung vào Bảng điều phối bếp Kanban, Trung tâm quản trị (\textit{ManageHubScreen}: quản lý món, danh mục, voucher, kiểm duyệt đánh giá, tài khoản người dùng) và Màn hình thống kê doanh thu.
+  \item \textbf{Nhánh Sinh viên (\textit{HomeShell}):} Năm tab chính (Thực đơn, Giỏ hàng, Đơn hàng, Thông báo, Tài khoản) mở ra các tuyến đường động an toàn kiểu qua \textit{onGenerateRoute} gồm Chi tiết món (\textit{/food}), Thanh toán VietQR (\textit{/payment}), Đặt hàng thành công (\textit{/order-placed}), Theo dõi đơn thời gian thực (\textit{/order}) và Đánh giá món (\textit{/order/review}).
+  \item \textbf{Nhánh Nhân viên \& Quản trị (\textit{StaffShell}):} Gồm Bảng đơn (\textit{OrderBoardScreen}), Trung tâm quản lý (\textit{ManageHubScreen}: thực đơn, danh mục, voucher, kiểm duyệt đánh giá), Thống kê doanh thu (\textit{StatsScreen}) và, riêng quản trị viên, Quản lý người dùng (\textit{UsersScreen}).
 \end{itemize}
 
 \begin{figure}[!htbp]
@@ -601,7 +601,7 @@ Mọi phản hồi lỗi nghiệp vụ chuẩn hóa theo IETF RFC 9457 (\textit{
 \endlastfoot
 200 / 201 & Thành công / Tạo mới & -- & Phản hồi dữ liệu hoặc tài nguyên mới (hoặc đơn cũ qua Idempotency). \\ \hline
 400 & Sai cú pháp & \textit{VALIDATION\_ERROR} & Hiển thị lỗi tương ứng dưới từng ô nhập theo trường \textit{errors}. \\ \hline
-401 & Chưa xác thực & \textit{UNAUTHORIZED} & Thiếu hoặc hết hạn ID Token; client tự động làm mới token. \\ \hline
+401 & Chưa xác thực & \textit{UNAUTHORIZED} & Thiếu hoặc hết hạn ID Token; ứng dụng đăng xuất và yêu cầu đăng nhập lại. \\ \hline
 403 & Cấm truy cập & \textit{FORBIDDEN}, \textit{ACCOUNT\_\allowbreak LOCKED} & Sai vai trò hoặc tài khoản bị khóa; chuyển màn hình thông báo. \\ \hline
 404 & Không tìm thấy & \textit{NOT\_FOUND}, \textit{PROFILE\_\allowbreak NOT\_\allowbreak FOUND} & Tài nguyên không tồn tại hoặc chuyển hướng bổ sung hồ sơ mới. \\ \hline
 409 & Xung đột dữ liệu & \textit{CONCURRENCY\_\allowbreak CONFLICT} & Sai lệch \textit{RowVersion}; nhắc người dùng tải lại dữ liệu mới nhất. \\ \hline
@@ -646,4 +646,4 @@ Thống kê \& Tương tác & \textit{/api/stats/*}; \textit{/api/orders/\{id\}/
 
 \section{Kết luận chương}
 
-Chương 2 đã hoàn thiện phân tích yêu cầu và thiết kế kiến trúc kỹ thuật cho hệ thống \textit{Smart Campus Canteen}: đặc tả 9 nhóm chức năng phân quyền RBAC, kiến trúc đa tầng và mô hình phân lớp Flutter rõ ràng, lược đồ dữ liệu phối hợp giữa SQL Server (14 bảng), SQLite ngoại tuyến (6 bảng) và cây JSON phẳng Firebase, máy trạng thái 6 pha cùng 3 biểu đồ tuần tự nghiệp vụ, quy chuẩn giao diện thích ứng Material Design 3 và hệ thống REST API chuẩn RFC 9457. Đây là bản thiết kế chi tiết làm cơ sở trực tiếp cho quá trình cài đặt mã nguồn và kiểm thử ở Chương 3.
+Chương 2 đã hoàn thiện phân tích yêu cầu và thiết kế kiến trúc kỹ thuật cho hệ thống \textit{Smart Campus Canteen}: đặc tả 9 nhóm chức năng phân quyền RBAC, kiến trúc đa tầng và mô hình phân lớp Flutter rõ ràng, lược đồ dữ liệu phối hợp giữa SQL Server (14 bảng), SQLite ngoại tuyến (6 bảng) và cây JSON phẳng Firebase, máy trạng thái 5 trạng thái cùng 3 biểu đồ tuần tự nghiệp vụ, quy chuẩn giao diện thích ứng Material Design 3 và hệ thống REST API chuẩn RFC 9457. Đây là bản thiết kế chi tiết làm cơ sở trực tiếp cho quá trình cài đặt mã nguồn và kiểm thử ở Chương 3.

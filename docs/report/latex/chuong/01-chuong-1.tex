@@ -167,7 +167,7 @@ Hệ thống tích hợp bộ dịch vụ Google Firebase~\cite{firebase_auth_do
 
 \subsection{Cơ sở dữ liệu thời gian thực Firebase Realtime Database}
 
-Firebase Realtime Database (RTDB) duy trì kết nối WebSocket hai chiều thường trực theo cấu trúc cây JSON phẳng ở hai nhánh \textit{/orders/\{orderId\}} và \textit{/notifications/\{userId\}}. Hệ thống áp dụng nguyên tắc bảo mật ghi một chiều trong \textit{database.rules.json}: thiết lập \textit{".write": false} trên toàn cây để chặn client tự ý sửa trạng thái đơn hoặc trạng thái thanh toán; chỉ máy chủ ASP.NET Core được quyền ghi qua Admin SDK. Sinh viên chỉ được phép đọc các đơn hàng có \textit{studentId} trùng \textit{auth.uid}, còn nhân viên và quản trị viên được đọc toàn bộ bảng điều phối. Kết hợp bộ đệm đĩa 10 MB (\textit{setPersistenceEnabled(true)}) và toán tử \textit{yield*}, giao diện \textit{StreamBuilder} cập nhật tức thì dưới 100 ms và giải phóng kết nối sạch sẽ khi thoát màn hình.
+Firebase Realtime Database (RTDB) duy trì kết nối WebSocket hai chiều thường trực theo cấu trúc cây JSON phẳng ở hai nhánh \textit{/orders/\{orderId\}} và \textit{/notifications/\{userId\}}. Hệ thống áp dụng nguyên tắc bảo mật ghi một chiều trong \textit{database.rules.json}: thiết lập \textit{".write": false} trên toàn cây để chặn client tự ý sửa trạng thái đơn hoặc trạng thái thanh toán; chỉ máy chủ ASP.NET Core được quyền ghi qua Admin SDK. Sinh viên chỉ được phép đọc các đơn hàng có \textit{userId} trùng \textit{auth.uid}, còn nhân viên và quản trị viên được đọc toàn bộ bảng điều phối. Kết hợp bộ đệm đĩa 10 MB (\textit{setPersistenceEnabled(true)}) và toán tử \textit{yield*}, giao diện \textit{StreamBuilder} cập nhật ngay khi dữ liệu thay đổi và giải phóng kết nối sạch sẽ khi thoát màn hình.
 
 \section{Dịch vụ web RESTful và giao tiếp mạng bất đồng bộ}
 
@@ -185,20 +185,20 @@ Toàn bộ phản hồi lỗi tuân thủ đặc tả IETF RFC 9457 (\textit{app
 
 \subsection{Xác thực Bearer Token và quản lý trạng thái với FutureBuilder}
 
-Lớp \textit{ApiClient} (\textit{api\_client.dart}) là cổng HTTP duy nhất của ứng dụng di động: tự động lấy token từ \textit{TokenProvider} gắn vào \textit{Authorization: Bearer <token>}, đặt timeout 15 giây, giải mã bằng \textit{jsonDecode}, ánh xạ lỗi RFC 9457 thành \textit{ApiException} và phát tín hiệu lỗi xác thực (\textit{401}, khóa tài khoản, thiếu hồ sơ) qua broadcast stream \textit{authErrors} để \textit{AuthProvider} xử lý tập trung. Trên giao diện, widget dùng chung \textit{AsyncValueView<T>} bao bọc \textit{FutureBuilder} để quản lý thống nhất các trạng thái mạng: đang chờ tải (\textit{SkeletonList}), lỗi có nút Thử lại (\textit{ErrorView}), dữ liệu rỗng (\textit{EmptyState}) và hiển thị dữ liệu.
+Lớp \textit{ApiClient} (\textit{api\_client.dart}) là cổng HTTP duy nhất của ứng dụng di động: tự động lấy token từ \textit{TokenProvider} gắn vào \textit{Authorization: Bearer <token>}, đặt thời gian chờ tối đa 20 giây, giải mã bằng \textit{jsonDecode}, ánh xạ lỗi RFC 9457 thành \textit{ApiException} và phát tín hiệu lỗi xác thực (\textit{401}, khóa tài khoản, thiếu hồ sơ) qua broadcast stream \textit{authErrors} để \textit{AuthProvider} xử lý tập trung. Trên giao diện, widget dùng chung \textit{AsyncValueView<T>} bao bọc \textit{FutureBuilder} để quản lý thống nhất các trạng thái mạng: đang chờ tải (\textit{SkeletonList}), lỗi có nút Thử lại (\textit{ErrorView}), dữ liệu rỗng (\textit{EmptyState}) và hiển thị dữ liệu.
 
 \section{Công nghệ phía máy chủ và tích hợp thanh toán số}
 
 \subsection{Nền tảng ASP.NET Core Web API, Entity Framework Core và SQL Server}
 
-Máy chủ phụ trợ phát triển trên .NET 10 LTS theo kiến trúc phân lớp Controllers -- Services -- Data cùng bộ chứa tiêm phụ thuộc (DI) tích hợp sẵn và nguồn thời gian trừu tượng \textit{TimeProvider} giúp kiểm thử độc lập các kịch bản hết hạn voucher hay chuyển ngày~\cite{mslearn_aspnet}. Tầng dữ liệu dùng Entity Framework Core 10 tiếp cận Code-First ánh xạ 14 bảng trên Microsoft SQL Server~\cite{mslearn_efcore} (\textit{Users}; nhóm thực đơn \textit{Categories, Foods, FoodOptionGroups, FoodOptions, Favorites}; khuyến mãi \textit{Vouchers}; đơn hàng \textit{Orders, OrderItems, OrderItemOptions, OrderStatusHistory, Payments}; tương tác \textit{Reviews, Notifications}). Hệ thống cài đặt chuẩn hóa thời gian UTC (\textit{datetime2(3)} và \textit{UtcDateTimeConverter}), xóa mềm toàn cục (\textit{HasQueryFilter}) và kiểm soát đồng thời lạc quan bằng cột \textit{RowVersion} (\textit{byte[]}) nhằm ngăn bán âm suất tồn khi nhiều sinh viên đặt cùng lúc (trả HTTP 409 Conflict).
+Máy chủ phụ trợ phát triển trên .NET 10 LTS theo kiến trúc phân lớp Controllers -- Services -- Data cùng bộ chứa tiêm phụ thuộc (DI) tích hợp sẵn và nguồn thời gian trừu tượng \textit{TimeProvider} giúp kiểm thử độc lập các kịch bản hết hạn voucher hay chuyển ngày~\cite{mslearn_aspnet}. Tầng dữ liệu dùng Entity Framework Core 10 tiếp cận Code-First ánh xạ 14 bảng trên Microsoft SQL Server~\cite{mslearn_efcore} (\textit{Users}; nhóm thực đơn \textit{Categories, Foods, FoodOptionGroups, FoodOptions, Favorites}; khuyến mãi \textit{Vouchers}; đơn hàng \textit{Orders, OrderItems, OrderItemOptions, OrderStatusHistory, Payments}; tương tác \textit{Reviews, Notifications}). Hệ thống chuẩn hóa thời gian theo UTC (\textit{datetime2(3)}), xóa mềm món ăn và danh mục bằng cờ \textit{IsDeleted}, và kiểm soát đồng thời lạc quan bằng cột \textit{RowVersion} trên các bảng \textit{Foods}, \textit{Vouchers}, \textit{Orders} để chặn ghi đè khi hai người cùng sửa (trả HTTP 409 Conflict).
 
 \subsection{Cổng thanh toán payOS và chuẩn VietQR}
 
 Hệ thống tích hợp cổng thanh toán payOS (SDK 2.x) qua lớp \textit{PayOsGateway} để tạo liên kết giao dịch và hiển thị mã chuyển khoản VietQR chuẩn quốc gia NAPAS 247 tương thích hầu hết ứng dụng ngân hàng tại Việt Nam~\cite{payos_docs}. Để đảm bảo không bỏ sót giao dịch ngay cả khi vận hành trong mạng nội bộ không mở cổng công khai, luồng xác nhận thanh toán phối hợp hai lớp cơ chế song song:
 \begin{enumerate}
   \item \textbf{Kênh bất đồng bộ thời gian thực (Webhook + Firebase):} Tính toàn vẹn của yêu cầu tạo liên kết và gói tin Webhook xác nhận thanh toán được kiểm chứng bằng chữ ký số HMAC-SHA256 từ khóa bí mật (\textit{ChecksumKey}). Khi nhận Webhook hợp lệ, máy chủ cập nhật trạng thái đơn sang đã thanh toán và đẩy sự kiện tức thì lên Firebase RTDB để màn hình \textit{PaymentScreen} chuyển trạng thái ngay lập tức.
-  \item \textbf{Kênh dự phòng đối soát chủ động:} Trên ứng dụng di động, \textit{PaymentScreen} thiết lập bộ đếm chu kỳ (\textit{Timer.periodic}, mặc định 15 giây) gọi lại máy chủ kết hợp nút đối soát chủ động (\textit{payment/sync}), bảo đảm cập nhật kịp thời khi kết nối Firebase bị gián đoạn tạm thời hoặc khi trình diễn trên mạng LAN nội bộ.
+  \item \textbf{Kênh dự phòng đối soát chủ động:} Máy chủ chạy tác vụ nền hỏi payOS trạng thái các giao dịch đang chờ mỗi 10 giây; trên ứng dụng, \textit{PaymentScreen} hỏi lại máy chủ mỗi 15 giây (\textit{Timer.periodic}) và có nút đối soát chủ động (\textit{payment/sync}). Nhờ vậy giao dịch vẫn được xác nhận khi chạy trong mạng LAN nội bộ, nơi payOS không gọi được webhook vào máy chủ.
 \end{enumerate}
 
 Bảng~\ref{tab:so_sanh_luu_tru_c1} tổng hợp vai trò phối hợp của ba tầng lưu trữ dữ liệu trong hệ sinh thái.
@@ -213,7 +213,7 @@ Bảng~\ref{tab:so_sanh_luu_tru_c1} tổng hợp vai trò phối hợp của ba 
 \textbf{Nền tảng lưu trữ} & \textbf{Phạm vi dữ liệu} & \textbf{Vai trò và ưu điểm kỹ thuật} \\ \hline
 SQL Server (EF Core) & 14 bảng nghiệp vụ lõi & Nguồn chân lý duy nhất; đảm bảo giao dịch ACID, khóa lạc quan \textit{RowVersion} và thống kê doanh thu. \\ \hline
 SQLite (\textit{sqflite}) & 6 bảng cục bộ trên máy & Lưu giỏ hàng theo \textit{userId}, lịch sử tìm kiếm và hóa đơn ngoại tuyến khi mất sóng Wi-Fi/4G. \\ \hline
-Firebase RTDB & Cây JSON phẳng \textit{/orders}, \textit{/notifications} & Kênh đẩy sự kiện WebSocket độ trễ $<100\text{ ms}$; chỉ Backend có quyền ghi qua Admin SDK. \\ \hline
+Firebase RTDB & Cây JSON phẳng \textit{/orders}, \textit{/notifications} & Kênh đẩy sự kiện thay đổi tới thiết bị; chỉ Backend có quyền ghi qua Admin SDK. \\ \hline
 \end{tabularx}
 \end{table}}
 

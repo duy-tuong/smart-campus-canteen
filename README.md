@@ -6,6 +6,8 @@
 
 **Hồ sơ nộp bài** (báo cáo PDF, slide, APK, ảnh chụp màn hình): xem [docs/README.md](docs/README.md).
 
+**Video demo:** https://go.screenpal.com/watch/cOlXIZnayUU
+
 Sinh viên xem thực đơn, đặt món trước và theo dõi trạng thái chế biến theo thời gian thực (Đã nhận → Đang nấu → Mời nhận món). Nhân viên căn-tin cập nhật trạng thái đơn và quản lý thực đơn.
 
 ## Kiến trúc

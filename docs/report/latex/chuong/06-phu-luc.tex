@@ -28,14 +28,15 @@ Hệ điều hành & Windows 10/11, macOS 13+, Ubuntu 22.04+ & Hỗ trợ ảo h
 .NET SDK & Phiên bản 10.0+ & Biên dịch dịch vụ Web API (\textit{backend/src/CanteenApi}). \\ \hline
 CSDL & SQL Server 2022 hoặc LocalDB & Lưu trữ 14 bảng quan hệ nghiệp vụ chính. \\ \hline
 Flutter / Dart SDK & Flutter 3.44+ / Dart 3.12+ & Biên dịch ứng dụng di động đa nền tảng. \\ \hline
-Android Studio / Git & Ladybug 2024.2+ (API 34) / Git 2.40+ & Cung cấp Android SDK, máy ảo Pixel 7 và quản lý mã nguồn. \\ \hline
+Android Studio / Git & Bản hiện hành & Cung cấp Android SDK, máy ảo Pixel 7 và quản lý mã nguồn. \\ \hline
+MiKTeX & XeLaTeX + Biber & Chỉ cần khi biên dịch lại báo cáo. \\ \hline
 \end{tabularx}
 \end{table}}
 
 \subsection*{A.2. Khởi chạy máy chủ Backend, Firebase Secrets và Tường lửa LAN}
 
 \begin{enumerate}
-  \item \textbf{Chuỗi kết nối SQL Server:} Cấu hình \textit{DefaultConnection} trong \textit{backend/src/CanteenApi/appsettings.Development.json} trỏ tới \textit{(localdb)\textbackslash{}mssqllocaldb} (CSDL \textit{SmartCanteenDb}).
+  \item \textbf{Chuỗi kết nối SQL Server:} Khóa \textit{ConnectionStrings:CanteenDb} trong \textit{backend/src/CanteenApi/appsettings.Development.json} mặc định trỏ tới \textit{Server=localhost} (đăng nhập Windows, CSDL \textit{SmartCanteenDb}); máy dùng SQL Express hoặc LocalDB thì ghi đè bằng \textit{dotnet user-secrets}.
   \item \textbf{Biến bảo mật Firebase (\textit{User Secrets}):} Chạy trong thư mục \textit{backend/src/CanteenApi}:
   \begin{quote}\raggedright\small
     \textit{dotnet user-secrets set "Firebase:ProjectId"\ \ "<YOUR\_PROJECT\_ID>"} \\
@@ -43,7 +44,7 @@ Android Studio / Git & Ladybug 2024.2+ (API 34) / Git 2.40+ & Cung cấp Android
     \textit{dotnet user-secrets set "Firebase:CredentialPath"\ \ "path/to/service-account.json"} \\
     \textit{dotnet user-secrets set "Firebase:WebApiKey"\ \ "<YOUR\_WEB\_API\_KEY>"}
   \end{quote}
-  \item \textbf{Khởi chạy máy chủ \& Migration tự động:} Chạy lệnh dưới đây từ thư mục gốc; ứng dụng tự tạo 14 bảng và nạp dữ liệu mẫu từ \textit{SeedData/menu.json}, lắng nghe tại cổng \textit{5265}:
+  \item \textbf{Khởi chạy máy chủ \& Migration tự động:} Chạy lệnh dưới đây từ thư mục gốc; máy chủ tự áp dụng migration tạo 14 bảng và lắng nghe tại cổng \textit{5265}; dữ liệu mẫu (thực đơn từ \textit{SeedData/menu.json}, tài khoản demo, 30 ngày lịch sử) được nạp bằng các endpoint \textit{/api/dev/*} hoặc script \textit{scripts/demo-reset.ps1}:
   \begin{quote}\raggedright\small
     \textit{dotnet run --project backend/src/CanteenApi --launch-profile http}
   \end{quote}

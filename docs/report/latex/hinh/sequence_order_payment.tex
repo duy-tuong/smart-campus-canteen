@@ -25,7 +25,7 @@
 \draw[lifeline] (rtdb.south)  -- ++(0, -9.2);
 
 % Tương tác
-\draw[msg] (-6.4, -0.8) -- node[lbl, above] {1. Bấm ``Thanh toán VietQR''} (-3.2, -0.8);
+\draw[msg] (-6.4, -0.8) -- node[lbl, above] {1. Chọn ``Chuyển khoản (QR)'', bấm ``Đặt món''} (-3.2, -0.8);
 
 \draw[msg] (-3.2, -1.5) -- node[lbl, above] {2. POST /api/orders (kèm Idempotency-Key UUIDv4)} (0.0, -1.5);
 
@@ -33,22 +33,22 @@
 
 \draw[ret] (3.2, -2.7) -- node[lbl, above] {4. Phản hồi mã VietQR \& URL thanh toán} (0.0, -2.7);
 
-\draw[ret] (0.0, -3.3) -- node[lbl, above] {5. OrderResponse JSON \{id, qrCode, amount, status: Pending\}} (-3.2, -3.3);
+\draw[ret] (0.0, -3.3) -- node[lbl, above] {5. Đơn mới \{id, status: received, paymentStatus: pending, qrCode\}} (-3.2, -3.3);
 
-\draw[msg] (-3.2, -4.0) -- node[lbl, above] {6. Hiển thị VietQrDialog (đồng hồ đếm ngược 15 phút)} (-6.4, -4.0);
+\draw[msg] (-3.2, -4.0) -- node[lbl, above] {6. Mở màn thanh toán: mã VietQR, đếm ngược 15 phút} (-6.4, -4.0);
 
 \draw[msg] (-3.2, -4.7) -- node[lbl, above] {7. Lắng nghe WebSocket stream (/orders/\{orderId\})} (6.4, -4.7);
 
 \draw[msg] (-6.4, -5.4) -- node[lbl, above] {8. Mở App ngân hàng quét mã QR chuyển khoản} (3.2, -5.4);
 
-\draw[msg] (3.2, -6.2) -- node[lbl, above] {9. Webhook POST (ký số HMAC-SHA256 xác nhận TT)} (0.0, -6.2);
+\draw[msg] (3.2, -6.2) -- node[lbl, above] {9. Webhook có chữ ký (hoặc máy chủ hỏi payOS mỗi 10 giây)} (0.0, -6.2);
 
-\draw[msg] (0.0, -7.0) -- ++(-0.6, -0.3) -- ++(0, -0.4) -- node[lbl, left] {10. Xác thực chữ ký,\\Cập nhật SQL: Status=Confirmed,\\PaymentStatus=Paid} (0.0, -7.7);
+\draw[msg] (0.0, -7.0) -- ++(-0.6, -0.3) -- ++(0, -0.4) -- node[lbl, left] {10. Kiểm chữ ký, cập nhật SQL:\\paymentStatus = paid\\(trạng thái đơn vẫn là received)} (0.0, -7.7);
 
-\draw[msg] (0.0, -7.9) -- node[lbl, above] {11. Firebase Admin Sync: Cập nhật status=Confirmed} (6.4, -7.9);
+\draw[msg] (0.0, -7.9) -- node[lbl, above] {11. Ghi orders/\{id\}: paymentStatus = paid} (6.4, -7.9);
 
 \draw[ret] (6.4, -8.5) -- node[lbl, above] {12. Đẩy sự kiện thay đổi tức thì qua WebSocket} (-3.2, -8.5);
 
-\draw[msg] (-3.2, -9.0) -- node[lbl, above] {13. Tự động đóng VietQrDialog $\rightarrow$ Vào OrderTrackingScreen} (-6.4, -9.0);
+\draw[msg] (-3.2, -9.0) -- node[lbl, above] {13. Tự đóng màn thanh toán, mở màn theo dõi đơn} (-6.4, -9.0);
 
 \end{tikzpicture}

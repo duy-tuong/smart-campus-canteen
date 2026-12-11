@@ -15,14 +15,14 @@
 
 \node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (f_screens) at (-5.0, 7.2) {
   \textbf{Màn hình nghiệp vụ (Screens)}\\
-  \textit{Login, Register, Menu, Cart,}\\
-  \textit{Checkout, OrderTracking, Kanban}
+  \textit{Login, Menu, FoodDetail, Cart,}\\
+  \textit{Checkout, Order, OrderBoard, Stats}
 };
 
 \node[comp, fill=orange!12, text width=4.3cm, minimum height=1.35cm] (f_widgets) at (0.0, 7.2) {
   \textbf{Widget tái sử dụng (Widgets)}\\
-  \textit{DishCard, KanbanCard, VietQrDialog,}\\
-  \textit{AsyncValueView, StateViews}
+  \textit{FoodCard, StatusChip, TextPromptDialog,}\\
+  \textit{AsyncValueView, ErrorView, EmptyState}
 };
 
 \node[comp, fill=orange!25, text width=4.3cm, minimum height=1.35cm] (f_providers) at (5.0, 7.2) {
@@ -44,8 +44,8 @@
 
 \node[comp, fill=blue!10, text width=14.2cm, minimum height=0.8cm] (f_models) at (0.0, 4.3) {
   \textbf{Mô hình thực thể dữ liệu \& Quy tắc tính toán nghiệp vụ (Domain Models \& Logic)}\\
-  Thực thể: \textit{Dish, Category, CartItem, Order, OrderItem, UserProfile, Voucher, AdminUser}\\
-  Nghiệp vụ: Thuật toán tính tiền, gộp món trùng topping, sinh \textit{Idempotency-Key} (UUIDv4), kiểm tra hợp lệ
+  Thực thể: \textit{FoodDetail, Category, CartItem, OrderDetail, OrderLive, UserProfile, AdminVoucher, AdminUser}\\
+  Nghiệp vụ: tạm tính giỏ hàng, gộp món trùng tùy chọn, sinh \textit{Idempotency-Key} (UUIDv4), kiểm tra hợp lệ (giá cuối do máy chủ tính)
 };
 
 % Mũi tên từ Tầng 2 -> Tầng 3
