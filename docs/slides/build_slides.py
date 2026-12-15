@@ -136,7 +136,6 @@ class CanteenDeck(Deck):
         text(s, 0.95, 5.12, 3.9, 1.5, ["**Nhóm sinh viên thực hiện**", "Nguyễn Duy Tường – 0023414143",
                                      "Đỗ Nguyễn Khiêm – 0023414255", "Lớp: ĐHCNTT23A-CS"], 15, TEXT, gap=3, inset=0)
         text(s, 5.0, 5.12, 3.2, 1.0, ["**Giảng viên hướng dẫn**", "Đoàn Nhựt Trường"], 15, TEXT, gap=3, inset=0)
-        text(s, 5.0, 6.3, 3.2, 0.35, "Đồng Tháp, tháng 12/2026", 13, MUTED, italic=True, inset=0)
         # anh app xep lop
         phone(s, "21_dark_menu.png", 10.55, 0.95, 5.55, rot=6)
         phone(s, "02_menu.png", 8.55, 1.15, 5.6, rot=-4)
@@ -164,7 +163,7 @@ class CanteenDeck(Deck):
         text(s, 0.6, y, 3.1, 1.15, ["**Một ứng dụng –**", "**3 vai trò** trên cùng", "một mã nguồn Flutter"], 15, NAVY, anchor="m", spacing=1.0, gap=0)
         roles = [("Sinh viên", "Đặt món, thanh toán QR, theo dõi đơn"),
                  ("Nhân viên căn-tin", "Bảng bếp Kanban, cập nhật thực đơn"),
-                 ("Quản trị viên", "Thống kê doanh thu, phân quyền")]
+                 ("Quản trị viên", "Quản lý tài khoản, phân quyền")]
         cw = (12.85 - 3.65 - 0.2 * 2) / 3
         for i, (t, b) in enumerate(roles):
             x = 3.65 + i * (cw + 0.2)
@@ -184,7 +183,7 @@ class CanteenDeck(Deck):
         cw = (R - L - 2.45 - 0.2 * 2 - 0.15) / 3
         for i, (t, b) in enumerate([("Giao diện Material 3", "3 vai trò · Sáng/Tối · Responsive"),
                                     ("Provider (ChangeNotifier)", "Auth · Menu · Cart · Orders"),
-                                    ("SQLite + Secure Storage", "canteen.db · JWT trong Keystore")]):
+                                    ("Lưu trữ trên máy", "SQLite · shared_preferences")]):
             comp(s, L + 2.45 + i * (cw + 0.2), 1.66, cw, 0.73, t, b, tsize=13, bsize=11.5)
         # mui ten tang 1 -> 2
         arrow(s, 1.9, 2.5, 1.9, 2.95, both=True)
@@ -197,9 +196,9 @@ class CanteenDeck(Deck):
         mx, mw = L, 5.25
         box(s, mx, 2.95, mw, 2.0, fill="EEF5FC", line="BBD3EA", shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
         text(s, mx + 0.15, 2.98, mw - 0.3, 0.35, "② DỊCH VỤ ĐÁM MÂY & BÊN THỨ BA", 12.5, NAVY, bold=True, inset=0)
-        rows = [("Firebase Authentication", "Custom Claims vai trò"),
-                ("Firebase Realtime Database", "Đẩy trạng thái đơn < 100 ms"),
-                ("payOS – VietQR", "NAPAS 247 · Webhook xác nhận")]
+        rows = [("Firebase Authentication", "Đăng nhập, cấp ID token"),
+                ("Firebase Realtime Database", "Đẩy trạng thái đơn tức thì"),
+                ("payOS – VietQR", "Tạo mã QR, báo đã nhận tiền")]
         for i, (t, b) in enumerate(rows):
             yy = 3.35 + i * 0.52
             box(s, mx + 0.15, yy, mw - 0.3, 0.44, fill=WHITE, line=STROKE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15)
@@ -210,20 +209,20 @@ class CanteenDeck(Deck):
         text(s, bx + 0.15, 2.98, bw - 0.3, 0.35, "③ BACKEND ASP.NET CORE 10 WEB API", 12.5, NAVY, bold=True, inset=0)
         rows = [("REST Controllers", "JWT · ProblemDetails"),
                 ("Nghiệp vụ", "Idempotency-Key · RowVersion 409"),
-                ("Tích hợp", "EF Core 10 · Admin SDK · payOS")]
+                ("Tích hợp", "EF Core 10 · Firebase · payOS")]
         for i, (t, b) in enumerate(rows):
             yy = 3.35 + i * 0.52
             box(s, bx + 0.15, yy, bw - 0.3, 0.44, fill=WHITE, line=STROKE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15)
             text(s, bx + 0.27, yy, bw - 0.5, 0.44, f"**{t}** – {b}", 12.5, TEXT, anchor="m", inset=0)
         # mui ten ngang giua 2 va 3
         arrow(s, bx - 0.05, 3.9, mx + mw + 0.05, 3.9)
-        text(s, mx + mw + 0.05, 3.55, bx - mx - mw - 0.1, 0.32, "Admin SDK ghi", 11, MUTED, italic=True, align="c", inset=0)
+        text(s, mx + mw + 0.05, 3.55, bx - mx - mw - 0.1, 0.32, "Chỉ backend ghi", 11, MUTED, italic=True, align="c", inset=0)
         arrow(s, mx + mw + 0.05, 4.42, bx - 0.05, 4.42)
-        text(s, mx + mw + 0.05, 4.47, bx - mx - mw - 0.1, 0.32, "Webhook HMAC", 11, MUTED, italic=True, align="c", inset=0)
+        text(s, mx + mw + 0.05, 4.47, bx - mx - mw - 0.1, 0.32, "Webhook / hỏi lại", 11, MUTED, italic=True, align="c", inset=0)
         # Tang 4: du lieu da tang
         arrow(s, 10.95, 4.95, 10.95, 5.3, both=True)
         text(s, 0.6, 5.0, 6, 0.3, "④ DỮ LIỆU ĐA TẦNG – mỗi tầng một vai trò", 12.5, NAVY, bold=True, inset=0)
-        cards = [("Firebase RTDB", "Cây JSON phẳng, client chỉ đọc (\".write\": false); gói < 300 B, đồng bộ < 100 ms"),
+        cards = [("Firebase RTDB", "Cây JSON phẳng, client chỉ đọc (\".write\": false); bản sao đơn đang xử lý và thông báo"),
                  ("SQLite · canteen.db", "6 bảng trên máy: giỏ hàng theo userId, hóa đơn ngoại tuyến, lịch sử tìm kiếm"),
                  ("SQL Server", "14 bảng quan hệ – nguồn dữ liệu gốc, giao dịch ACID, khóa lạc quan RowVersion")]
         cw = (R - L - 0.25 * 2) / 3
@@ -309,10 +308,10 @@ class CanteenDeck(Deck):
         _, pw, _ = phone(s, "07_order_tracking.png", 0.6, 1.6, 5.35)
         phone(s, "10_staff_board.png", 12.85 - pw, 1.6, 5.35)
         mx = 0.6 + pw + 0.3; mw = 12.85 - pw - 0.3 - mx
-        text(s, mx, 1.55, mw, 0.35, "Đồng bộ < 100 ms: Bếp → Backend → RTDB → Sinh viên", 14.5, NAVY, bold=True, align="c", inset=0)
+        text(s, mx, 1.55, mw, 0.35, "Realtime: Bếp → Backend → RTDB (≈ 0,2–0,3 giây) → Sinh viên", 14.5, NAVY, bold=True, align="c", inset=0)
         nodes = [("Sinh viên", "StreamBuilder vẽ lại tiến độ đơn"),
                  ("Firebase RTDB", "/orders/{id} – cây JSON phẳng, client \".write\": false"),
-                 ("Backend", "PATCH /status → SQL Server → Admin SDK ghi")]
+                 ("Backend", "PATCH /status → lưu SQL Server → ghi RTDB")]
         g = 0.42; bw = (mw - g * 2) / 3; by, bh = 2.0, 1.25
         for i, (t, b) in enumerate(nodes):
             x = mx + i * (bw + g)
@@ -326,7 +325,7 @@ class CanteenDeck(Deck):
         y = 3.45
         box(s, mx, y, mw, 1.05, fill=WHITE, line=STROKE, shadow=True)
         box(s, mx, y + 0.1, 0.07, 0.85, fill=BLUE)
-        text(s, mx + 0.22, y + 0.06, mw - 0.3, 0.4, "**AuthGate** nghe authStateChanges() + Custom Claims → phân 3 luồng", 13.5, INK, inset=0)
+        text(s, mx + 0.22, y + 0.06, mw - 0.3, 0.4, "**AuthGate** nghe authStateChanges() + vai trò từ máy chủ → chọn giao diện", 13.5, INK, inset=0)
         pw3 = (mw - 0.44 - 0.2 * 2) / 3
         for i, r in enumerate(["Sinh viên", "Nhân viên", "Quản trị viên"]):
             pill(s, mx + 0.22 + i * (pw3 + 0.2), y + 0.55, pw3, 0.36, r, fill=[RED, BLUE, NAVY][i], size=11.5)
@@ -378,7 +377,7 @@ class CanteenDeck(Deck):
     # ----- 9. Bep & quan tri -----
     def staff_admin(self, d):
         s = self.new(); self.content_frame(s, d["title"])
-        halves = [(0.6, "Vận hành bếp – Nhân viên căn-tin", d["left"]), (6.85, "Thống kê & Quản trị – Admin", d["right"])]
+        halves = [(0.6, "Vận hành bếp – Nhân viên căn-tin", d["left"]), (6.85, "Thống kê & Quản trị người dùng", d["right"])]
         hw = 6.0
         box(s, 6.72, 1.75, 0.02, 5.2, fill=LINE)
         for hx, title, shots in halves:
@@ -411,7 +410,7 @@ class CanteenDeck(Deck):
         sid = tbl._tbl.tblPr.find(qn("a:tableStyleId"))
         if sid is not None:
             sid.text = "{5940675A-B579-460E-94D1-54222C63F5DA}"
-        for j, cwid in enumerate([3.3, 2.0, w - 5.3]):
+        for j, cwid in enumerate([2.5, 1.1, w - 3.6]):
             tbl.columns[j].width = Inches(cwid)
         from dthu_deck import add_runs
         from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
@@ -482,18 +481,18 @@ SPEC = {"footer": "www.dthu.edu.vn", "page_numbers": True, "slides": [
      "pairs": [
          ("Ùn tắc trước quầy chỉ để xem thực đơn", "Thực đơn số: lọc danh mục, tìm kiếm không dấu, xem suất còn lại"),
          ("Gọi món bằng lời dễ nhầm topping, khẩu vị", "Chọn món thêm & ghi chú trên app; báo giá máy chủ khớp hóa đơn"),
-         ("Chậm đối soát tiền mặt / ảnh chuyển khoản", "VietQR payOS – Webhook HMAC-SHA256 tự xác nhận thanh toán"),
+         ("Chậm đối soát tiền mặt / ảnh chuyển khoản", "VietQR payOS – máy chủ tự xác nhận khi tiền về"),
          ("Bếp khó điều phối đơn giờ cao điểm", "Bảng Kanban 3 cột cho bếp, chuyển trạng thái một chạm"),
-         ("Sinh viên phải đứng chờ quanh quầy", "Theo dõi đơn realtime < 100 ms, chọn giờ nhận, mã nhận món")],
+         ("Sinh viên phải đứng chờ quanh quầy", "Theo dõi đơn realtime, chọn giờ nhận, mã nhận món")],
      "notes": "5 điểm nghẽn giờ cao điểm và giải pháp tương ứng; một ứng dụng phục vụ cả 3 vai trò."},
     {"type": "architecture", "title": "Kiến trúc tổng thể & dữ liệu đa tầng",
-     "notes": "Flutter client gọi REST tới ASP.NET Core 10, nhận realtime qua Firebase RTDB. Backend là nơi duy nhất ghi RTDB. Ba tầng dữ liệu: SQL Server (ACID), SQLite (offline), RTDB (realtime)."},
+     "notes": "Flutter client gọi REST tới ASP.NET Core 10, nhận realtime qua Firebase RTDB. Backend là nơi duy nhất ghi RTDB (REST + service account). Ba tầng dữ liệu: SQL Server (ACID), SQLite (offline), RTDB (realtime)."},
     {"type": "responsive", "title": "Trụ cột 1 – Material 3 & Responsive",
      "notes": "Đủ 4 widget responsive: LayoutBuilder, MediaQuery, OrientationBuilder, FittedBox; chủ đề Sáng/Tối qua ThemeExtension<AppColors>."},
     {"type": "sqlite", "title": "Trụ cột 2 – SQLite & Offline-First",
      "notes": "canteen.db 6 bảng, khóa ngoại bật, xóa dây chuyền. Gộp món trùng options_key trong transaction. Hóa đơn và mã nhận món xem được khi mất mạng."},
     {"type": "firebase", "title": "Trụ cột 3 – Firebase Auth & Realtime",
-     "notes": "AuthGate phân luồng vai trò. Client chỉ đọc RTDB, Backend ghi bằng Admin SDK. Bài học yield* thay await for."},
+     "notes": "AuthGate phân luồng vai trò. Client chỉ đọc RTDB, Backend ghi bằng service account. 0,2–0,3 giây là thời gian từ lúc đổi trạng thái tới khi có trên Firebase. Bài học yield* thay await for."},
     {"type": "rest", "title": "Trụ cột 4 – REST API & an toàn giao dịch",
      "items": [
          {"title": "ApiClient tập trung", "problem": "Mỗi màn hình tự gọi HTTP, lặp code token, timeout.",
@@ -501,44 +500,44 @@ SPEC = {"footer": "www.dthu.edu.vn", "page_numbers": True, "slides": [
          {"title": "FutureBuilder → AsyncValueView<T>", "problem": "Trạng thái chờ / lỗi / rỗng viết lặp lại khắp nơi.",
           "solution": "AsyncValueView<T> bọc FutureBuilder: hiển thị đồng nhất loading, lỗi kèm nút thử lại và dữ liệu."},
          {"title": "RFC 9457 ProblemDetails → ApiException", "problem": "Lỗi máy chủ không đồng nhất, khó báo người dùng.",
-          "solution": "Backend trả ProblemDetails chuẩn; client đọc status/title/detail thành ApiException và thông báo rõ ràng."},
-         {"title": "Idempotency-Key + RowVersion", "problem": "Mạng chập chờn gửi lặp đơn; nhiều người tranh suất cuối.",
-          "solution": "Gửi lại cùng Idempotency-Key trả đúng đơn cũ; RowVersion khóa lạc quan → HTTP 409 Conflict, không bán âm suất."}],
+          "solution": "Backend trả ProblemDetails chuẩn; client đọc thành ApiException, xử lý theo mã lỗi code và báo người dùng rõ ràng."},
+         {"title": "Chống đặt trùng & xung đột", "problem": "Mạng chập chờn gửi lặp đơn; nhiều người tranh suất cuối hoặc cùng sửa.",
+          "solution": "Idempotency-Key trả đúng đơn cũ; khóa sp_getapplock khi tạo đơn để không bán quá suất; RowVersion → HTTP 409."}],
      "notes": "Bốn bài toán – giải pháp của tầng mạng bất đồng bộ."},
     {"type": "journey", "title": "Trải nghiệm Sinh viên: đặt món & VietQR",
      "items": [
          {"title": "Chọn món", "image": "02_menu.png", "body": "Thực đơn số, lọc danh mục, tìm kiếm không dấu"},
          {"title": "Tùy chọn & giỏ hàng", "image": "03_food_detail.png", "body": "Món thêm, ghi chú – lưu giỏ SQLite theo userId"},
-         {"title": "Thanh toán VietQR", "image": "05_checkout.png", "body": "Chọn giờ nhận, mã giảm giá; QR payOS hạn 15 phút, Webhook HMAC-SHA256"},
+         {"title": "Thanh toán VietQR", "image": "05_checkout.png", "body": "Chọn giờ nhận, mã giảm giá; QR payOS hạn 15 phút, tự xác nhận khi tiền về"},
          {"title": "Theo dõi & nhận món", "image": "07_order_tracking.png", "body": "Trạng thái realtime, mã nhận món tại quầy"}],
      "notes": "Hành trình 4 bước của sinh viên từ chọn món tới nhận món."},
     {"type": "staff_admin", "title": "Phân hệ Nhân viên bếp & Quản trị viên",
      "left": [("10_staff_board.png", "Kanban 3 cột: Đã nhận → Đang nấu → Mời nhận, một chạm"),
               ("13_staff_food_form.png", "Sửa món, giá, giới hạn suất/ngày, tạm ngưng bán")],
-     "right": [("15_stats_charts.png", "Doanh thu theo giờ & danh mục với fl_chart"),
-               ("16_admin_users.png", "Tra cứu tài khoản, đổi vai trò, khóa/mở khóa")],
-     "notes": "Nhân viên vận hành bếp và thực đơn; Admin xem thống kê fl_chart và quản trị người dùng (Custom Claims)."},
-    {"type": "quality", "title": "Kiểm thử tự động & hiệu năng thực nghiệm",
+     "right": [("15_stats_charts.png", "Nhân viên & Admin: doanh thu theo giờ, danh mục (fl_chart)"),
+               ("16_admin_users.png", "Chỉ Admin: tra cứu tài khoản, đổi vai trò, khóa/mở khóa")],
+     "notes": "Nhân viên vận hành bếp, thực đơn và xem thống kê; Admin có toàn bộ chức năng đó, thêm quản trị người dùng."},
+    {"type": "quality", "title": "Kiểm thử tự động & đóng gói",
      "kpis": [("188/188", "Test Flutter – 100% pass", "Gồm responsive_sweep_test.dart · flutter analyze 0 cảnh báo"),
               ("216/216", "Test xUnit Backend – 100% pass", "Chạy trên SQL Server thật qua WebApplicationFactory")],
-     "header": ["Chỉ số (Pixel 7 / Android 14, LAN)", "Mục tiêu", "Kết quả đo"],
-     "rows": [["UI Thread", "≤ 16,6 ms", "3,2 – 5,8 ms"],
-              ["Raster Thread", "≤ 16,6 ms", "4,1 – 7,2 ms"],
-              ["REST API (LAN)", "< 100 ms", "18 – 42 ms"],
-              ["Đồng bộ Firebase RTDB", "< 100 ms", "45 – 85 ms"],
-              ["APK arm64-v8a", "< 30 MB", "≈ 22 MB (−64%)"]],
-     "notes_box": ["**60 FPS** ổn định, không jank khi cuộn danh sách",
+     "header": ["Nhóm kiểm thử", "Số test", "Nội dung chính"],
+     "rows": [["Flutter – Dữ liệu", "25", "CRUD SQLite, ApiClient, lỗi, timeout"],
+              ["Flutter – Nền tảng", "29", "Model, giờ VN, Idempotency-Key"],
+              ["Flutter – Provider", "37", "Đăng nhập, giỏ hàng, đơn offline"],
+              ["Flutter – Giao diện", "97", "Luồng 3 vai trò, tràn bố cục"],
+              ["Backend – xUnit", "216", "Phân quyền, đặt món, thanh toán"]],
+     "notes_box": ["**10 đơn song song**, món còn 5 suất → đúng 5 đơn được tạo",
                    "Quét responsive **5 cấu hình**: 320×640 (chữ 130%) → 1600×1000 dp",
                    "--split-per-abi: APK giảm từ ~62 MB (universal) còn ~22 MB"],
-     "notes": "Số liệu đo bằng Flutter DevTools trên Pixel 7 và Android 14 trong mạng LAN."},
+     "notes": "Test Flutter dùng bản giả cho Firebase và backend; test backend chạy API thật trong bộ nhớ với SQL Server thật."},
     {"type": "demo", "title": "Kịch bản demo trực tiếp",
      "lead": "Hai thiết bị đặt cạnh nhau: máy Sinh viên và máy Bếp – thao tác trực tiếp trong khoảng 5 phút",
      "items": [
          {"title": "Đặt món & VietQR", "device": "Máy Sinh viên", "body": "Chọn Cơm gà xối mỡ, thêm topping, thanh toán chuyển khoản QR payOS",
-          "check": "Webhook xác nhận → đơn Đã nhận"},
+          "check": "Máy chủ hỏi payOS mỗi 10 giây → Đã thanh toán"},
          {"title": "Bếp đổi trạng thái", "device": "Máy Bếp (Kanban)", "body": "Đơn mới hiện trên bảng; chạm Bắt đầu nấu → Mời nhận món",
           "check": "PATCH /status + RowVersion"},
-         {"title": "Realtime < 100 ms", "device": "Hai máy cạnh nhau", "body": "Màn theo dõi của sinh viên nhảy trạng thái ngay, có thông báo",
+         {"title": "Cập nhật realtime", "device": "Hai máy cạnh nhau", "body": "Màn theo dõi của sinh viên nhảy trạng thái ngay, có thông báo",
           "check": "StreamBuilder + Firebase RTDB"},
          {"title": "Tắt mạng", "device": "Máy Sinh viên", "body": "Bật chế độ máy bay, mở lại lịch sử hóa đơn và mã nhận món",
           "check": "Đọc từ SQLite canteen.db"}],
@@ -549,7 +548,7 @@ SPEC = {"footer": "www.dthu.edu.vn", "page_numbers": True, "slides": [
               "Một mã nguồn Flutter phục vụ **3 vai trò** qua AuthGate",
               "VietQR payOS, bếp Kanban realtime, thống kê fl_chart",
               "**404/404** test tự động đạt (188 Flutter + 216 xUnit)",
-              "60 FPS, đồng bộ realtime 45–85 ms, APK ≈ 22 MB"],
+              "Hóa đơn xem được khi mất mạng; APK ≈ 22 MB (arm64)"],
      "next": ["**Hạn chế:** chưa có thông báo khi tắt app; máy chủ còn chạy trong LAN",
               "**Hạn chế:** chưa kiểm thử trên iOS và tablet vật lý",
               "**FCM** – thông báo đẩy kể cả khi đã đóng ứng dụng",

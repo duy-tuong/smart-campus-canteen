@@ -38,6 +38,8 @@ docs/report/latex/outputs/
 .claude/
 skills-lock.json
 docs/report/PROMPT-BAO-CAO.md
+docs/report/PROMPT-PHAN-BIEN.md
+docs/slides/KichBanThuyetTrinh.pdf
 
 # File trung gian khi build LaTeX
 *.log
